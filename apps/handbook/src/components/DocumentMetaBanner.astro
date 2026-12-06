@@ -1,0 +1,202 @@
+---
+import StatusBadge from '@zissoai/ui/StatusBadge.astro';
+import { formatIsoDate, formatJapaneseDate, isHandbookDocStale } from '@zissoai/shared-utils';
+import { HANDBOOK_DOC_TYPE_LABELS, HANDBOOK_STATUS_DISPLAY, normalizeDocId } from './handbook-meta';
+
+const { entry, lastUpdated } = Astro.locals.starlightRoute;
+const { data } = entry;
+
+const statusInfo = HANDBOOK_STATUS_DISPLAY[data.status];
+const docTypeLabel = HANDBOOK_DOC_TYPE_LABELS[data.documentType];
+const canonicalDocId = data.docId ?? normalizeDocId(entry.id);
+
+const gitUpdatedIso = formatIsoDate(lastUpdated);
+const gitUpdatedLabel = lastUpdated ? formatJapaneseDate(lastUpdated) : 'Git履歴未取得';
+
+const reviewedIso = formatIsoDate(data.reviewedAt);
+const reviewedLabel = data.reviewedAt ? formatJapaneseDate(data.reviewedAt) : '未レビュー';
+const isStale = data.reviewedAt
+  ? isHandbookDocStale({
+      reviewedAt: data.reviewedAt,
+      reviewIntervalDays: data.reviewIntervalDays,
+    })
+  : false;
+---
+
+<section class="zisso-doc-meta" aria-label="文書メタデータ">
+  {statusInfo.noticeTitle && statusInfo.noticeBody && (
+    <div
+      class:list={['zisso-doc-status-alert', `zisso-doc-status-alert--${data.status}`]}
+      role="note"
+    >
+      <p class="zisso-doc-status-alert__title">{statusInfo.noticeTitle}</p>
+      <p class="zisso-doc-status-alert__body">{statusInfo.noticeBody}</p>
+    </div>
+  )}
+
+  <dl class="zisso-doc-meta__grid">
+    <div class="zisso-doc-meta__item">
+      <dt class="zisso-doc-meta__term">ステータス</dt>
+      <dd class="zisso-doc-meta__value">
+        <StatusBadge label={statusInfo.label} tone={statusInfo.tone} />
+      </dd>
+    </div>
+
+    <div class="zisso-doc-meta__item">
+      <dt class="zisso-doc-meta__term">文書種別</dt>
+      <dd class="zisso-doc-meta__value">{docTypeLabel}</dd>
+    </div>
+
+    <div class="zisso-doc-meta__item">
+      <dt class="zisso-doc-meta__term">担当オーナー</dt>
+      <dd class="zisso-doc-meta__value">{data.owner}</dd>
+    </div>
+
+    <div class="zisso-doc-meta__item">
+      <dt class="zisso-doc-meta__term">文書ID</dt>
+      <dd class="zisso-doc-meta__value">
+        <code class="zisso-doc-meta__code">{canonicalDocId}</code>
+      </dd>
+    </div>
+
+    <div class="zisso-doc-meta__item">
+      <dt class="zisso-doc-meta__term">Git最終更新日</dt>
+      <dd class="zisso-doc-meta__value zisso-tabular">
+        {gitUpdatedIso ? (
+          <time datetime={gitUpdatedIso}>{gitUpdatedLabel}</time>
+        ) : (
+          <span>{gitUpdatedLabel}</span>
+        )}
+      </dd>
+    </div>
+
+    <div class="zisso-doc-meta__item">
+      <dt class="zisso-doc-meta__term">内容最終レビュー日</dt>
+      <dd class="zisso-doc-meta__value zisso-tabular">
+        {reviewedIso ? (
+          <time datetime={reviewedIso}>{reviewedLabel}</time>
+        ) : (
+          <span>{reviewedLabel}</span>
+        )}
+        <span class="zisso-doc-meta__sub">
+          {isStale
+            ? `（再レビュー目安超過・周期${data.reviewIntervalDays}日）`
+            : `（周期${data.reviewIntervalDays}日）`}
+        </span>
+      </dd>
+    </div>
+  </dl>
+</section>
+
+<style>
+  .zisso-doc-meta {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-4);
+    margin-bottom: var(--zisso-space-8);
+  }
+
+  .zisso-doc-status-alert {
+    padding: var(--zisso-space-4) var(--zisso-space-5);
+    border-radius: var(--zisso-radius-md);
+    border: 1px solid var(--zisso-color-border);
+    border-left-width: 3px;
+    background: var(--zisso-color-surface-subtle);
+  }
+
+  .zisso-doc-status-alert--proposed {
+    border-color: color-mix(in srgb, var(--zisso-color-warning) 35%, var(--zisso-color-border));
+    border-left-color: var(--zisso-color-warning);
+    background: var(--zisso-color-warning-subtle);
+  }
+
+  .zisso-doc-status-alert--deprecated {
+    border-color: color-mix(in srgb, var(--zisso-color-danger) 35%, var(--zisso-color-border));
+    border-left-color: var(--zisso-color-danger);
+    background: var(--zisso-color-danger-subtle);
+  }
+
+  .zisso-doc-status-alert--archived {
+    border-color: var(--zisso-color-border-strong);
+    border-left-color: var(--zisso-color-muted);
+    background: var(--zisso-color-surface-subtle);
+  }
+
+  .zisso-doc-status-alert__title {
+    margin: 0 0 var(--zisso-space-1);
+    font-size: var(--zisso-text-sm);
+    font-weight: var(--zisso-weight-semibold);
+    line-height: var(--zisso-leading-snug);
+    color: var(--zisso-color-ink);
+  }
+
+  .zisso-doc-status-alert--proposed .zisso-doc-status-alert__title {
+    color: var(--zisso-color-warning);
+  }
+
+  .zisso-doc-status-alert--deprecated .zisso-doc-status-alert__title {
+    color: var(--zisso-color-danger);
+  }
+
+  .zisso-doc-status-alert__body {
+    margin: 0;
+    font-size: var(--zisso-text-sm);
+    line-height: var(--zisso-leading-normal);
+    color: var(--zisso-color-ink-secondary);
+  }
+
+  .zisso-doc-meta__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr));
+    gap: var(--zisso-space-3) var(--zisso-space-5);
+    margin: 0;
+    padding: var(--zisso-space-4) var(--zisso-space-5);
+    border: 1px solid var(--zisso-color-border);
+    border-radius: var(--zisso-radius-md);
+    background: var(--zisso-color-surface);
+  }
+
+  .zisso-doc-meta__item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-1);
+    min-width: 0;
+  }
+
+  .zisso-doc-meta__term {
+    margin: 0;
+    font-size: var(--zisso-text-xs);
+    font-weight: var(--zisso-weight-medium);
+    color: var(--zisso-color-muted);
+    line-height: 1.3;
+  }
+
+  .zisso-doc-meta__value {
+    margin: 0;
+    font-size: var(--zisso-text-sm);
+    font-weight: var(--zisso-weight-medium);
+    color: var(--zisso-color-ink);
+    line-height: var(--zisso-leading-snug);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-doc-meta__code {
+    font-family: var(--zisso-font-mono);
+    font-size: var(--zisso-text-xs);
+    padding: 0.1rem 0.35rem;
+    border-radius: var(--zisso-radius-sm);
+    background: var(--zisso-color-surface-subtle);
+    color: var(--zisso-color-ink);
+  }
+
+  .zisso-doc-meta__sub {
+    display: inline-block;
+    font-size: var(--zisso-text-xs);
+    font-weight: var(--zisso-weight-normal);
+    color: var(--zisso-color-muted);
+  }
+
+  .zisso-tabular {
+    font-variant-numeric: tabular-nums;
+  }
+</style>

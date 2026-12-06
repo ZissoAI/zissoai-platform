@@ -1,0 +1,18 @@
+---
+import DefaultMarkdownContent from '@astrojs/starlight/components/MarkdownContent.astro';
+import DocumentMetaBanner from '../DocumentMetaBanner.astro';
+import RelatedMediaArticles from '../RelatedMediaArticles.astro';
+
+const { entry } = Astro.locals.starlightRoute;
+const isStandardDocPage =
+  !entry.data.hero &&
+  entry.data.template !== 'splash' &&
+  entry.id !== '404' &&
+  !entry.id.endsWith('/404');
+---
+
+{isStandardDocPage && <DocumentMetaBanner />}
+<DefaultMarkdownContent>
+  <slot />
+</DefaultMarkdownContent>
+{isStandardDocPage && <RelatedMediaArticles />}

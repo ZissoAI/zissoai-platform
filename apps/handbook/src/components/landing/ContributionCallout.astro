@@ -1,0 +1,146 @@
+---
+import { getCollection } from 'astro:content';
+import { resolveMediaUrl } from '@zissoai/site-config';
+import { isPublishableHandbookDoc } from '@zissoai/shared-utils';
+import ButtonLink from '@zissoai/ui/ButtonLink.astro';
+import CrossSiteBanner from '@zissoai/ui/CrossSiteBanner.astro';
+import { normalizeDocId, resolveDocHref } from '../handbook-meta';
+
+const allDocs = await getCollection('docs');
+const contributingDoc = allDocs.find((entry) => {
+  const normalized = normalizeDocId(entry.id);
+  return (
+    (entry.data.docId === 'getting-started/contributing' ||
+      normalized === 'getting-started/contributing') &&
+    isPublishableHandbookDoc(entry.data)
+  );
+});
+
+const contributingHref = contributingDoc ? resolveDocHref(contributingDoc.id) : null;
+---
+
+<section class="zisso-landing-section" id="contributing" aria-labelledby="contributing-heading">
+  <div class="zisso-contrib-card">
+    <div class="zisso-contrib-card__body">
+      <p class="zisso-eyebrow">CONTRIBUTE & GOVERNANCE</p>
+      <h2 id="contributing-heading" class="zisso-section-title">
+        ハンドブックへの貢献と承認フロー
+      </h2>
+      <p class="zisso-contrib-card__desc">
+        繰り返し発生する質問、設計判断、業務上の変更はハンドブックへ反映します。すべての変更は Git
+        差分で追跡され、公開前に機密・個人情報チェックと人間によるレビューを経ます。
+      </p>
+      <ul class="zisso-contrib-rules">
+        <li>
+          <strong>ライフサイクル分離：</strong>
+          <code>draft</code> は本番配信せず、公開承認された提案は <code>proposed</code>{' '}
+          を明示、正式承認後に <code>active</code> へ移行します。
+        </li>
+        <li>
+          <strong>更新日とレビュー日の分離：</strong>
+          Git
+          コミット履歴による最終更新日と、内容の妥当性を確認した最終レビュー日を別々に記録します。
+        </li>
+        <li>
+          <strong>二重管理の禁止：</strong>
+          同じ説明を複数箇所に書かず、文書IDと Content Manifest による相互参照を維持します。
+        </li>
+      </ul>
+    </div>
+    {contributingHref && (
+      <div class="zisso-contrib-card__action">
+        <ButtonLink href={contributingHref} variant="secondary">
+          <span>貢献ガイドを読む</span>
+          <span aria-hidden="true">→</span>
+        </ButtonLink>
+      </div>
+    )}
+  </div>
+
+  <CrossSiteBanner
+    eyebrow="ZISSOAI OWNED MEDIA"
+    title="実装事例・研究・プロジェクトはオウンドメディアへ"
+    description="ハンドブックでは「どのような原則や方法で再現するか」を体系化し、オウンドメディアでは「何を実現し、なぜ重要なのか」をCase Studyや技術解説として発信しています。"
+    ctaLabel="ZissoAI Owned Media を開く"
+    ctaHref={resolveMediaUrl('/')}
+    external={true}
+  />
+</section>
+
+<style>
+  .zisso-landing-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-8);
+  }
+
+  .zisso-contrib-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-5);
+    padding: clamp(1.25rem, 3vw, 2rem);
+    border-radius: var(--zisso-radius-lg);
+    border: 1px solid var(--zisso-color-border);
+    background: var(--zisso-color-surface);
+  }
+
+  .zisso-contrib-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-3);
+  }
+
+  .zisso-eyebrow {
+    margin: 0;
+    font-size: var(--zisso-text-xs);
+    font-weight: var(--zisso-weight-semibold);
+    letter-spacing: var(--zisso-tracking-wide);
+    color: var(--zisso-color-accent-text);
+  }
+
+  .zisso-section-title {
+    margin: 0;
+    font-size: clamp(1.25rem, 2.2vw, 1.5rem);
+    font-weight: var(--zisso-weight-bold);
+    line-height: var(--zisso-leading-snug);
+    letter-spacing: var(--zisso-tracking-tight);
+    color: var(--zisso-color-ink);
+  }
+
+  .zisso-contrib-card__desc {
+    margin: 0;
+    font-size: var(--zisso-text-sm);
+    line-height: var(--zisso-leading-normal);
+    color: var(--zisso-color-ink-secondary);
+    max-width: 50rem;
+  }
+
+  .zisso-contrib-rules {
+    margin: var(--zisso-space-1) 0 0;
+    padding-left: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-2);
+    font-size: var(--zisso-text-sm);
+    line-height: var(--zisso-leading-normal);
+    color: var(--zisso-color-muted);
+  }
+
+  .zisso-contrib-rules strong {
+    color: var(--zisso-color-ink);
+    font-weight: var(--zisso-weight-semibold);
+  }
+
+  .zisso-contrib-rules code {
+    font-family: var(--zisso-font-mono);
+    font-size: var(--zisso-text-xs);
+    padding: 0.1rem 0.35rem;
+    border-radius: var(--zisso-radius-sm);
+    background: var(--zisso-color-surface-subtle);
+    color: var(--zisso-color-ink);
+  }
+
+  .zisso-contrib-card__action {
+    align-self: flex-start;
+  }
+</style>

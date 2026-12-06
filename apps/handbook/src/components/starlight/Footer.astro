@@ -1,0 +1,106 @@
+---
+import DefaultFooter from '@astrojs/starlight/components/Footer.astro';
+import { SITE_CONFIG, resolveMediaUrl } from '@zissoai/site-config';
+
+const mediaLinks = [
+  { label: 'Owned Media', href: resolveMediaUrl('/') },
+  { label: '実装事例', href: resolveMediaUrl('/implementation/') },
+  { label: 'プロジェクト', href: resolveMediaUrl('/projects/') },
+  { label: '編集方針', href: resolveMediaUrl('/editorial-policy/') },
+  { label: 'プライバシーポリシー', href: resolveMediaUrl('/privacy/') },
+  { label: '利用規約', href: resolveMediaUrl('/terms/') },
+];
+---
+
+<DefaultFooter />
+
+<div class="zisso-handbook-colophon" aria-label="ZissoAI Handbook フッター情報">
+  <div class="zisso-handbook-colophon__row">
+    <p class="zisso-handbook-colophon__brand">
+      <strong>{SITE_CONFIG.brandName} Handbook</strong>
+      <span class="zisso-handbook-colophon__sep" aria-hidden="true">
+        ·
+      </span>
+      <span>Living Documentation</span>
+    </p>
+    <nav class="zisso-handbook-colophon__nav" aria-label="オウンドメディア関連リンク">
+      {mediaLinks.map((link) => (
+        <a
+          href={link.href}
+          class="zisso-handbook-colophon__link"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span>{link.label}</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      ))}
+    </nav>
+  </div>
+  <p class="zisso-handbook-colophon__notice">{SITE_CONFIG.provisionalNoticeJa}</p>
+</div>
+
+<style>
+  .zisso-handbook-colophon {
+    margin-top: var(--zisso-space-10);
+    padding-top: var(--zisso-space-6);
+    border-top: 1px solid var(--zisso-color-border);
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-3);
+  }
+
+  .zisso-handbook-colophon__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--zisso-space-3) var(--zisso-space-6);
+  }
+
+  .zisso-handbook-colophon__brand {
+    margin: 0;
+    font-size: var(--zisso-text-sm);
+    color: var(--zisso-color-ink-secondary);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--zisso-space-2);
+  }
+
+  .zisso-handbook-colophon__brand strong {
+    color: var(--zisso-color-ink);
+    font-weight: var(--zisso-weight-semibold);
+  }
+
+  .zisso-handbook-colophon__sep {
+    color: var(--zisso-color-muted);
+  }
+
+  .zisso-handbook-colophon__nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--zisso-space-2) var(--zisso-space-4);
+  }
+
+  .zisso-handbook-colophon__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    font-size: var(--zisso-text-xs);
+    color: var(--zisso-color-muted);
+    text-decoration: none;
+  }
+
+  .zisso-handbook-colophon__link:hover {
+    color: var(--zisso-color-primary-text);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .zisso-handbook-colophon__notice {
+    margin: 0;
+    font-size: var(--zisso-text-xs);
+    color: var(--zisso-color-muted);
+    line-height: var(--zisso-leading-normal);
+  }
+</style>

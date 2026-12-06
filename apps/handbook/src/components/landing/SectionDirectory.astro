@@ -1,0 +1,238 @@
+---
+import { getCollection } from 'astro:content';
+import StatusBadge from '@zissoai/ui/StatusBadge.astro';
+import { isPublishableHandbookDoc } from '@zissoai/shared-utils';
+import { CORE_HANDBOOK_SECTIONS, normalizeDocId, resolveDocHref } from '../handbook-meta';
+
+const allDocs = await getCollection('docs');
+const publishableDocs = allDocs.filter((entry) => {
+  const normalized = normalizeDocId(entry.id);
+  return normalized !== 'index' && normalized !== '404' && isPublishableHandbookDoc(entry.data);
+});
+
+const sectionCards = CORE_HANDBOOK_SECTIONS.map((section) => {
+  const docsInSection = publishableDocs.filter((entry) => {
+    const normalized = normalizeDocId(entry.id);
+    return normalized === section.directory || normalized.startsWith(`${section.directory}/`);
+  });
+
+  const preferredOrder = new Map<string, number>(
+    section.preferredEntryIds.map((id, idx) => [id, idx]),
+  );
+
+  const sortedDocs = [...docsInSection].sort((a, b) => {
+    const aId = a.data.docId ?? normalizeDocId(a.id);
+    const bId = b.data.docId ?? normalizeDocId(b.id);
+    const aRank = preferredOrder.get(aId) ?? Number.MAX_SAFE_INTEGER;
+    const bRank = preferredOrder.get(bId) ?? Number.MAX_SAFE_INTEGER;
+    if (aRank !== bRank) return aRank - bRank;
+    return aId.localeCompare(bId);
+  });
+
+  const primaryDoc = sortedDocs[0];
+  return {
+    ...section,
+    docCount: sortedDocs.length,
+    primaryHref: primaryDoc ? resolveDocHref(primaryDoc.id) : null,
+    featuredDocs: sortedDocs.slice(0, 3),
+  };
+});
+---
+
+<section class="zisso-landing-section" id="sections" aria-labelledby="sections-heading">
+  <div class="zisso-section-header">
+    <p class="zisso-eyebrow">KNOWLEDGE DOMAINS</p>
+    <h2 id="sections-heading" class="zisso-section-title">
+      ハンドブックの主要領域
+    </h2>
+    <p class="zisso-section-lead">
+      組織理念からAI実装方法論、Agentic
+      Engineering、エンジニアリング、セキュリティ、編集基準、意思決定記録まで領域ごとに体系化しています。
+    </p>
+  </div>
+
+  <div class="zisso-section-grid">
+    {sectionCards.map((section) => (
+      <article class="zisso-section-card">
+        <div class="zisso-section-card__top">
+          <span class="zisso-section-card__eyebrow">
+            {section.number} · {section.titleEn}
+          </span>
+          <StatusBadge
+            label={section.docCount > 0 ? `${section.docCount}件公開中` : '執筆準備中'}
+            tone={section.docCount > 0 ? 'accent' : 'neutral'}
+          />
+        </div>
+
+        <h3 class="zisso-section-card__title">
+          {section.primaryHref ? (
+            <a href={section.primaryHref} class="zisso-section-card__heading-link">
+              <span>{section.titleJa}</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          ) : (
+            <span>{section.titleJa}</span>
+          )}
+        </h3>
+
+        <p class="zisso-section-card__desc">{section.descriptionJa}</p>
+
+        {section.featuredDocs.length > 0 && (
+          <ul class="zisso-section-card__links">
+            {section.featuredDocs.map((doc) => (
+              <li>
+                <a href={resolveDocHref(doc.id)} class="zisso-section-card__doc-link">
+                  {doc.data.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </article>
+    ))}
+  </div>
+
+  <p class="zisso-empty-policy-note">
+    公開ナビゲーション方針：Product・Design・Research・Operations・Business・Community・Education・Social
+    Implementation・Governance
+    などの予約領域は、内容のある承認済みドキュメントが追加されるまでサイドバーに表示しません。
+  </p>
+</section>
+
+<style>
+  .zisso-landing-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-6);
+  }
+
+  .zisso-section-header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-2);
+    max-width: 46rem;
+  }
+
+  .zisso-eyebrow {
+    margin: 0;
+    font-size: var(--zisso-text-xs);
+    font-weight: var(--zisso-weight-semibold);
+    letter-spacing: var(--zisso-tracking-wide);
+    color: var(--zisso-color-accent-text);
+  }
+
+  .zisso-section-title {
+    margin: 0;
+    font-size: clamp(1.375rem, 2.5vw, 1.75rem);
+    font-weight: var(--zisso-weight-bold);
+    line-height: var(--zisso-leading-tight);
+    letter-spacing: var(--zisso-tracking-tight);
+    color: var(--zisso-color-ink);
+  }
+
+  .zisso-section-lead {
+    margin: 0;
+    font-size: var(--zisso-text-sm);
+    line-height: var(--zisso-leading-normal);
+    color: var(--zisso-color-muted);
+  }
+
+  .zisso-section-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17.5rem), 1fr));
+    gap: var(--zisso-space-4);
+  }
+
+  .zisso-section-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-3);
+    padding: var(--zisso-space-5);
+    border-radius: var(--zisso-radius-lg);
+    border: 1px solid var(--zisso-color-border);
+    background: var(--zisso-color-surface);
+    transition:
+      border-color var(--zisso-duration-fast) var(--zisso-ease-standard),
+      box-shadow var(--zisso-duration-fast) var(--zisso-ease-standard);
+  }
+
+  .zisso-section-card:hover {
+    border-color: var(--zisso-color-border-strong);
+    box-shadow: var(--zisso-shadow-sm);
+  }
+
+  .zisso-section-card__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--zisso-space-2);
+    flex-wrap: wrap;
+  }
+
+  .zisso-section-card__eyebrow {
+    font-family: var(--zisso-font-mono);
+    font-size: var(--zisso-text-xs);
+    font-weight: var(--zisso-weight-medium);
+    color: var(--zisso-color-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .zisso-section-card__title {
+    margin: 0;
+    font-size: var(--zisso-text-lg);
+    font-weight: var(--zisso-weight-semibold);
+    line-height: var(--zisso-leading-snug);
+    color: var(--zisso-color-ink);
+  }
+
+  .zisso-section-card__heading-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--zisso-space-1);
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .zisso-section-card__heading-link:hover {
+    color: var(--zisso-color-primary-text);
+  }
+
+  .zisso-section-card__desc {
+    margin: 0;
+    font-size: var(--zisso-text-sm);
+    line-height: var(--zisso-leading-normal);
+    color: var(--zisso-color-muted);
+  }
+
+  .zisso-section-card__links {
+    list-style: none;
+    margin: auto 0 0;
+    padding: var(--zisso-space-3) 0 0;
+    border-top: 1px solid var(--zisso-color-border);
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-1);
+  }
+
+  .zisso-section-card__doc-link {
+    font-size: var(--zisso-text-sm);
+    color: var(--zisso-color-primary-text);
+    text-decoration: none;
+  }
+
+  .zisso-section-card__doc-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .zisso-empty-policy-note {
+    margin: 0;
+    padding: var(--zisso-space-3) var(--zisso-space-4);
+    border-radius: var(--zisso-radius-md);
+    background: var(--zisso-color-surface-subtle);
+    border: 1px solid var(--zisso-color-border);
+    font-size: var(--zisso-text-xs);
+    line-height: var(--zisso-leading-normal);
+    color: var(--zisso-color-muted);
+  }
+</style>

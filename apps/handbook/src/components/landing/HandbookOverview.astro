@@ -1,0 +1,248 @@
+---
+import StatusBadge from '@zissoai/ui/StatusBadge.astro';
+import { SITE_CONFIG } from '@zissoai/site-config';
+import CrossSiteSearchLink from '../CrossSiteSearchLink.astro';
+
+const pillars = [
+  {
+    title: 'Living Documentation',
+    body: '完成後に放置する資料ではなく、日々の実装・検証・意思決定とともにGit差分で継続的に更新します。Git最終更新日と内容の最終レビュー日を明確に分けて管理します。',
+  },
+  {
+    title: '公開境界の厳格な管理',
+    body: '公開ハンドブックは社会に還元できる公開知識のみを対象とします。機密情報、個人情報、未承認の下書き（draft）は本番ビルドと検索インデックスから除外されます。',
+  },
+  {
+    title: '人間とAIの共通知識基盤',
+    body: '組織理念、AI実装方法論、Agentic Engineering標準、セキュリティ・編集基準を体系化し、人間メンバーとAIエージェントが同じ一次資料を参照して協働します。',
+  },
+];
+---
+
+<section
+  class="zisso-landing-section"
+  id="philosophy"
+  aria-labelledby="handbook-philosophy-heading"
+>
+  <div class="zisso-proposed-banner" role="note" aria-label="公開ステータスのお知らせ">
+    <div class="zisso-proposed-banner__head">
+      <StatusBadge label="提案中 (Proposed)" tone="warning" />
+      <span class="zisso-proposed-banner__label">公開承認済み・暫定構成</span>
+    </div>
+    <p class="zisso-proposed-banner__text">
+      このハンドブックおよび記載されている理念・各種方針は、正式な組織承認前の提案段階（
+      <code>status: proposed</code>）として公開しています。{SITE_CONFIG.provisionalNoticeJa}
+    </p>
+  </div>
+
+  <div class="zisso-overview-grid">
+    <div class="zisso-overview-copy">
+      <p class="zisso-eyebrow">WELCOME TO ZISSOAI HANDBOOK</p>
+      <h2 id="handbook-philosophy-heading" class="zisso-section-title">
+        Handbook-first で組織知識をひらく
+      </h2>
+      <p class="zisso-section-lead">
+        ZissoAI Handbook は、単なる開発マニュアルではなく、ZissoAI
+        の理念、AI実装方法論、AIエージェント運用標準、セキュリティ・プライバシー、編集基準、意思決定の記録を体系化する公開知識基盤です。
+      </p>
+    </div>
+
+    <div class="zisso-search-card" aria-label="検索の案内">
+      <p class="zisso-search-card__eyebrow">FULL-TEXT SEARCH</p>
+      <p class="zisso-search-card__body">
+        ハンドブック内の全文検索はヘッダーの検索ボタン、または
+        <kbd class="zisso-kbd">⌘</kbd>
+        <kbd class="zisso-kbd">K</kbd> /<kbd class="zisso-kbd">Ctrl</kbd>
+        <kbd class="zisso-kbd">K</kbd>
+        から利用できます。
+      </p>
+      <div class="zisso-search-card__cross">
+        <CrossSiteSearchLink label="オウンドメディアの記事を検索 ↗" />
+      </div>
+    </div>
+  </div>
+
+  <div class="zisso-pillar-grid">
+    {pillars.map((pillar) => (
+      <article class="zisso-pillar-card">
+        <h3 class="zisso-pillar-card__title">{pillar.title}</h3>
+        <p class="zisso-pillar-card__body">{pillar.body}</p>
+      </article>
+    ))}
+  </div>
+</section>
+
+<style>
+  .zisso-landing-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-6);
+  }
+
+  .zisso-proposed-banner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-2);
+    padding: var(--zisso-space-4) var(--zisso-space-5);
+    border-radius: var(--zisso-radius-lg);
+    border: 1px solid color-mix(in srgb, var(--zisso-color-warning) 35%, var(--zisso-color-border));
+    border-left: 3px solid var(--zisso-color-warning);
+    background: var(--zisso-color-warning-subtle);
+  }
+
+  .zisso-proposed-banner__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--zisso-space-2);
+  }
+
+  .zisso-proposed-banner__label {
+    font-size: var(--zisso-text-xs);
+    font-weight: var(--zisso-weight-semibold);
+    color: var(--zisso-color-warning);
+  }
+
+  .zisso-proposed-banner__text {
+    margin: 0;
+    font-size: var(--zisso-text-sm);
+    line-height: var(--zisso-leading-normal);
+    color: var(--zisso-color-ink-secondary);
+  }
+
+  .zisso-proposed-banner__text code {
+    font-family: var(--zisso-font-mono);
+    font-size: var(--zisso-text-xs);
+    padding: 0.1rem 0.35rem;
+    border-radius: var(--zisso-radius-sm);
+    background: var(--zisso-color-surface);
+    color: var(--zisso-color-ink);
+  }
+
+  .zisso-overview-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--zisso-space-6);
+    align-items: start;
+  }
+
+  @media (min-width: 56rem) {
+    .zisso-overview-grid {
+      grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    }
+  }
+
+  .zisso-overview-copy {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-3);
+  }
+
+  .zisso-eyebrow {
+    margin: 0;
+    font-size: var(--zisso-text-xs);
+    font-weight: var(--zisso-weight-semibold);
+    letter-spacing: var(--zisso-tracking-wide);
+    color: var(--zisso-color-accent-text);
+  }
+
+  .zisso-section-title {
+    margin: 0;
+    font-size: clamp(1.375rem, 2.5vw, 1.75rem);
+    font-weight: var(--zisso-weight-bold);
+    line-height: var(--zisso-leading-tight);
+    letter-spacing: var(--zisso-tracking-tight);
+    color: var(--zisso-color-ink);
+  }
+
+  .zisso-section-lead {
+    margin: 0;
+    font-size: var(--zisso-text-base);
+    line-height: var(--zisso-leading-normal);
+    color: var(--zisso-color-ink-secondary);
+  }
+
+  .zisso-search-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-3);
+    padding: var(--zisso-space-5);
+    border-radius: var(--zisso-radius-lg);
+    border: 1px solid var(--zisso-color-border);
+    background: var(--zisso-color-surface);
+  }
+
+  .zisso-search-card__eyebrow {
+    margin: 0;
+    font-size: var(--zisso-text-xs);
+    font-weight: var(--zisso-weight-semibold);
+    letter-spacing: var(--zisso-tracking-wide);
+    color: var(--zisso-color-muted);
+  }
+
+  .zisso-search-card__body {
+    margin: 0;
+    font-size: var(--zisso-text-sm);
+    line-height: var(--zisso-leading-normal);
+    color: var(--zisso-color-ink-secondary);
+  }
+
+  .zisso-kbd {
+    display: inline-block;
+    padding: 0.05rem 0.35rem;
+    margin-inline: 0.1rem;
+    border-radius: var(--zisso-radius-sm);
+    border: 1px solid var(--zisso-color-border-strong);
+    background: var(--zisso-color-surface-subtle);
+    color: var(--zisso-color-ink);
+    font-family: var(--zisso-font-mono);
+    font-size: var(--zisso-text-xs);
+    line-height: 1.4;
+  }
+
+  .zisso-search-card__cross :global(.zisso-cross-site-search) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--zisso-space-1);
+    font-size: var(--zisso-text-sm);
+    font-weight: var(--zisso-weight-semibold);
+    color: var(--zisso-color-primary-text);
+    text-decoration: none;
+  }
+
+  .zisso-search-card__cross :global(.zisso-cross-site-search):hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .zisso-pillar-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: var(--zisso-space-4);
+  }
+
+  .zisso-pillar-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-2);
+    padding: var(--zisso-space-5);
+    border-radius: var(--zisso-radius-lg);
+    border: 1px solid var(--zisso-color-border);
+    background: var(--zisso-color-surface);
+  }
+
+  .zisso-pillar-card__title {
+    margin: 0;
+    font-size: var(--zisso-text-base);
+    font-weight: var(--zisso-weight-semibold);
+    line-height: var(--zisso-leading-snug);
+    color: var(--zisso-color-ink);
+  }
+
+  .zisso-pillar-card__body {
+    margin: 0;
+    font-size: var(--zisso-text-sm);
+    line-height: var(--zisso-leading-normal);
+    color: var(--zisso-color-muted);
+  }
+</style>

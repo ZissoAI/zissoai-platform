@@ -1,0 +1,306 @@
+---
+import { getCollection } from 'astro:content';
+import { resolveMediaUrl } from '@zissoai/site-config';
+import {
+  formatJapaneseDate,
+  isPublishableHandbookDoc,
+  readContentManifest,
+} from '@zissoai/shared-utils';
+import RelatedContentCard from '@zissoai/ui/RelatedContentCard.astro';
+import StatusBadge from '@zissoai/ui/StatusBadge.astro';
+import {
+  CONTENT_TYPE_LABELS,
+  HANDBOOK_DOC_TYPE_LABELS,
+  HANDBOOK_STATUS_DISPLAY,
+  normalizeDocId,
+  resolveDocHref,
+} from '../handbook-meta';
+
+const allDocs = await getCollection('docs');
+const publishedDocs = allDocs
+  .filter((entry) => {
+    const normalized = normalizeDocId(entry.id);
+    return normalized !== 'index' && normalized !== '404' && isPublishableHandbookDoc(entry.data);
+  })
+  .sort((a, b) => {
+    const aTime = a.data.reviewedAt ? a.data.reviewedAt.getTime() : 0;
+    const bTime = b.data.reviewedAt ? b.data.reviewedAt.getTime() : 0;
+    if (aTime !== bTime) return bTime - aTime;
+    return a.id.localeCompare(b.id);
+  });
+
+const manifest = readContentManifest();
+const publishedDocCount = Math.max(publishedDocs.length, manifest.handbookDocs.length);
+const recentDocs = publishedDocs.slice(0, 6);
+const recentMediaArticles = [...manifest.articles]
+  .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
+  .slice(0, 3);
+const hasManifestDate = manifest.generatedAt !== '1970-01-01T00:00:00.000Z';
+---
+
+<section class="zisso-landing-section" id="recent-updates" aria-labelledby="recent-updates-heading">
+  <div class="zisso-section-header">
+    <p class="zisso-eyebrow">LIVING INDEX & CONTENT MANIFEST</p>
+    <h2 id="recent-updates-heading" class="zisso-section-title">
+      最近の更新と公開コンテンツ概要
+    </h2>
+    <p class="zisso-section-lead">
+      ビルド時に生成される公開専用 Content Manifest
+      とハンドブック本文から、公開対象として承認されたドキュメントおよび連携記事を表示します。
+    </p>
+  </div>
+
+  <dl class="zisso-manifest-strip" aria-label="公開コンテンツ集計">
+    <div class="zisso-manifest-stat">
+      <dt class="zisso-manifest-stat__label">公開ハンドブック文書</dt>
+      <dd class="zisso-manifest-stat__value">{publishedDocCount}件</dd>
+    </div>
+    <div class="zisso-manifest-stat">
+      <dt class="zisso-manifest-stat__label">公開メディア記事（Manifest連携）</dt>
+      <dd class="zisso-manifest-stat__value">{manifest.articles.length}件</dd>
+    </div>
+    <div class="zisso-manifest-stat">
+      <dt class="zisso-manifest-stat__label">公開プロジェクト</dt>
+      <dd class="zisso-manifest-stat__value">{manifest.projects.length}件</dd>
+    </div>
+    <div class="zisso-manifest-stat">
+      <dt class="zisso-manifest-stat__label">Manifest生成日</dt>
+      <dd class="zisso-manifest-stat__value">
+        {hasManifestDate ? formatJapaneseDate(manifest.generatedAt) : '未生成'}
+      </dd>
+    </div>
+  </dl>
+
+  {recentDocs.length > 0 ? (
+    <div class="zisso-recent-docs">
+      <h3 class="zisso-subsection-title">公開中のハンドブック文書</h3>
+      <ul class="zisso-doc-list">
+        {recentDocs.map((doc) => {
+          const statusInfo = HANDBOOK_STATUS_DISPLAY[doc.data.status];
+          return (
+            <li class="zisso-doc-row">
+              <div class="zisso-doc-row__main">
+                <a href={resolveDocHref(doc.id)} class="zisso-doc-row__link">
+                  {doc.data.title}
+                </a>
+                {doc.data.description && <p class="zisso-doc-row__desc">{doc.data.description}</p>}
+              </div>
+              <div class="zisso-doc-row__meta">
+                <StatusBadge label={statusInfo.shortLabel} tone={statusInfo.tone} />
+                <span class="zisso-doc-row__type">
+                  {HANDBOOK_DOC_TYPE_LABELS[doc.data.documentType]}
+                </span>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  ) : (
+    <div class="zisso-empty-state">
+      <p class="zisso-empty-state__title">個別ドキュメントは順次公開されます</p>
+      <p class="zisso-empty-state__body">
+        承認済みの公開ドキュメントが追加されると、ここに最近の更新一覧およびサイドバーナビゲーションが自動的に表示されます。下書き（draft）や未承認の提案文書は公開対象に含まれません。
+      </p>
+    </div>
+  )}
+
+  {recentMediaArticles.length > 0 && (
+    <div class="zisso-recent-media">
+      <h3 class="zisso-subsection-title">オウンドメディアの公開記事（Manifest連携）</h3>
+      <div class="zisso-related-grid">
+        {recentMediaArticles.map((article) => (
+          <RelatedContentCard
+            title={article.title}
+            description={article.description}
+            href={resolveMediaUrl(article.url)}
+            eyebrow={`${CONTENT_TYPE_LABELS[article.type]} · ${formatJapaneseDate(article.publishedAt)}`}
+            external={true}
+          />
+        ))}
+      </div>
+    </div>
+  )}
+</section>
+
+<style>
+  .zisso-landing-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-6);
+  }
+
+  .zisso-section-header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-2);
+    max-width: 46rem;
+  }
+
+  .zisso-eyebrow {
+    margin: 0;
+    font-size: var(--zisso-text-xs);
+    font-weight: var(--zisso-weight-semibold);
+    letter-spacing: var(--zisso-tracking-wide);
+    color: var(--zisso-color-accent-text);
+  }
+
+  .zisso-section-title {
+    margin: 0;
+    font-size: clamp(1.375rem, 2.5vw, 1.75rem);
+    font-weight: var(--zisso-weight-bold);
+    line-height: var(--zisso-leading-tight);
+    letter-spacing: var(--zisso-tracking-tight);
+    color: var(--zisso-color-ink);
+  }
+
+  .zisso-section-lead {
+    margin: 0;
+    font-size: var(--zisso-text-sm);
+    line-height: var(--zisso-leading-normal);
+    color: var(--zisso-color-muted);
+  }
+
+  .zisso-manifest-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+    gap: var(--zisso-space-3);
+    margin: 0;
+  }
+
+  .zisso-manifest-stat {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-1);
+    padding: var(--zisso-space-4);
+    border-radius: var(--zisso-radius-md);
+    border: 1px solid var(--zisso-color-border);
+    background: var(--zisso-color-surface);
+  }
+
+  .zisso-manifest-stat__label {
+    margin: 0;
+    font-size: var(--zisso-text-xs);
+    color: var(--zisso-color-muted);
+  }
+
+  .zisso-manifest-stat__value {
+    margin: 0;
+    font-size: var(--zisso-text-lg);
+    font-weight: var(--zisso-weight-semibold);
+    color: var(--zisso-color-ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .zisso-recent-docs,
+  .zisso-recent-media {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-3);
+  }
+
+  .zisso-subsection-title {
+    margin: 0;
+    font-size: var(--zisso-text-base);
+    font-weight: var(--zisso-weight-semibold);
+    color: var(--zisso-color-ink);
+  }
+
+  .zisso-doc-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--zisso-color-border);
+    border-radius: var(--zisso-radius-lg);
+    background: var(--zisso-color-surface);
+    overflow: hidden;
+  }
+
+  .zisso-doc-row {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-2);
+    padding: var(--zisso-space-4) var(--zisso-space-5);
+    border-bottom: 1px solid var(--zisso-color-border);
+  }
+
+  .zisso-doc-row:last-child {
+    border-bottom: none;
+  }
+
+  @media (min-width: 48rem) {
+    .zisso-doc-row {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--zisso-space-6);
+    }
+  }
+
+  .zisso-doc-row__main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-1);
+    min-width: 0;
+  }
+
+  .zisso-doc-row__link {
+    font-size: var(--zisso-text-base);
+    font-weight: var(--zisso-weight-semibold);
+    color: var(--zisso-color-ink);
+    text-decoration: none;
+  }
+
+  .zisso-doc-row__link:hover {
+    color: var(--zisso-color-primary-text);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .zisso-doc-row__desc {
+    margin: 0;
+    font-size: var(--zisso-text-sm);
+    color: var(--zisso-color-muted);
+    line-height: var(--zisso-leading-normal);
+  }
+
+  .zisso-doc-row__meta {
+    display: flex;
+    align-items: center;
+    gap: var(--zisso-space-2);
+    flex-shrink: 0;
+    flex-wrap: wrap;
+  }
+
+  .zisso-doc-row__type {
+    font-size: var(--zisso-text-xs);
+    color: var(--zisso-color-muted);
+  }
+
+  .zisso-empty-state {
+    padding: var(--zisso-space-5);
+    border-radius: var(--zisso-radius-lg);
+    border: 1px dashed var(--zisso-color-border-strong);
+    background: var(--zisso-color-surface);
+  }
+
+  .zisso-empty-state__title {
+    margin: 0 0 var(--zisso-space-1);
+    font-size: var(--zisso-text-sm);
+    font-weight: var(--zisso-weight-semibold);
+    color: var(--zisso-color-ink);
+  }
+
+  .zisso-empty-state__body {
+    margin: 0;
+    font-size: var(--zisso-text-sm);
+    line-height: var(--zisso-leading-normal);
+    color: var(--zisso-color-muted);
+  }
+
+  .zisso-related-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: var(--zisso-space-4);
+  }
+</style>

@@ -1,0 +1,174 @@
+---
+import { getCollection } from 'astro:content';
+import { isPublishableHandbookDoc } from '@zissoai/shared-utils';
+import { NEWCOMER_READING_GUIDE, normalizeDocId, resolveDocHref } from '../handbook-meta';
+
+const allDocs = await getCollection('docs');
+const publishedDocsById = new Map(
+  allDocs
+    .filter((entry) => {
+      const normalized = normalizeDocId(entry.id);
+      return normalized !== 'index' && normalized !== '404' && isPublishableHandbookDoc(entry.data);
+    })
+    .map((entry) => [entry.data.docId ?? normalizeDocId(entry.id), entry]),
+);
+
+const steps = NEWCOMER_READING_GUIDE.map((step) => {
+  const matchedDocs = step.candidateIds
+    .map((id) => publishedDocsById.get(id))
+    .filter((entry): entry is NonNullable<typeof entry> => Boolean(entry));
+  return { ...step, matchedDocs };
+});
+---
+
+<section class="zisso-landing-section" id="reading-guide" aria-labelledby="reading-guide-heading">
+  <div class="zisso-section-header">
+    <p class="zisso-eyebrow">START HERE</p>
+    <h2 id="reading-guide-heading" class="zisso-section-title">
+      初めて読む人向けの導線
+    </h2>
+    <p class="zisso-section-lead">
+      ZissoAI の考え方や開発の進め方を全体像から把握したい場合は、以下の順序で読むことを推奨します。
+    </p>
+  </div>
+
+  <ol class="zisso-guide-grid">
+    {steps.map((step) => (
+      <li class="zisso-guide-card">
+        <span class="zisso-guide-card__num" aria-hidden="true">
+          Step {step.stepNumber}
+        </span>
+        <h3 class="zisso-guide-card__title">{step.titleJa}</h3>
+        <p class="zisso-guide-card__desc">{step.descriptionJa}</p>
+        {step.matchedDocs.length > 0 ? (
+          <ul class="zisso-guide-links">
+            {step.matchedDocs.map((doc) => (
+              <li>
+                <a href={resolveDocHref(doc.id)} class="zisso-guide-link">
+                  <span>{doc.data.title}</span>
+                  <span aria-hidden="true">→</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p class="zisso-guide-pending">順次公開予定のドキュメント領域です。</p>
+        )}
+      </li>
+    ))}
+  </ol>
+</section>
+
+<style>
+  .zisso-landing-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-6);
+  }
+
+  .zisso-section-header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-2);
+    max-width: 46rem;
+  }
+
+  .zisso-eyebrow {
+    margin: 0;
+    font-size: var(--zisso-text-xs);
+    font-weight: var(--zisso-weight-semibold);
+    letter-spacing: var(--zisso-tracking-wide);
+    color: var(--zisso-color-accent-text);
+  }
+
+  .zisso-section-title {
+    margin: 0;
+    font-size: clamp(1.375rem, 2.5vw, 1.75rem);
+    font-weight: var(--zisso-weight-bold);
+    line-height: var(--zisso-leading-tight);
+    letter-spacing: var(--zisso-tracking-tight);
+    color: var(--zisso-color-ink);
+  }
+
+  .zisso-section-lead {
+    margin: 0;
+    font-size: var(--zisso-text-sm);
+    line-height: var(--zisso-leading-normal);
+    color: var(--zisso-color-muted);
+  }
+
+  .zisso-guide-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: var(--zisso-space-4);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .zisso-guide-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-2);
+    padding: var(--zisso-space-5);
+    border-radius: var(--zisso-radius-lg);
+    border: 1px solid var(--zisso-color-border);
+    background: var(--zisso-color-surface);
+  }
+
+  .zisso-guide-card__num {
+    font-family: var(--zisso-font-mono);
+    font-size: var(--zisso-text-xs);
+    font-weight: var(--zisso-weight-semibold);
+    color: var(--zisso-color-primary-text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .zisso-guide-card__title {
+    margin: 0;
+    font-size: var(--zisso-text-base);
+    font-weight: var(--zisso-weight-semibold);
+    line-height: var(--zisso-leading-snug);
+    color: var(--zisso-color-ink);
+  }
+
+  .zisso-guide-card__desc {
+    margin: 0;
+    font-size: var(--zisso-text-sm);
+    line-height: var(--zisso-leading-normal);
+    color: var(--zisso-color-muted);
+  }
+
+  .zisso-guide-links {
+    list-style: none;
+    margin: var(--zisso-space-2) 0 0;
+    padding: var(--zisso-space-3) 0 0;
+    border-top: 1px solid var(--zisso-color-border);
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-1);
+  }
+
+  .zisso-guide-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--zisso-space-1);
+    font-size: var(--zisso-text-sm);
+    font-weight: var(--zisso-weight-medium);
+    color: var(--zisso-color-primary-text);
+    text-decoration: none;
+  }
+
+  .zisso-guide-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .zisso-guide-pending {
+    margin: auto 0 0;
+    padding-top: var(--zisso-space-3);
+    border-top: 1px solid var(--zisso-color-border);
+    font-size: var(--zisso-text-xs);
+    color: var(--zisso-color-muted);
+  }
+</style>
