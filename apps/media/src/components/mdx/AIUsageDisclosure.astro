@@ -1,0 +1,207 @@
+---
+import StatusBadge from '@zissoai/ui/StatusBadge.astro';
+import type { AIUsageDisclosureProps } from './types';
+import { createStableId } from './utils';
+
+type Props = AIUsageDisclosureProps;
+
+const {
+  used,
+  description,
+  title = 'AI利用に関する開示',
+  scope = [],
+  models = [],
+  humanReview = '事実確認・技術検証・最終的な編集判断は人間が実施しています。',
+} = Astro.props;
+
+const headingId = createStableId('zisso-ai-disclosure', `${title}-${String(used)}`);
+const hasSlot = Astro.slots.has('default');
+const statusLabel = used ? 'AI補助あり' : 'AI未使用';
+const statusTone = used ? 'primary' : 'neutral';
+---
+
+<aside class="zisso-mdx-ai-disclosure" aria-labelledby={headingId}>
+  <div class="zisso-mdx-ai-disclosure__header">
+    <div class="zisso-mdx-ai-disclosure__title-wrap">
+      <span class="zisso-mdx-ai-disclosure__icon" aria-hidden="true">
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M12 2a4 4 0 0 0-4 4v2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-2V6a4 4 0 0 0-4-4Z" />
+          <path d="M9 14h.01" />
+          <path d="M15 14h.01" />
+        </svg>
+      </span>
+      <p id={headingId} class="zisso-mdx-ai-disclosure__title">
+        {title}
+      </p>
+    </div>
+    <StatusBadge label={statusLabel} tone={statusTone} />
+  </div>
+
+  {description && <p class="zisso-mdx-ai-disclosure__desc">{description}</p>}
+
+  {used && (scope.length > 0 || models.length > 0) && (
+    <dl class="zisso-mdx-ai-disclosure__details">
+      {scope.length > 0 && (
+        <div class="zisso-mdx-ai-disclosure__detail-row">
+          <dt>利用範囲</dt>
+          <dd>
+            <ul class="zisso-mdx-ai-disclosure__tags">
+              {scope.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </dd>
+        </div>
+      )}
+      {models.length > 0 && (
+        <div class="zisso-mdx-ai-disclosure__detail-row">
+          <dt>使用モデル・ツール</dt>
+          <dd>
+            <ul class="zisso-mdx-ai-disclosure__tags">
+              {models.map((model) => (
+                <li class="zisso-mdx-ai-disclosure__tag--mono">{model}</li>
+              ))}
+            </ul>
+          </dd>
+        </div>
+      )}
+    </dl>
+  )}
+
+  {hasSlot && (
+    <div class="zisso-mdx-ai-disclosure__body">
+      <slot />
+    </div>
+  )}
+
+  {humanReview && <p class="zisso-mdx-ai-disclosure__review">{humanReview}</p>}
+</aside>
+
+<style>
+  .zisso-mdx-ai-disclosure {
+    box-sizing: border-box;
+    max-width: 100%;
+    min-width: 0;
+    margin-block: var(--zisso-prose-block-margin);
+    padding: var(--zisso-space-5);
+    border: 1px solid var(--zisso-color-border);
+    border-radius: var(--zisso-radius-lg);
+    background: var(--zisso-color-surface-subtle);
+  }
+
+  .zisso-mdx-ai-disclosure__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--zisso-space-2);
+    margin-bottom: var(--zisso-space-3);
+  }
+
+  .zisso-mdx-ai-disclosure__title-wrap {
+    display: flex;
+    align-items: center;
+    gap: var(--zisso-space-2);
+    min-width: 0;
+  }
+
+  .zisso-mdx-ai-disclosure__icon {
+    display: inline-flex;
+    align-items: center;
+    color: var(--zisso-color-primary-text);
+    flex-shrink: 0;
+  }
+
+  .zisso-mdx-ai-disclosure__title {
+    margin: 0;
+    font-size: var(--zisso-text-sm);
+    font-weight: var(--zisso-weight-semibold);
+    color: var(--zisso-color-ink);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-ai-disclosure__desc {
+    margin: 0;
+    font-size: var(--zisso-text-sm);
+    line-height: var(--zisso-leading-normal);
+    color: var(--zisso-color-ink-secondary);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-ai-disclosure__details {
+    margin: var(--zisso-space-3) 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-3);
+  }
+
+  .zisso-mdx-ai-disclosure__detail-row dt {
+    font-size: var(--zisso-text-xs);
+    font-weight: var(--zisso-weight-semibold);
+    color: var(--zisso-color-muted);
+    margin-bottom: var(--zisso-space-1);
+  }
+
+  .zisso-mdx-ai-disclosure__detail-row dd {
+    margin: 0;
+  }
+
+  .zisso-mdx-ai-disclosure__tags {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--zisso-space-2);
+  }
+
+  .zisso-mdx-ai-disclosure__tags li {
+    padding: 0.1875rem 0.5rem;
+    border: 1px solid var(--zisso-color-border);
+    border-radius: var(--zisso-radius-sm);
+    background: var(--zisso-color-surface);
+    color: var(--zisso-color-ink-secondary);
+    font-size: var(--zisso-text-xs);
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-ai-disclosure__tag--mono {
+    font-family: var(--zisso-font-mono);
+  }
+
+  .zisso-mdx-ai-disclosure__body {
+    margin-top: var(--zisso-space-3);
+    font-size: var(--zisso-text-sm);
+    line-height: var(--zisso-leading-normal);
+    color: var(--zisso-color-ink-secondary);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-ai-disclosure__body :global(p:first-child) {
+    margin-top: 0;
+  }
+
+  .zisso-mdx-ai-disclosure__body :global(p:last-child) {
+    margin-bottom: 0;
+  }
+
+  .zisso-mdx-ai-disclosure__review {
+    margin: var(--zisso-space-3) 0 0;
+    padding-top: var(--zisso-space-3);
+    border-top: 1px solid var(--zisso-color-border);
+    font-size: var(--zisso-text-xs);
+    line-height: var(--zisso-leading-snug);
+    color: var(--zisso-color-muted);
+    overflow-wrap: anywhere;
+  }
+</style>

@@ -1,0 +1,154 @@
+---
+import { resolveHandbookUrl } from '@zissoai/site-config';
+import StatusBadge from '@zissoai/ui/StatusBadge.astro';
+import type { RelatedHandbookProps } from './types';
+import { getHandbookStatusMeta } from './utils';
+
+type Props = RelatedHandbookProps;
+
+const { docId, title, description, section, status, locale = 'ja' } = Astro.props;
+
+const cleanDocId = docId.replace(/^\/+|\/+$/g, '');
+const targetPath = locale === 'en' ? `/en/${cleanDocId}` : `/${cleanDocId}`;
+const href = resolveHandbookUrl(targetPath);
+const statusMeta = status ? getHandbookStatusMeta(status) : null;
+const eyebrow = section ? `ZissoAI Handbook · ${section}` : 'ZissoAI Handbook';
+---
+
+<article class="zisso-mdx-handbook">
+  <div class="zisso-mdx-handbook__top">
+    <p class="zisso-mdx-handbook__eyebrow">{eyebrow}</p>
+    {statusMeta && <StatusBadge label={statusMeta.label} tone={statusMeta.tone} />}
+  </div>
+
+  <h3 class="zisso-mdx-handbook__title">
+    <a href={href} target="_blank" rel="noopener noreferrer" class="zisso-mdx-handbook__link">
+      <span>{title}</span>
+      <span class="zisso-mdx-handbook__ext" aria-hidden="true">
+        ↗
+      </span>
+    </a>
+  </h3>
+
+  <p class="zisso-mdx-handbook__desc">{description}</p>
+
+  <p class="zisso-mdx-handbook__meta">
+    <span class="zisso-mdx-handbook__doc-id">{cleanDocId}</span>
+    <span class="zisso-mdx-handbook__cta" aria-hidden="true">
+      ハンドブックで原則を確認 →
+    </span>
+  </p>
+</article>
+
+<style>
+  .zisso-mdx-handbook {
+    position: relative;
+    box-sizing: border-box;
+    max-width: 100%;
+    min-width: 0;
+    margin-block: var(--zisso-prose-block-margin);
+    padding: var(--zisso-space-5);
+    border: 1px solid color-mix(in srgb, var(--zisso-color-accent) 26%, var(--zisso-color-border));
+    border-left: 3px solid var(--zisso-color-accent);
+    border-radius: var(--zisso-radius-lg);
+    background: var(--zisso-color-surface);
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-2);
+    transition:
+      border-color var(--zisso-duration-fast) var(--zisso-ease-standard),
+      box-shadow var(--zisso-duration-fast) var(--zisso-ease-standard);
+  }
+
+  .zisso-mdx-handbook:hover {
+    border-color: var(--zisso-color-accent);
+    box-shadow: var(--zisso-shadow-sm);
+  }
+
+  .zisso-mdx-handbook__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--zisso-space-2);
+  }
+
+  .zisso-mdx-handbook__eyebrow {
+    margin: 0;
+    font-size: var(--zisso-text-xs);
+    font-weight: var(--zisso-weight-semibold);
+    letter-spacing: 0.02em;
+    color: var(--zisso-color-accent-text);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-handbook__title {
+    margin: 0;
+    font-size: var(--zisso-text-base);
+    font-weight: var(--zisso-weight-semibold);
+    line-height: var(--zisso-leading-snug);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-handbook__link {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--zisso-space-1);
+    color: var(--zisso-color-ink);
+    text-decoration: none;
+  }
+
+  .zisso-mdx-handbook__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--zisso-radius-lg);
+  }
+
+  .zisso-mdx-handbook__link:hover {
+    color: var(--zisso-color-primary-text);
+  }
+
+  .zisso-mdx-handbook__link:focus-visible {
+    outline: var(--zisso-focus-ring-width) solid var(--zisso-color-focus);
+    outline-offset: var(--zisso-focus-ring-offset);
+    border-radius: var(--zisso-radius-sm);
+  }
+
+  .zisso-mdx-handbook__ext {
+    font-size: var(--zisso-text-xs);
+    color: var(--zisso-color-muted);
+    flex-shrink: 0;
+  }
+
+  .zisso-mdx-handbook__desc {
+    margin: 0;
+    font-size: var(--zisso-text-sm);
+    line-height: var(--zisso-leading-normal);
+    color: var(--zisso-color-ink-secondary);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-handbook__meta {
+    margin: var(--zisso-space-2) 0 0;
+    padding-top: var(--zisso-space-2);
+    border-top: 1px solid var(--zisso-color-border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--zisso-space-2);
+    font-size: var(--zisso-text-xs);
+  }
+
+  .zisso-mdx-handbook__doc-id {
+    font-family: var(--zisso-font-mono);
+    color: var(--zisso-color-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-handbook__cta {
+    font-weight: var(--zisso-weight-semibold);
+    color: var(--zisso-color-primary-text);
+  }
+</style>

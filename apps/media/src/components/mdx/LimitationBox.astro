@@ -1,0 +1,130 @@
+---
+import type { LimitationBoxProps } from './types';
+import { createStableId } from './utils';
+
+type Props = LimitationBoxProps;
+
+const { title = '限界と前提条件', scope, items = [] } = Astro.props;
+const headingId = createStableId('zisso-limitation', `${title}-${scope ?? ''}`);
+const hasSlot = Astro.slots.has('default');
+---
+
+<aside class="zisso-mdx-limitation" aria-labelledby={headingId}>
+  <div class="zisso-mdx-limitation__header">
+    <span class="zisso-mdx-limitation__icon" aria-hidden="true">
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <circle cx="12" cy="12" r="10" />
+        <path d="M12 8v4" />
+        <path d="M12 16h.01" />
+      </svg>
+    </span>
+    <div class="zisso-mdx-limitation__heading-group">
+      <p id={headingId} class="zisso-mdx-limitation__title">
+        {title}
+      </p>
+      {scope && <p class="zisso-mdx-limitation__scope">適用範囲: {scope}</p>}
+    </div>
+  </div>
+
+  {items.length > 0 && (
+    <ul class="zisso-mdx-limitation__list">
+      {items.map((item) => (
+        <li>{item}</li>
+      ))}
+    </ul>
+  )}
+
+  {hasSlot && (
+    <div class="zisso-mdx-limitation__body">
+      <slot />
+    </div>
+  )}
+</aside>
+
+<style>
+  .zisso-mdx-limitation {
+    box-sizing: border-box;
+    max-width: 100%;
+    min-width: 0;
+    margin-block: var(--zisso-prose-block-margin);
+    padding: var(--zisso-space-5);
+    border: 1px solid color-mix(in srgb, var(--zisso-color-warning) 28%, var(--zisso-color-border));
+    border-left: 3px solid var(--zisso-color-warning);
+    border-radius: var(--zisso-radius-lg);
+    background: var(--zisso-color-surface);
+  }
+
+  .zisso-mdx-limitation__header {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--zisso-space-2);
+    margin-bottom: var(--zisso-space-3);
+  }
+
+  .zisso-mdx-limitation__icon {
+    display: inline-flex;
+    align-items: center;
+    margin-top: 0.125rem;
+    color: var(--zisso-color-warning);
+    flex-shrink: 0;
+  }
+
+  .zisso-mdx-limitation__heading-group {
+    min-width: 0;
+  }
+
+  .zisso-mdx-limitation__title {
+    margin: 0;
+    font-size: var(--zisso-text-sm);
+    font-weight: var(--zisso-weight-semibold);
+    color: var(--zisso-color-ink);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-limitation__scope {
+    margin: 0.125rem 0 0;
+    font-size: var(--zisso-text-xs);
+    color: var(--zisso-color-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-limitation__list {
+    margin: 0;
+    padding-left: var(--zisso-prose-list-indent);
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-2);
+    font-size: var(--zisso-text-sm);
+    line-height: var(--zisso-leading-normal);
+    color: var(--zisso-color-ink-secondary);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-limitation__body {
+    font-size: var(--zisso-text-sm);
+    line-height: var(--zisso-leading-normal);
+    color: var(--zisso-color-ink-secondary);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-limitation__list + .zisso-mdx-limitation__body {
+    margin-top: var(--zisso-space-3);
+  }
+
+  .zisso-mdx-limitation__body :global(p:first-child) {
+    margin-top: 0;
+  }
+
+  .zisso-mdx-limitation__body :global(p:last-child) {
+    margin-bottom: 0;
+  }
+</style>

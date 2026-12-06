@@ -1,0 +1,255 @@
+---
+import StatusBadge from '@zissoai/ui/StatusBadge.astro';
+import type { StatusBadgeTone } from '@zissoai/ui';
+import MetricCard from './MetricCard.astro';
+import type { ExperimentResultProps, ExperimentStatus } from './types';
+import { createStableId, formatDisplayDate } from './utils';
+
+type Props = ExperimentResultProps;
+
+const {
+  title,
+  status = 'preliminary',
+  hypothesis,
+  method,
+  conditions,
+  sampleSize,
+  verifiedAt,
+  metrics = [],
+  summary,
+  limitations,
+} = Astro.props;
+
+const STATUS_META: Record<
+  ExperimentStatus,
+  { readonly label: string; readonly tone: StatusBadgeTone }
+> = {
+  supported: { label: '仮説を支持', tone: 'accent' },
+  inconclusive: { label: '判断保留', tone: 'warning' },
+  'not-supported': { label: '仮説を棄却', tone: 'danger' },
+  preliminary: { label: '暫定結果', tone: 'primary' },
+};
+
+const statusMeta = STATUS_META[status];
+const verifiedDate = formatDisplayDate(verifiedAt);
+const headingId = createStableId('zisso-experiment', `${title}-${status}`);
+const hasProtocol = Boolean(hypothesis || method || conditions || sampleSize || verifiedDate);
+const hasSlot = Astro.slots.has('default');
+---
+
+<section class="zisso-mdx-experiment" aria-labelledby={headingId}>
+  <div class="zisso-mdx-experiment__header">
+    <div class="zisso-mdx-experiment__heading-group">
+      <span class="zisso-mdx-experiment__eyebrow">EXPERIMENT RESULT</span>
+      <h3 id={headingId} class="zisso-mdx-experiment__title">
+        {title}
+      </h3>
+    </div>
+    <StatusBadge label={statusMeta.label} tone={statusMeta.tone} />
+  </div>
+
+  {hasProtocol && (
+    <dl class="zisso-mdx-experiment__protocol">
+      {hypothesis && (
+        <div class="zisso-mdx-experiment__protocol-item zisso-mdx-experiment__protocol-item--full">
+          <dt>仮説</dt>
+          <dd>{hypothesis}</dd>
+        </div>
+      )}
+      {method && (
+        <div class="zisso-mdx-experiment__protocol-item">
+          <dt>検証手法</dt>
+          <dd>{method}</dd>
+        </div>
+      )}
+      {conditions && (
+        <div class="zisso-mdx-experiment__protocol-item">
+          <dt>実行条件</dt>
+          <dd>{conditions}</dd>
+        </div>
+      )}
+      {sampleSize && (
+        <div class="zisso-mdx-experiment__protocol-item">
+          <dt>サンプル数・試行回数</dt>
+          <dd>{sampleSize}</dd>
+        </div>
+      )}
+      {verifiedDate && (
+        <div class="zisso-mdx-experiment__protocol-item">
+          <dt>実施日</dt>
+          <dd>
+            {verifiedDate.iso ? (
+              <time datetime={verifiedDate.iso}>{verifiedDate.label}</time>
+            ) : (
+              verifiedDate.label
+            )}
+          </dd>
+        </div>
+      )}
+    </dl>
+  )}
+
+  {metrics.length > 0 && (
+    <div class="zisso-mdx-experiment__metrics">
+      {metrics.map((metric) => (
+        <MetricCard {...metric} />
+      ))}
+    </div>
+  )}
+
+  {summary && <p class="zisso-mdx-experiment__summary">{summary}</p>}
+
+  {hasSlot && (
+    <div class="zisso-mdx-experiment__body">
+      <slot />
+    </div>
+  )}
+
+  {limitations && (
+    <div class="zisso-mdx-experiment__limitations">
+      <p class="zisso-mdx-experiment__limitations-label">留意点・再現性の制約</p>
+      <p class="zisso-mdx-experiment__limitations-text">{limitations}</p>
+    </div>
+  )}
+</section>
+
+<style>
+  .zisso-mdx-experiment {
+    box-sizing: border-box;
+    max-width: 100%;
+    min-width: 0;
+    margin-block: var(--zisso-prose-block-margin);
+    padding: var(--zisso-space-5) var(--zisso-space-6);
+    border: 1px solid var(--zisso-color-border);
+    border-radius: var(--zisso-radius-lg);
+    background: var(--zisso-color-surface);
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-4);
+  }
+
+  .zisso-mdx-experiment__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--zisso-space-3);
+    padding-bottom: var(--zisso-space-3);
+    border-bottom: 1px solid var(--zisso-color-border);
+  }
+
+  .zisso-mdx-experiment__heading-group {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+  }
+
+  .zisso-mdx-experiment__eyebrow {
+    font-family: var(--zisso-font-mono);
+    font-size: var(--zisso-text-xs);
+    font-weight: var(--zisso-weight-semibold);
+    letter-spacing: var(--zisso-tracking-wide);
+    color: var(--zisso-color-muted);
+  }
+
+  .zisso-mdx-experiment__title {
+    margin: 0;
+    font-size: var(--zisso-text-lg);
+    font-weight: var(--zisso-weight-semibold);
+    line-height: var(--zisso-leading-snug);
+    color: var(--zisso-color-ink);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-experiment__protocol {
+    margin: 0;
+    padding: var(--zisso-space-4);
+    border-radius: var(--zisso-radius-md);
+    background: var(--zisso-color-surface-subtle);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: var(--zisso-space-3) var(--zisso-space-4);
+  }
+
+  .zisso-mdx-experiment__protocol-item {
+    min-width: 0;
+  }
+
+  .zisso-mdx-experiment__protocol-item--full {
+    grid-column: 1 / -1;
+  }
+
+  .zisso-mdx-experiment__protocol dt {
+    font-size: var(--zisso-text-xs);
+    font-weight: var(--zisso-weight-semibold);
+    color: var(--zisso-color-muted);
+    margin-bottom: 0.125rem;
+  }
+
+  .zisso-mdx-experiment__protocol dd {
+    margin: 0;
+    font-size: var(--zisso-text-sm);
+    line-height: var(--zisso-leading-snug);
+    color: var(--zisso-color-ink);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-experiment__metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.5rem), 1fr));
+    gap: var(--zisso-space-3);
+  }
+
+  .zisso-mdx-experiment__summary {
+    margin: 0;
+    font-size: var(--zisso-text-sm);
+    line-height: var(--zisso-leading-normal);
+    color: var(--zisso-color-ink);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-experiment__body {
+    font-size: var(--zisso-text-sm);
+    line-height: var(--zisso-leading-normal);
+    color: var(--zisso-color-ink-secondary);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-experiment__body :global(p:first-child) {
+    margin-top: 0;
+  }
+
+  .zisso-mdx-experiment__body :global(p:last-child) {
+    margin-bottom: 0;
+  }
+
+  .zisso-mdx-experiment__limitations {
+    padding: var(--zisso-space-3) var(--zisso-space-4);
+    border-left: 3px solid var(--zisso-color-warning);
+    border-radius: var(--zisso-radius-sm);
+    background: var(--zisso-color-warning-subtle);
+  }
+
+  .zisso-mdx-experiment__limitations-label {
+    margin: 0 0 0.25rem;
+    font-size: var(--zisso-text-xs);
+    font-weight: var(--zisso-weight-semibold);
+    color: var(--zisso-color-warning);
+  }
+
+  .zisso-mdx-experiment__limitations-text {
+    margin: 0;
+    font-size: var(--zisso-text-xs);
+    line-height: var(--zisso-leading-normal);
+    color: var(--zisso-color-ink-secondary);
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 479px) {
+    .zisso-mdx-experiment {
+      padding: var(--zisso-space-4);
+    }
+  }
+</style>

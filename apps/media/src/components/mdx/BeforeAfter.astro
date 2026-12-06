@@ -1,0 +1,177 @@
+---
+import type { BeforeAfterProps } from './types';
+import { createStableId } from './utils';
+
+type Props = BeforeAfterProps;
+
+const {
+  title,
+  beforeLabel = '導入前（Before）',
+  afterLabel = '導入後（After）',
+  beforeSummary,
+  afterSummary,
+  beforeItems = [],
+  afterItems = [],
+  caption,
+} = Astro.props;
+
+const headingId = title ? createStableId('zisso-before-after', title) : undefined;
+const hasBeforeSlot = Astro.slots.has('before');
+const hasAfterSlot = Astro.slots.has('after');
+---
+
+<figure
+  class="zisso-mdx-ba"
+  aria-labelledby={headingId}
+  aria-label={headingId ? undefined : `${beforeLabel} と ${afterLabel} の比較`}
+>
+  {title && (
+    <p id={headingId} class="zisso-mdx-ba__title">
+      {title}
+    </p>
+  )}
+
+  <div class="zisso-mdx-ba__grid">
+    <section class="zisso-mdx-ba__panel zisso-mdx-ba__panel--before">
+      <h4 class="zisso-mdx-ba__panel-label">{beforeLabel}</h4>
+      {beforeSummary && <p class="zisso-mdx-ba__summary">{beforeSummary}</p>}
+      {beforeItems.length > 0 && (
+        <ul class="zisso-mdx-ba__list">
+          {beforeItems.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      )}
+      {hasBeforeSlot && (
+        <div class="zisso-mdx-ba__slot">
+          <slot name="before" />
+        </div>
+      )}
+    </section>
+
+    <section class="zisso-mdx-ba__panel zisso-mdx-ba__panel--after">
+      <h4 class="zisso-mdx-ba__panel-label">{afterLabel}</h4>
+      {afterSummary && <p class="zisso-mdx-ba__summary">{afterSummary}</p>}
+      {afterItems.length > 0 && (
+        <ul class="zisso-mdx-ba__list">
+          {afterItems.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      )}
+      {hasAfterSlot && (
+        <div class="zisso-mdx-ba__slot">
+          <slot name="after" />
+        </div>
+      )}
+    </section>
+  </div>
+
+  {caption && <figcaption class="zisso-mdx-ba__caption">{caption}</figcaption>}
+</figure>
+
+<style>
+  .zisso-mdx-ba {
+    box-sizing: border-box;
+    max-width: 100%;
+    min-width: 0;
+    margin: var(--zisso-prose-block-margin) 0;
+  }
+
+  .zisso-mdx-ba__title {
+    margin: 0 0 var(--zisso-space-3);
+    font-size: var(--zisso-text-base);
+    font-weight: var(--zisso-weight-semibold);
+    color: var(--zisso-color-ink);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-ba__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--zisso-space-4);
+  }
+
+  @media (min-width: 640px) {
+    .zisso-mdx-ba__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .zisso-mdx-ba__panel {
+    box-sizing: border-box;
+    min-width: 0;
+    padding: var(--zisso-space-4) var(--zisso-space-5);
+    border: 1px solid var(--zisso-color-border);
+    border-radius: var(--zisso-radius-lg);
+    background: var(--zisso-color-surface);
+  }
+
+  .zisso-mdx-ba__panel--before {
+    border-top: 3px solid var(--zisso-color-muted);
+    background: var(--zisso-color-surface-subtle);
+  }
+
+  .zisso-mdx-ba__panel--after {
+    border-top: 3px solid var(--zisso-color-accent);
+  }
+
+  .zisso-mdx-ba__panel-label {
+    margin: 0 0 var(--zisso-space-3);
+    font-size: var(--zisso-text-xs);
+    font-weight: var(--zisso-weight-semibold);
+    letter-spacing: 0.03em;
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-ba__panel--before .zisso-mdx-ba__panel-label {
+    color: var(--zisso-color-muted);
+  }
+
+  .zisso-mdx-ba__panel--after .zisso-mdx-ba__panel-label {
+    color: var(--zisso-color-accent-text);
+  }
+
+  .zisso-mdx-ba__summary {
+    margin: 0 0 var(--zisso-space-3);
+    font-size: var(--zisso-text-sm);
+    line-height: var(--zisso-leading-normal);
+    color: var(--zisso-color-ink);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-ba__list {
+    margin: 0;
+    padding-left: var(--zisso-prose-list-indent);
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-2);
+    font-size: var(--zisso-text-sm);
+    line-height: var(--zisso-leading-snug);
+    color: var(--zisso-color-ink-secondary);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-ba__slot {
+    font-size: var(--zisso-text-sm);
+    line-height: var(--zisso-leading-normal);
+    color: var(--zisso-color-ink-secondary);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-ba__slot :global(p:first-child) {
+    margin-top: 0;
+  }
+
+  .zisso-mdx-ba__slot :global(p:last-child) {
+    margin-bottom: 0;
+  }
+
+  .zisso-mdx-ba__caption {
+    margin-top: var(--zisso-space-2);
+    font-size: var(--zisso-text-xs);
+    line-height: var(--zisso-leading-snug);
+    color: var(--zisso-color-muted);
+    overflow-wrap: anywhere;
+  }
+</style>

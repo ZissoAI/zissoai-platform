@@ -1,0 +1,46 @@
+---
+import { ensureTrailingSlashPath } from '@zissoai/site-config';
+import UiProjectCard from '@zissoai/ui/ProjectCard.astro';
+import type { MdxProjectCardProps } from './types';
+import { getLifecycleStatusLabel, toSafeHref } from './utils';
+
+type Props = MdxProjectCardProps;
+
+const {
+  name,
+  summary,
+  problem,
+  href,
+  slug,
+  lifecycleStatusLabel,
+  lifecycleStatus = 'concept',
+  topics = [],
+  relatedArticleCount,
+} = Astro.props;
+
+const resolvedHref =
+  toSafeHref(href) ??
+  (slug ? ensureTrailingSlashPath(`/projects/${slug.replace(/^\/+|\/+$/g, '')}/`) : '/projects/');
+const resolvedStatusLabel = lifecycleStatusLabel ?? getLifecycleStatusLabel(lifecycleStatus);
+---
+
+<div class="zisso-mdx-project-card">
+  <UiProjectCard
+    name={name}
+    summary={summary}
+    problem={problem}
+    href={resolvedHref}
+    lifecycleStatusLabel={resolvedStatusLabel}
+    topics={topics}
+    relatedArticleCount={relatedArticleCount}
+  />
+</div>
+
+<style>
+  .zisso-mdx-project-card {
+    box-sizing: border-box;
+    max-width: 100%;
+    min-width: 0;
+    margin-block: var(--zisso-prose-block-margin);
+  }
+</style>

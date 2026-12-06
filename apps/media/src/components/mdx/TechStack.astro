@@ -1,0 +1,180 @@
+---
+import type { TechStackProps } from './types';
+import { createStableId, toSafeExternalUrl } from './utils';
+
+type Props = TechStackProps;
+
+const { title = '技術構成', description, items } = Astro.props;
+const headingId = createStableId('zisso-tech-stack', title);
+---
+
+<section class="zisso-mdx-stack" aria-labelledby={headingId}>
+  <div class="zisso-mdx-stack__header">
+    <h3 id={headingId} class="zisso-mdx-stack__title">
+      {title}
+    </h3>
+    {description && <p class="zisso-mdx-stack__desc">{description}</p>}
+  </div>
+
+  <ul class="zisso-mdx-stack__grid">
+    {items.map((item) => {
+      const safeUrl = toSafeExternalUrl(item.href);
+      return (
+        <li class="zisso-mdx-stack__card">
+          <div class="zisso-mdx-stack__top">
+            <span class="zisso-mdx-stack__category">{item.category}</span>
+            {item.version && <span class="zisso-mdx-stack__version">{item.version}</span>}
+          </div>
+
+          <p class="zisso-mdx-stack__name">
+            {safeUrl ? (
+              <a
+                href={safeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="zisso-mdx-stack__link"
+              >
+                <span>{item.name}</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            ) : (
+              item.name
+            )}
+          </p>
+
+          {item.role && <p class="zisso-mdx-stack__role">{item.role}</p>}
+
+          {item.rationale && (
+            <p class="zisso-mdx-stack__rationale">
+              <span class="zisso-mdx-stack__rationale-label">選定理由:</span>
+              <span>{item.rationale}</span>
+            </p>
+          )}
+        </li>
+      );
+    })}
+  </ul>
+</section>
+
+<style>
+  .zisso-mdx-stack {
+    box-sizing: border-box;
+    max-width: 100%;
+    min-width: 0;
+    margin-block: var(--zisso-prose-block-margin);
+  }
+
+  .zisso-mdx-stack__header {
+    margin-bottom: var(--zisso-space-3);
+  }
+
+  .zisso-mdx-stack__title {
+    margin: 0;
+    font-size: var(--zisso-text-base);
+    font-weight: var(--zisso-weight-semibold);
+    color: var(--zisso-color-ink);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-stack__desc {
+    margin: var(--zisso-space-1) 0 0;
+    font-size: var(--zisso-text-xs);
+    color: var(--zisso-color-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-stack__grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: var(--zisso-space-3);
+  }
+
+  .zisso-mdx-stack__card {
+    box-sizing: border-box;
+    min-width: 0;
+    padding: var(--zisso-space-4);
+    border: 1px solid var(--zisso-color-border);
+    border-radius: var(--zisso-radius-lg);
+    background: var(--zisso-color-surface);
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-2);
+  }
+
+  .zisso-mdx-stack__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--zisso-space-2);
+  }
+
+  .zisso-mdx-stack__category {
+    font-size: var(--zisso-text-xs);
+    font-weight: var(--zisso-weight-semibold);
+    color: var(--zisso-color-accent-text);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-stack__version {
+    padding: 0.0625rem 0.4375rem;
+    border-radius: var(--zisso-radius-sm);
+    background: var(--zisso-color-surface-subtle);
+    border: 1px solid var(--zisso-color-border);
+    font-family: var(--zisso-font-mono);
+    font-size: var(--zisso-text-xs);
+    color: var(--zisso-color-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .zisso-mdx-stack__name {
+    margin: 0;
+    font-size: var(--zisso-text-base);
+    font-weight: var(--zisso-weight-semibold);
+    color: var(--zisso-color-ink);
+    line-height: var(--zisso-leading-snug);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-stack__link {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.25rem;
+    color: var(--zisso-color-ink);
+    text-decoration: underline;
+    text-decoration-color: var(--zisso-color-border-strong);
+    text-underline-offset: 2px;
+  }
+
+  .zisso-mdx-stack__link:hover {
+    color: var(--zisso-color-primary-text);
+    text-decoration-color: var(--zisso-color-primary-text);
+  }
+
+  .zisso-mdx-stack__role {
+    margin: 0;
+    font-size: var(--zisso-text-sm);
+    line-height: var(--zisso-leading-snug);
+    color: var(--zisso-color-ink-secondary);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-stack__rationale {
+    margin: auto 0 0;
+    padding-top: var(--zisso-space-2);
+    border-top: 1px solid var(--zisso-color-border);
+    font-size: var(--zisso-text-xs);
+    line-height: var(--zisso-leading-snug);
+    color: var(--zisso-color-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-stack__rationale-label {
+    font-weight: var(--zisso-weight-semibold);
+    color: var(--zisso-color-ink-secondary);
+    margin-right: 0.25rem;
+  }
+</style>

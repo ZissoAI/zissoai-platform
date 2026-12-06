@@ -1,0 +1,196 @@
+---
+import StatusBadge from '@zissoai/ui/StatusBadge.astro';
+import type { StatusBadgeTone } from '@zissoai/ui';
+import type { CorrectionNoticeProps, CorrectionSeverity } from './types';
+import { createStableId, formatDisplayDate } from './utils';
+
+type Props = CorrectionNoticeProps;
+
+const {
+  date,
+  summary,
+  severity = 'minor',
+  title = '訂正・更新のお知らせ',
+  previousText,
+  correctedText,
+} = Astro.props;
+
+const SEVERITY_META: Record<
+  CorrectionSeverity,
+  { readonly label: string; readonly tone: StatusBadgeTone }
+> = {
+  minor: { label: '軽微な修正', tone: 'neutral' },
+  major: { label: '重要な訂正', tone: 'danger' },
+  update: { label: '追記・更新', tone: 'primary' },
+};
+
+const severityMeta = SEVERITY_META[severity];
+const displayDate = formatDisplayDate(date);
+const headingId = createStableId('zisso-correction', `${date}-${summary}`);
+const hasDiff = Boolean(previousText || correctedText);
+const hasSlot = Astro.slots.has('default');
+---
+
+<aside
+  class:list={['zisso-mdx-correction', `zisso-mdx-correction--${severity}`]}
+  aria-labelledby={headingId}
+>
+  <div class="zisso-mdx-correction__header">
+    <div class="zisso-mdx-correction__title-group">
+      <p id={headingId} class="zisso-mdx-correction__title">
+        {title}
+      </p>
+      {displayDate && (
+        <span class="zisso-mdx-correction__date">
+          {displayDate.iso ? (
+            <time datetime={displayDate.iso}>{displayDate.label}</time>
+          ) : (
+            displayDate.label
+          )}
+        </span>
+      )}
+    </div>
+    <StatusBadge label={severityMeta.label} tone={severityMeta.tone} />
+  </div>
+
+  <p class="zisso-mdx-correction__summary">{summary}</p>
+
+  {hasDiff && (
+    <dl class="zisso-mdx-correction__diff">
+      {previousText && (
+        <div class="zisso-mdx-correction__diff-row zisso-mdx-correction__diff-row--before">
+          <dt>訂正前</dt>
+          <dd>{previousText}</dd>
+        </div>
+      )}
+      {correctedText && (
+        <div class="zisso-mdx-correction__diff-row zisso-mdx-correction__diff-row--after">
+          <dt>訂正後</dt>
+          <dd>{correctedText}</dd>
+        </div>
+      )}
+    </dl>
+  )}
+
+  {hasSlot && (
+    <div class="zisso-mdx-correction__body">
+      <slot />
+    </div>
+  )}
+</aside>
+
+<style>
+  .zisso-mdx-correction {
+    box-sizing: border-box;
+    max-width: 100%;
+    min-width: 0;
+    margin-block: var(--zisso-prose-block-margin);
+    padding: var(--zisso-space-4) var(--zisso-space-5);
+    border: 1px solid var(--zisso-color-border-strong);
+    border-left: 3px solid var(--zisso-color-muted);
+    border-radius: var(--zisso-radius-md);
+    background: var(--zisso-color-surface-subtle);
+  }
+
+  .zisso-mdx-correction--major {
+    border-color: color-mix(in srgb, var(--zisso-color-danger) 28%, var(--zisso-color-border));
+    border-left-color: var(--zisso-color-danger);
+    background: var(--zisso-color-danger-subtle);
+  }
+
+  .zisso-mdx-correction--update {
+    border-color: color-mix(in srgb, var(--zisso-color-primary) 24%, var(--zisso-color-border));
+    border-left-color: var(--zisso-color-primary);
+  }
+
+  .zisso-mdx-correction__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--zisso-space-2);
+    margin-bottom: var(--zisso-space-2);
+  }
+
+  .zisso-mdx-correction__title-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--zisso-space-2);
+    min-width: 0;
+  }
+
+  .zisso-mdx-correction__title {
+    margin: 0;
+    font-size: var(--zisso-text-sm);
+    font-weight: var(--zisso-weight-semibold);
+    color: var(--zisso-color-ink);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-correction__date {
+    font-size: var(--zisso-text-xs);
+    color: var(--zisso-color-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .zisso-mdx-correction__summary {
+    margin: 0;
+    font-size: var(--zisso-text-sm);
+    line-height: var(--zisso-leading-normal);
+    color: var(--zisso-color-ink-secondary);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-correction__diff {
+    margin: var(--zisso-space-3) 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-2);
+  }
+
+  .zisso-mdx-correction__diff-row {
+    padding: var(--zisso-space-2) var(--zisso-space-3);
+    border-radius: var(--zisso-radius-sm);
+    border: 1px solid var(--zisso-color-border);
+    background: var(--zisso-color-surface);
+  }
+
+  .zisso-mdx-correction__diff-row dt {
+    font-size: var(--zisso-text-xs);
+    font-weight: var(--zisso-weight-semibold);
+    margin-bottom: 0.125rem;
+  }
+
+  .zisso-mdx-correction__diff-row--before dt {
+    color: var(--zisso-color-danger);
+  }
+
+  .zisso-mdx-correction__diff-row--after dt {
+    color: var(--zisso-color-accent-text);
+  }
+
+  .zisso-mdx-correction__diff-row dd {
+    margin: 0;
+    font-size: var(--zisso-text-xs);
+    line-height: var(--zisso-leading-normal);
+    color: var(--zisso-color-ink);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-correction__body {
+    margin-top: var(--zisso-space-3);
+    font-size: var(--zisso-text-sm);
+    line-height: var(--zisso-leading-normal);
+    color: var(--zisso-color-ink-secondary);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-correction__body :global(p:first-child) {
+    margin-top: 0;
+  }
+
+  .zisso-mdx-correction__body :global(p:last-child) {
+    margin-bottom: 0;
+  }
+</style>

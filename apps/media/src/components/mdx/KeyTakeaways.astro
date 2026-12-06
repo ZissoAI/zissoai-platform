@@ -1,0 +1,163 @@
+---
+import type { KeyTakeawaysProps } from './types';
+import { createStableId } from './utils';
+
+type Props = KeyTakeawaysProps;
+
+const { title = 'この記事の要点', items = [], readingContext } = Astro.props;
+const headingId = createStableId('zisso-takeaways', `${title}-${items.join('|')}`);
+const hasSlot = Astro.slots.has('default');
+---
+
+<section class="zisso-mdx-takeaways" aria-labelledby={headingId}>
+  <div class="zisso-mdx-takeaways__header">
+    <span class="zisso-mdx-takeaways__eyebrow" aria-hidden="true">
+      KEY TAKEAWAYS
+    </span>
+    <h2 id={headingId} class="zisso-mdx-takeaways__title">
+      {title}
+    </h2>
+    {readingContext && <p class="zisso-mdx-takeaways__context">{readingContext}</p>}
+  </div>
+
+  {items.length > 0 && (
+    <ul class="zisso-mdx-takeaways__list">
+      {items.map((item) => (
+        <li class="zisso-mdx-takeaways__item">
+          <span class="zisso-mdx-takeaways__marker" aria-hidden="true">
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M20 6 9 17l-5-5" />
+            </svg>
+          </span>
+          <span class="zisso-mdx-takeaways__text">{item}</span>
+        </li>
+      ))}
+    </ul>
+  )}
+
+  {hasSlot && (
+    <div class="zisso-mdx-takeaways__slot">
+      <slot />
+    </div>
+  )}
+</section>
+
+<style>
+  .zisso-mdx-takeaways {
+    box-sizing: border-box;
+    max-width: 100%;
+    min-width: 0;
+    margin-block: var(--zisso-prose-block-margin);
+    padding: var(--zisso-space-5) var(--zisso-space-6);
+    border: 1px solid var(--zisso-color-border);
+    border-top: 3px solid var(--zisso-color-primary);
+    border-radius: var(--zisso-radius-lg);
+    background: var(--zisso-color-surface);
+    box-shadow: var(--zisso-shadow-sm);
+  }
+
+  .zisso-mdx-takeaways__header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-1);
+    margin-bottom: var(--zisso-space-4);
+  }
+
+  .zisso-mdx-takeaways__eyebrow {
+    font-family: var(--zisso-font-mono);
+    font-size: var(--zisso-text-xs);
+    font-weight: var(--zisso-weight-semibold);
+    letter-spacing: var(--zisso-tracking-wide);
+    color: var(--zisso-color-primary-text);
+  }
+
+  .zisso-mdx-takeaways__title {
+    margin: 0;
+    font-size: var(--zisso-text-lg);
+    font-weight: var(--zisso-weight-semibold);
+    line-height: var(--zisso-leading-snug);
+    color: var(--zisso-color-ink);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-takeaways__context {
+    margin: 0;
+    font-size: var(--zisso-text-xs);
+    color: var(--zisso-color-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-takeaways__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-3);
+  }
+
+  .zisso-mdx-takeaways__item {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--zisso-space-3);
+    min-width: 0;
+  }
+
+  .zisso-mdx-takeaways__marker {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.375rem;
+    height: 1.375rem;
+    margin-top: 0.125rem;
+    flex-shrink: 0;
+    border-radius: var(--zisso-radius-full);
+    background: var(--zisso-color-primary-subtle);
+    color: var(--zisso-color-primary-text);
+  }
+
+  .zisso-mdx-takeaways__text {
+    font-size: var(--zisso-text-sm);
+    line-height: var(--zisso-leading-normal);
+    color: var(--zisso-color-ink-secondary);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-takeaways__slot {
+    font-size: var(--zisso-text-sm);
+    line-height: var(--zisso-leading-normal);
+    color: var(--zisso-color-ink-secondary);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-takeaways__list + .zisso-mdx-takeaways__slot {
+    margin-top: var(--zisso-space-4);
+    padding-top: var(--zisso-space-3);
+    border-top: 1px solid var(--zisso-color-border);
+  }
+
+  .zisso-mdx-takeaways__slot :global(p:first-child),
+  .zisso-mdx-takeaways__slot :global(ul:first-child) {
+    margin-top: 0;
+  }
+
+  .zisso-mdx-takeaways__slot :global(p:last-child),
+  .zisso-mdx-takeaways__slot :global(ul:last-child) {
+    margin-bottom: 0;
+  }
+
+  @media (max-width: 479px) {
+    .zisso-mdx-takeaways {
+      padding: var(--zisso-space-4);
+    }
+  }
+</style>

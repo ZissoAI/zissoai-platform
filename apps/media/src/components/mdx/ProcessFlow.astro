@@ -1,0 +1,215 @@
+---
+import StatusBadge from '@zissoai/ui/StatusBadge.astro';
+import type { StatusBadgeTone } from '@zissoai/ui';
+import type { ProcessActor, ProcessFlowProps } from './types';
+import { createStableId } from './utils';
+
+type Props = ProcessFlowProps;
+
+const { title, description, direction = 'vertical', steps } = Astro.props;
+
+const ACTOR_META: Record<ProcessActor, { readonly label: string; readonly tone: StatusBadgeTone }> =
+  {
+    human: { label: '人間', tone: 'accent' },
+    ai: { label: 'AI', tone: 'primary' },
+    hybrid: { label: '人間 + AI', tone: 'warning' },
+    system: { label: 'システム', tone: 'neutral' },
+  };
+
+const headingId = title ? createStableId('zisso-process', title) : undefined;
+---
+
+<section
+  class="zisso-mdx-process"
+  aria-labelledby={headingId}
+  aria-label={headingId ? undefined : 'プロセスフロー'}
+>
+  {(title || description) && (
+    <div class="zisso-mdx-process__header">
+      {title && (
+        <h3 id={headingId} class="zisso-mdx-process__title">
+          {title}
+        </h3>
+      )}
+      {description && <p class="zisso-mdx-process__desc">{description}</p>}
+    </div>
+  )}
+
+  <ol
+    class:list={[
+      'zisso-mdx-process__steps',
+      direction === 'horizontal'
+        ? 'zisso-mdx-process__steps--horizontal'
+        : 'zisso-mdx-process__steps--vertical',
+    ]}
+  >
+    {steps.map((step, index) => {
+      const actorMeta = step.actor ? ACTOR_META[step.actor] : null;
+      return (
+        <li class="zisso-mdx-process__step">
+          <div class="zisso-mdx-process__card">
+            <div class="zisso-mdx-process__card-head">
+              <span class="zisso-mdx-process__index" aria-hidden="true">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <p class="zisso-mdx-process__step-title">{step.title}</p>
+              {actorMeta && <StatusBadge label={actorMeta.label} tone={actorMeta.tone} />}
+            </div>
+            {step.description && <p class="zisso-mdx-process__step-desc">{step.description}</p>}
+            {step.output && (
+              <p class="zisso-mdx-process__step-output">
+                <span class="zisso-mdx-process__output-label">成果物:</span>
+                <span>{step.output}</span>
+              </p>
+            )}
+          </div>
+          {index < steps.length - 1 && (
+            <span class="zisso-mdx-process__arrow" aria-hidden="true">
+              ↓
+            </span>
+          )}
+        </li>
+      );
+    })}
+  </ol>
+</section>
+
+<style>
+  .zisso-mdx-process {
+    box-sizing: border-box;
+    max-width: 100%;
+    min-width: 0;
+    margin-block: var(--zisso-prose-block-margin);
+  }
+
+  .zisso-mdx-process__header {
+    margin-bottom: var(--zisso-space-4);
+  }
+
+  .zisso-mdx-process__title {
+    margin: 0;
+    font-size: var(--zisso-text-base);
+    font-weight: var(--zisso-weight-semibold);
+    color: var(--zisso-color-ink);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-process__desc {
+    margin: var(--zisso-space-1) 0 0;
+    font-size: var(--zisso-text-xs);
+    color: var(--zisso-color-muted);
+    line-height: var(--zisso-leading-snug);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-process__steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-2);
+  }
+
+  .zisso-mdx-process__step {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--zisso-space-2);
+    min-width: 0;
+  }
+
+  .zisso-mdx-process__card {
+    box-sizing: border-box;
+    flex: 1;
+    min-width: 0;
+    padding: var(--zisso-space-4);
+    border: 1px solid var(--zisso-color-border);
+    border-radius: var(--zisso-radius-lg);
+    background: var(--zisso-color-surface);
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-2);
+  }
+
+  .zisso-mdx-process__card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--zisso-space-2);
+    min-width: 0;
+  }
+
+  .zisso-mdx-process__index {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.75rem;
+    height: 1.5rem;
+    padding: 0 0.375rem;
+    border-radius: var(--zisso-radius-sm);
+    background: var(--zisso-color-primary-subtle);
+    color: var(--zisso-color-primary-text);
+    font-family: var(--zisso-font-mono);
+    font-size: var(--zisso-text-xs);
+    font-weight: var(--zisso-weight-bold);
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
+
+  .zisso-mdx-process__step-title {
+    margin: 0;
+    flex: 1;
+    min-width: 0;
+    font-size: var(--zisso-text-sm);
+    font-weight: var(--zisso-weight-semibold);
+    color: var(--zisso-color-ink);
+    line-height: var(--zisso-leading-snug);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-process__step-desc {
+    margin: 0;
+    font-size: var(--zisso-text-sm);
+    line-height: var(--zisso-leading-normal);
+    color: var(--zisso-color-ink-secondary);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-process__step-output {
+    margin: auto 0 0;
+    padding-top: var(--zisso-space-2);
+    border-top: 1px solid var(--zisso-color-border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--zisso-space-1);
+    font-size: var(--zisso-text-xs);
+    color: var(--zisso-color-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-process__output-label {
+    font-weight: var(--zisso-weight-semibold);
+    color: var(--zisso-color-ink-secondary);
+  }
+
+  .zisso-mdx-process__arrow {
+    align-self: center;
+    color: var(--zisso-color-muted);
+    font-size: var(--zisso-text-sm);
+    line-height: 1;
+  }
+
+  @media (min-width: 768px) {
+    .zisso-mdx-process__steps--horizontal {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+      gap: var(--zisso-space-3);
+      align-items: stretch;
+    }
+
+    .zisso-mdx-process__steps--horizontal .zisso-mdx-process__arrow {
+      display: none;
+    }
+  }
+</style>

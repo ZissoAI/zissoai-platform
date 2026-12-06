@@ -1,0 +1,231 @@
+---
+import type { CalloutProps, CalloutVariant } from './types';
+import { createStableId } from './utils';
+
+type Props = CalloutProps;
+
+const { variant = 'info', title, showIcon = true } = Astro.props;
+
+const VARIANT_LABELS: Record<CalloutVariant, string> = {
+  info: '情報',
+  tip: 'ポイント',
+  warning: '注意',
+  danger: '重要警告',
+  neutral: 'メモ',
+};
+
+const fallbackLabel = VARIANT_LABELS[variant];
+const headingId = title ? createStableId('zisso-callout', `${variant}-${title}`) : undefined;
+---
+
+<aside
+  class:list={['zisso-mdx-callout', `zisso-mdx-callout--${variant}`]}
+  aria-labelledby={headingId}
+  aria-label={headingId ? undefined : fallbackLabel}
+>
+  {title && (
+    <div class="zisso-mdx-callout__header">
+      {showIcon && (
+        <span class="zisso-mdx-callout__icon" aria-hidden="true">
+          {variant === 'info' && (
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 16v-4" />
+              <path d="M12 8h.01" />
+            </svg>
+          )}
+          {variant === 'tip' && (
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" />
+              <path d="M9 18h6" />
+              <path d="M10 22h4" />
+            </svg>
+          )}
+          {variant === 'warning' && (
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+              <path d="M12 9v4" />
+              <path d="M12 17h.01" />
+            </svg>
+          )}
+          {variant === 'danger' && (
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <path d="m15 9-6 6" />
+              <path d="m9 9 6 6" />
+            </svg>
+          )}
+          {variant === 'neutral' && (
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" />
+            </svg>
+          )}
+        </span>
+      )}
+      <p id={headingId} class="zisso-mdx-callout__title">
+        {title}
+      </p>
+    </div>
+  )}
+  <div class="zisso-mdx-callout__body">
+    <slot />
+  </div>
+</aside>
+
+<style>
+  .zisso-mdx-callout {
+    box-sizing: border-box;
+    max-width: 100%;
+    min-width: 0;
+    margin-block: var(--zisso-prose-block-margin);
+    padding: var(--zisso-space-4) var(--zisso-space-5);
+    border: 1px solid var(--zisso-color-border);
+    border-left-width: 3px;
+    border-radius: var(--zisso-radius-md);
+    background: var(--zisso-color-surface-subtle);
+    color: var(--zisso-color-ink);
+  }
+
+  .zisso-mdx-callout--info {
+    background: var(--zisso-color-primary-subtle);
+    border-color: color-mix(in srgb, var(--zisso-color-primary) 24%, var(--zisso-color-border));
+    border-left-color: var(--zisso-color-primary);
+  }
+
+  .zisso-mdx-callout--tip {
+    background: var(--zisso-color-accent-subtle);
+    border-color: color-mix(in srgb, var(--zisso-color-accent) 26%, var(--zisso-color-border));
+    border-left-color: var(--zisso-color-accent);
+  }
+
+  .zisso-mdx-callout--warning {
+    background: var(--zisso-color-warning-subtle);
+    border-color: color-mix(in srgb, var(--zisso-color-warning) 28%, var(--zisso-color-border));
+    border-left-color: var(--zisso-color-warning);
+  }
+
+  .zisso-mdx-callout--danger {
+    background: var(--zisso-color-danger-subtle);
+    border-color: color-mix(in srgb, var(--zisso-color-danger) 28%, var(--zisso-color-border));
+    border-left-color: var(--zisso-color-danger);
+  }
+
+  .zisso-mdx-callout--neutral {
+    background: var(--zisso-color-surface-subtle);
+    border-color: var(--zisso-color-border);
+    border-left-color: var(--zisso-color-muted);
+  }
+
+  .zisso-mdx-callout__header {
+    display: flex;
+    align-items: center;
+    gap: var(--zisso-space-2);
+    margin-bottom: var(--zisso-space-2);
+  }
+
+  .zisso-mdx-callout__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .zisso-mdx-callout--info .zisso-mdx-callout__icon,
+  .zisso-mdx-callout--info .zisso-mdx-callout__title {
+    color: var(--zisso-color-primary-text);
+  }
+
+  .zisso-mdx-callout--tip .zisso-mdx-callout__icon,
+  .zisso-mdx-callout--tip .zisso-mdx-callout__title {
+    color: var(--zisso-color-accent-text);
+  }
+
+  .zisso-mdx-callout--warning .zisso-mdx-callout__icon,
+  .zisso-mdx-callout--warning .zisso-mdx-callout__title {
+    color: var(--zisso-color-warning);
+  }
+
+  .zisso-mdx-callout--danger .zisso-mdx-callout__icon,
+  .zisso-mdx-callout--danger .zisso-mdx-callout__title {
+    color: var(--zisso-color-danger);
+  }
+
+  .zisso-mdx-callout--neutral .zisso-mdx-callout__icon,
+  .zisso-mdx-callout--neutral .zisso-mdx-callout__title {
+    color: var(--zisso-color-ink);
+  }
+
+  .zisso-mdx-callout__title {
+    margin: 0;
+    font-size: var(--zisso-text-sm);
+    font-weight: var(--zisso-weight-semibold);
+    line-height: var(--zisso-leading-snug);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-callout__body {
+    font-size: var(--zisso-text-sm);
+    line-height: var(--zisso-leading-normal);
+    color: var(--zisso-color-ink-secondary);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-callout__body :global(p:first-child) {
+    margin-top: 0;
+  }
+
+  .zisso-mdx-callout__body :global(p:last-child) {
+    margin-bottom: 0;
+  }
+
+  .zisso-mdx-callout__body :global(ul),
+  .zisso-mdx-callout__body :global(ol) {
+    margin-block: var(--zisso-space-2);
+    padding-left: var(--zisso-prose-list-indent);
+  }
+</style>
