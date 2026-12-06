@@ -23,25 +23,14 @@
       "reasoningLevel": "High",
       "dependencies": [],
       "inputFiles": [],
-      "outputFiles": [
-        "MASTER_SPEC.md",
-        "ORCHESTRATION.md"
-      ],
-      "ownedPaths": [
-        "MASTER_SPEC.md",
-        "ORCHESTRATION.md"
-      ],
-      "forbiddenPaths": [
-        "apps/",
-        "packages/"
-      ],
+      "outputFiles": ["MASTER_SPEC.md", "ORCHESTRATION.md"],
+      "ownedPaths": ["MASTER_SPEC.md", "ORCHESTRATION.md"],
+      "forbiddenPaths": ["apps/", "packages/"],
       "acceptanceCriteria": [
         "MASTER_SPEC.md and ORCHESTRATION.md saved verbatim with execution preamble",
         "Swarm models, local runtime, Antigravity docs, Astro, Starlight, Cloudflare, Pagefind verified with date"
       ],
-      "verificationCommands": [
-        "test -f MASTER_SPEC.md && test -f ORCHESTRATION.md"
-      ],
+      "verificationCommands": ["test -f MASTER_SPEC.md && test -f ORCHESTRATION.md"],
       "riskLevel": "LOW",
       "status": "DONE",
       "evidence": "Verified 2026-12-06 via swarm(action=models), shell checks, local Antigravity skill docs, live antigravity.google/docs/rules.md, and official web search.",
@@ -56,10 +45,7 @@
       "assignedModel": "gemini-4-neon-high",
       "reasoningLevel": "High",
       "dependencies": ["T0-01"],
-      "inputFiles": [
-        "MASTER_SPEC.md",
-        "ORCHESTRATION.md"
-      ],
+      "inputFiles": ["MASTER_SPEC.md", "ORCHESTRATION.md"],
       "outputFiles": [
         "docs/architecture/architecture.md",
         "docs/architecture/implementation-plan.md",
@@ -74,22 +60,14 @@
         "docs/decisions/ADR-0005-antigravity-skills-over-legacy-workflows.md",
         "docs/decisions/ADR-0006-draft-exclusion-and-publication-boundary.md"
       ],
-      "ownedPaths": [
-        "docs/architecture/",
-        "docs/decisions/"
-      ],
-      "forbiddenPaths": [
-        "apps/",
-        "packages/"
-      ],
+      "ownedPaths": ["docs/architecture/", "docs/decisions/"],
+      "forbiddenPaths": ["apps/", "packages/"],
       "acceptanceCriteria": [
         "All 6 Phase 0 design documents complete and mutually consistent",
         "All 6 core ADRs include context, options, chosen option, rationale, drawbacks, and review triggers",
         "Carbon review findings F-01 through F-12 and S-01/S-02 addressed"
       ],
-      "verificationCommands": [
-        "ls docs/architecture/*.md docs/decisions/ADR-*.md"
-      ],
+      "verificationCommands": ["ls docs/architecture/*.md docs/decisions/ADR-*.md"],
       "riskLevel": "MEDIUM",
       "status": "VERIFIED",
       "evidence": "Updated 2026-12-06; independently verified by @verifier (gemini-4-carbon-high, board #4).",
@@ -123,13 +101,8 @@
         "docs/orchestration/verification-report.md",
         "docs/orchestration/release-checklist.md"
       ],
-      "ownedPaths": [
-        "docs/orchestration/"
-      ],
-      "forbiddenPaths": [
-        "apps/",
-        "packages/"
-      ],
+      "ownedPaths": ["docs/orchestration/"],
+      "forbiddenPaths": ["apps/", "packages/"],
       "acceptanceCriteria": [
         "All 12 orchestration state files exist and are mutually synchronized",
         "task-graph.json is valid JSON representing an acyclic DAG with explicit @integrator tasks and all 16 required fields per task"
@@ -160,20 +133,12 @@
       ],
       "outputFiles": [],
       "ownedPaths": [],
-      "forbiddenPaths": [
-        "MASTER_SPEC.md",
-        "ORCHESTRATION.md",
-        "docs/",
-        "apps/",
-        "packages/"
-      ],
+      "forbiddenPaths": ["MASTER_SPEC.md", "ORCHESTRATION.md", "docs/", "apps/", "packages/"],
       "acceptanceCriteria": [
         "Independent Gemini 4 Carbon (High) audit posted on Swarm board (Coordinator persists verdict to docs/orchestration/verification-report.md)",
         "All CRITICAL/HIGH findings resolved and re-verified"
       ],
-      "verificationCommands": [
-        "test -s docs/orchestration/verification-report.md"
-      ],
+      "verificationCommands": ["test -s docs/orchestration/verification-report.md"],
       "riskLevel": "HIGH",
       "status": "VERIFIED",
       "evidence": "Round 2 VERIFIED by @verifier (gemini-4-carbon-high, board #4, 2026-12-06) with 0 CRITICAL, 0 HIGH, 0 MEDIUM; N-01 aligned.",
@@ -211,26 +176,17 @@
         "eslint.config.mjs",
         ".prettierrc"
       ],
-      "forbiddenPaths": [
-        "MASTER_SPEC.md",
-        "ORCHESTRATION.md"
-      ],
+      "forbiddenPaths": ["MASTER_SPEC.md", "ORCHESTRATION.md"],
       "acceptanceCriteria": [
         "pnpm install succeeds with locked versions verified against npm",
         "All root scripts defined per MASTER_SPEC 23.3 (.cache/ and .tmp-scale-fixtures/ gitignored)",
         "Node.js LTS version documented"
       ],
-      "verificationCommands": [
-        "pnpm install --frozen-lockfile",
-        "pnpm check"
-      ],
+      "verificationCommands": ["pnpm install --frozen-lockfile", "pnpm check"],
       "riskLevel": "HIGH",
-      "status": "BLOCKED",
-      "evidence": "",
-      "blockers": [
-        "Gate 0 human approval required",
-        "Node.js LTS (>= 22.23.4) and pnpm not installed in sandbox PATH"
-      ]
+      "status": "REVIEW",
+      "evidence": "Installed Node v26.14.0 + pnpm 12.26.0, generated pnpm-lock.yaml with allowBuilds:[esbuild], verified pnpm check/lint/format:check.",
+      "blockers": []
     },
     {
       "taskId": "T1-02",
@@ -254,26 +210,18 @@
         "packages/ui/",
         "scripts/generate-content-manifest.ts"
       ],
-      "ownedPaths": [
-        "packages/",
-        "scripts/generate-content-manifest.ts"
-      ],
-      "forbiddenPaths": [
-        "apps/"
-      ],
+      "ownedPaths": ["packages/", "scripts/generate-content-manifest.ts"],
+      "forbiddenPaths": ["apps/"],
       "acceptanceCriteria": [
         "Zero circular dependencies; raw source exports work without per-package tsc build step",
         "Strict TypeScript passes",
         "All shared schemas (including handbook publicApproved), URL resolvers, ID rules, publication status predicates, and empty-safe .cache/content-manifest.json generator stub exported"
       ],
-      "verificationCommands": [
-        "pnpm check",
-        "pnpm test"
-      ],
+      "verificationCommands": ["pnpm check", "pnpm test"],
       "riskLevel": "HIGH",
-      "status": "BACKLOG",
-      "evidence": "",
-      "blockers": ["Depends on T1-01"]
+      "status": "REVIEW",
+      "evidence": "All 5 zero-build packages + manifest stub + 5 Vitest unit tests passed (0 TS/ESLint errors).",
+      "blockers": []
     },
     {
       "taskId": "T1-03",
@@ -296,28 +244,18 @@
         "apps/handbook/astro.config.mjs",
         "apps/handbook/src/content.config.ts"
       ],
-      "ownedPaths": [
-        "apps/media/",
-        "apps/handbook/"
-      ],
-      "forbiddenPaths": [
-        "MASTER_SPEC.md",
-        "ORCHESTRATION.md"
-      ],
+      "ownedPaths": ["apps/media/", "apps/handbook/"],
+      "forbiddenPaths": ["MASTER_SPEC.md", "ORCHESTRATION.md"],
       "acceptanceCriteria": [
         "trailingSlash: 'always' and build.format: 'directory' configured on both apps",
         "@astrojs/sitemap, Pagefind post-build script, and <SeoHead /> slot contract scaffolded",
         "pnpm build:media and pnpm build:handbook succeed independently using .cache/content-manifest.json stub"
       ],
-      "verificationCommands": [
-        "pnpm check",
-        "pnpm build:media",
-        "pnpm build:handbook"
-      ],
+      "verificationCommands": ["pnpm check", "pnpm build:media", "pnpm build:handbook"],
       "riskLevel": "HIGH",
-      "status": "BACKLOG",
-      "evidence": "",
-      "blockers": ["Depends on T1-02"]
+      "status": "REVIEW",
+      "evidence": "build:media (Astro 7.4.14 + Pagefind 1.6.0 JA, 299ms) and build:handbook (Starlight 0.43.2 + Tailwind v4, 479ms) passed independently.",
+      "blockers": []
     },
     {
       "taskId": "T1-04",
@@ -333,28 +271,21 @@
         "scripts/generate-content-manifest.ts",
         "apps/media/src/content.config.ts",
         "apps/handbook/src/content.config.ts",
-        "docs/orchestration/interface-contracts.md"
+        "docs/orchestration/interface-contracts.md",
+        "docs/orchestration/step3-task-contracts.md"
       ],
       "outputFiles": [],
       "ownedPaths": [],
-      "forbiddenPaths": [
-        "apps/",
-        "packages/",
-        "scripts/"
-      ],
+      "forbiddenPaths": ["apps/", "packages/", "scripts/"],
       "acceptanceCriteria": [
         "Gate 1 verified by running build & check commands independently",
         "Gate 2 Interface Freeze approved on Swarm board (Coordinator marks interface-contracts.md FROZEN and prepares Step 3 Task Contracts)"
       ],
-      "verificationCommands": [
-        "pnpm check",
-        "pnpm build:media",
-        "pnpm build:handbook"
-      ],
+      "verificationCommands": ["pnpm check", "pnpm build:media", "pnpm build:handbook"],
       "riskLevel": "HIGH",
-      "status": "BACKLOG",
-      "evidence": "",
-      "blockers": ["Depends on T1-03"]
+      "status": "IN_PROGRESS",
+      "evidence": "Submitted to @verifier (gemini-4-carbon-high) for independent Gate 1 & Gate 2 audit.",
+      "blockers": []
     },
     {
       "taskId": "T2-01",
@@ -369,14 +300,8 @@
         "docs/architecture/design-system.md",
         "docs/orchestration/interface-contracts.md"
       ],
-      "outputFiles": [
-        "packages/design-tokens/",
-        "packages/ui/"
-      ],
-      "ownedPaths": [
-        "packages/design-tokens/",
-        "packages/ui/"
-      ],
+      "outputFiles": ["packages/design-tokens/", "packages/ui/"],
+      "ownedPaths": ["packages/design-tokens/", "packages/ui/"],
       "forbiddenPaths": [
         "apps/media/",
         "apps/handbook/",
@@ -390,10 +315,7 @@
         "All shared Astro primitives implemented with strict frozen Props",
         "Light/dark contrast meets WCAG AA; prefers-reduced-motion respected"
       ],
-      "verificationCommands": [
-        "pnpm check",
-        "pnpm lint"
-      ],
+      "verificationCommands": ["pnpm check", "pnpm lint"],
       "riskLevel": "MEDIUM",
       "status": "BACKLOG",
       "evidence": "",
@@ -444,10 +366,7 @@
         "validate-content.ts checks schemas, draft/publicApproved alignment, broken refs, and reviewedAt staleness",
         "Initial editorial articles saved as draft; synthetic verification-seed overlay covers all 10 Japanese Pagefind terms without deploying to prod"
       ],
-      "verificationCommands": [
-        "pnpm validate:content",
-        "pnpm check"
-      ],
+      "verificationCommands": ["pnpm validate:content", "pnpm check"],
       "riskLevel": "HIGH",
       "status": "BACKLOG",
       "evidence": "",
@@ -497,10 +416,7 @@
         "All 9 homepage sections, /articles/, /articles/[slug]/, hubs, /topics/, /fields/, /projects/, /authors/, /about/, /404, policy pages implemented",
         "Layouts consume frozen <SeoHead /> slot contract; zero fake signup forms or unverified social handles"
       ],
-      "verificationCommands": [
-        "pnpm check",
-        "pnpm build:media"
-      ],
+      "verificationCommands": ["pnpm check", "pnpm build:media"],
       "riskLevel": "MEDIUM",
       "status": "BACKLOG",
       "evidence": "",
@@ -520,12 +436,8 @@
         "docs/architecture/design-system.md",
         "docs/orchestration/interface-contracts.md"
       ],
-      "outputFiles": [
-        "apps/media/src/components/mdx/"
-      ],
-      "ownedPaths": [
-        "apps/media/src/components/mdx/"
-      ],
+      "outputFiles": ["apps/media/src/components/mdx/"],
+      "ownedPaths": ["apps/media/src/components/mdx/"],
       "forbiddenPaths": [
         "apps/media/src/pages/",
         "apps/media/src/layouts/",
@@ -538,10 +450,7 @@
         "All 24 MDX components from MASTER_SPEC 6.4 implemented with strict TypeScript Props",
         "Accessible HTML, light/dark parity, zero horizontal overflow at 390px"
       ],
-      "verificationCommands": [
-        "pnpm check",
-        "pnpm lint"
-      ],
+      "verificationCommands": ["pnpm check", "pnpm lint"],
       "riskLevel": "MEDIUM",
       "status": "BACKLOG",
       "evidence": "",
@@ -584,10 +493,7 @@
         "Starlight native capabilities preserved; empty sections hidden from public sidebar",
         "Landing page (index.mdx) implemented via modular components; status badges, lastUpdated vs reviewedAt, and linked Media articles displayed"
       ],
-      "verificationCommands": [
-        "pnpm check",
-        "pnpm build:handbook"
-      ],
+      "verificationCommands": ["pnpm check", "pnpm build:handbook"],
       "riskLevel": "MEDIUM",
       "status": "BACKLOG",
       "evidence": "",
@@ -614,20 +520,12 @@
         "templates/",
         "tests/fixtures/verification-seed/"
       ],
-      "forbiddenPaths": [
-        "MASTER_SPEC.md",
-        "ORCHESTRATION.md"
-      ],
+      "forbiddenPaths": ["MASTER_SPEC.md", "ORCHESTRATION.md"],
       "acceptanceCriteria": [
         "All Step 3 worker branches merged cleanly in dependency order without ownership violations",
         "Root pnpm check, lint, validate:content, and both standard & verification-overlay builds succeed"
       ],
-      "verificationCommands": [
-        "pnpm check",
-        "pnpm lint",
-        "pnpm validate:content",
-        "pnpm build"
-      ],
+      "verificationCommands": ["pnpm check", "pnpm lint", "pnpm validate:content", "pnpm build"],
       "riskLevel": "HIGH",
       "status": "BACKLOG",
       "evidence": "",
@@ -642,28 +540,15 @@
       "assignedModel": "gemini-4-carbon-high",
       "reasoningLevel": "High",
       "dependencies": ["T3-INT"],
-      "inputFiles": [
-        "apps/media/",
-        "apps/handbook/",
-        "packages/"
-      ],
+      "inputFiles": ["apps/media/", "apps/handbook/", "packages/"],
       "outputFiles": [],
       "ownedPaths": [],
-      "forbiddenPaths": [
-        "apps/",
-        "packages/",
-        "scripts/"
-      ],
+      "forbiddenPaths": ["apps/", "packages/", "scripts/"],
       "acceptanceCriteria": [
         "Both sites build cleanly after T3-INT; bidirectional links verified against verification-seed overlay while standard build emits zero unapproved drafts",
         "Responsive viewports (390-1920px), light/dark modes, and screenshots independently audited on Swarm board"
       ],
-      "verificationCommands": [
-        "pnpm check",
-        "pnpm lint",
-        "pnpm validate:content",
-        "pnpm build"
-      ],
+      "verificationCommands": ["pnpm check", "pnpm lint", "pnpm validate:content", "pnpm build"],
       "riskLevel": "HIGH",
       "status": "BACKLOG",
       "evidence": "",
@@ -682,28 +567,15 @@
         "MASTER_SPEC.md",
         "docs/decisions/ADR-0005-antigravity-skills-over-legacy-workflows.md"
       ],
-      "outputFiles": [
-        "AGENTS.md",
-        ".agents/rules/",
-        ".agents/skills/"
-      ],
-      "ownedPaths": [
-        "AGENTS.md",
-        ".agents/"
-      ],
-      "forbiddenPaths": [
-        "apps/",
-        "packages/",
-        ".github/"
-      ],
+      "outputFiles": ["AGENTS.md", ".agents/rules/", ".agents/skills/"],
+      "ownedPaths": ["AGENTS.md", ".agents/"],
+      "forbiddenPaths": ["apps/", "packages/", ".github/"],
       "acceptanceCriteria": [
         "AGENTS.md concise (< 10 KB); all 11 rules use verified YAML trigger frontmatter (glob/model_decision) and stay under 24 KB each",
         "All 16 canonical skills from ADR-0005 implemented under .agents/skills/<name>/SKILL.md (no deprecated .agents/workflows/)",
         "Editorial & handbook update skills enforce draft-first and explicit human approval"
       ],
-      "verificationCommands": [
-        "ls AGENTS.md .agents/rules/*.md .agents/skills/*/SKILL.md"
-      ],
+      "verificationCommands": ["ls AGENTS.md .agents/rules/*.md .agents/skills/*/SKILL.md"],
       "riskLevel": "MEDIUM",
       "status": "BACKLOG",
       "evidence": "",
@@ -756,10 +628,7 @@
         "Sitemap, RSS, JSON-LD, OGP, hreflang, llms.txt, and canonicals include ONLY publishable content with trailing-slash consistency",
         "Pagefind Japanese search verified on verification-overlay static builds of both sites for all 10 required keywords"
       ],
-      "verificationCommands": [
-        "pnpm build",
-        "pnpm validate:links"
-      ],
+      "verificationCommands": ["pnpm build", "pnpm validate:links"],
       "riskLevel": "HIGH",
       "status": "BACKLOG",
       "evidence": "",
@@ -816,10 +685,7 @@
         "validate-publication.ts sentinel scan passes with 0 leaks across HTML/JS/JSON/XML/Pagefind/llms.txt/manifest/maps",
         "CI workflow covers all 16 checks in MASTER_SPEC 23.2; no prod deploy executed"
       ],
-      "verificationCommands": [
-        "pnpm validate:publication",
-        "pnpm audit:security"
-      ],
+      "verificationCommands": ["pnpm validate:publication", "pnpm audit:security"],
       "riskLevel": "HIGH",
       "status": "BACKLOG",
       "evidence": "",
@@ -834,21 +700,10 @@
       "assignedModel": "gemini-4-neon-high",
       "reasoningLevel": "High",
       "dependencies": ["T6-01", "T7-01", "T7-02"],
-      "inputFiles": [
-        "docs/orchestration/file-ownership.md"
-      ],
+      "inputFiles": ["docs/orchestration/file-ownership.md"],
       "outputFiles": [],
-      "ownedPaths": [
-        "AGENTS.md",
-        ".agents/",
-        ".github/",
-        "apps/",
-        "scripts/"
-      ],
-      "forbiddenPaths": [
-        "MASTER_SPEC.md",
-        "ORCHESTRATION.md"
-      ],
+      "ownedPaths": ["AGENTS.md", ".agents/", ".github/", "apps/", "scripts/"],
+      "forbiddenPaths": ["MASTER_SPEC.md", "ORCHESTRATION.md"],
       "acceptanceCriteria": [
         "T6-01, T7-01, and T7-02 branches merged cleanly onto integration branch before Wave 2 QA and Documentation",
         "Root check, lint, build, validate:links, validate:publication, and audit:security pass"
@@ -875,34 +730,16 @@
       "assignedModel": "gemini-4-neon-high",
       "reasoningLevel": "High",
       "dependencies": ["T4-INT1"],
-      "inputFiles": [
-        "docs/architecture/acceptance-criteria.md"
-      ],
-      "outputFiles": [
-        "tests/unit/",
-        "tests/e2e/",
-        "scripts/generate-scale-fixtures.ts"
-      ],
-      "ownedPaths": [
-        "tests/unit/",
-        "tests/e2e/",
-        "scripts/generate-scale-fixtures.ts"
-      ],
-      "forbiddenPaths": [
-        "tests/fixtures/verification-seed/",
-        "apps/",
-        "packages/",
-        ".github/"
-      ],
+      "inputFiles": ["docs/architecture/acceptance-criteria.md"],
+      "outputFiles": ["tests/unit/", "tests/e2e/", "scripts/generate-scale-fixtures.ts"],
+      "ownedPaths": ["tests/unit/", "tests/e2e/", "scripts/generate-scale-fixtures.ts"],
+      "forbiddenPaths": ["tests/fixtures/verification-seed/", "apps/", "packages/", ".github/"],
       "acceptanceCriteria": [
         "Vitest unit tests pass",
         "Playwright covers 5 viewports, light/dark, mobile nav, CSP zero-error check, 10 Japanese Pagefind queries, and axe-core",
         "Scale fixture benchmark runs in gitignored .tmp-scale-fixtures/ and never touches prod content"
       ],
-      "verificationCommands": [
-        "pnpm test",
-        "pnpm test:e2e"
-      ],
+      "verificationCommands": ["pnpm test", "pnpm test:e2e"],
       "riskLevel": "HIGH",
       "status": "BACKLOG",
       "evidence": "",
@@ -917,11 +754,7 @@
       "assignedModel": "gemini-4-neon-medium",
       "reasoningLevel": "Medium",
       "dependencies": ["T4-INT1"],
-      "inputFiles": [
-        "MASTER_SPEC.md",
-        "docs/architecture/",
-        "docs/decisions/"
-      ],
+      "inputFiles": ["MASTER_SPEC.md", "docs/architecture/", "docs/decisions/"],
       "outputFiles": [
         "README.md",
         "CONTRIBUTING.md",
@@ -932,25 +765,13 @@
         "docs/operations/deployment-and-rollback.md",
         "docs/operations/roadmap.md"
       ],
-      "ownedPaths": [
-        "README.md",
-        "CONTRIBUTING.md",
-        "SECURITY.md",
-        "docs/operations/"
-      ],
-      "forbiddenPaths": [
-        "apps/",
-        "packages/",
-        "tests/",
-        ".github/"
-      ],
+      "ownedPaths": ["README.md", "CONTRIBUTING.md", "SECURITY.md", "docs/operations/"],
+      "forbiddenPaths": ["apps/", "packages/", "tests/", ".github/"],
       "acceptanceCriteria": [
         "All operational guides match actual implemented scripts and configurations",
         "Human production launch steps and rollback steps explicitly documented"
       ],
-      "verificationCommands": [
-        "ls README.md CONTRIBUTING.md SECURITY.md docs/operations/*.md"
-      ],
+      "verificationCommands": ["ls README.md CONTRIBUTING.md SECURITY.md docs/operations/*.md"],
       "riskLevel": "LOW",
       "status": "BACKLOG",
       "evidence": "",
@@ -965,9 +786,7 @@
       "assignedModel": "gemini-4-neon-high",
       "reasoningLevel": "High",
       "dependencies": ["T8-01", "T9-01"],
-      "inputFiles": [
-        "docs/orchestration/file-ownership.md"
-      ],
+      "inputFiles": ["docs/orchestration/file-ownership.md"],
       "outputFiles": [],
       "ownedPaths": [
         "tests/",
@@ -977,10 +796,7 @@
         "SECURITY.md",
         "docs/operations/"
       ],
-      "forbiddenPaths": [
-        "MASTER_SPEC.md",
-        "ORCHESTRATION.md"
-      ],
+      "forbiddenPaths": ["MASTER_SPEC.md", "ORCHESTRATION.md"],
       "acceptanceCriteria": [
         "T8-01 and T9-01 merged cleanly onto integration branch",
         "Complete root verification suite passes prior to Gate 5 independent Carbon audit"
@@ -1018,12 +834,7 @@
       ],
       "outputFiles": [],
       "ownedPaths": [],
-      "forbiddenPaths": [
-        "apps/",
-        "packages/",
-        "scripts/",
-        "tests/"
-      ],
+      "forbiddenPaths": ["apps/", "packages/", "scripts/", "tests/"],
       "acceptanceCriteria": [
         "Full root verification suite executed independently",
         "Zero unresolved CRITICAL or HIGH findings",

@@ -1,0 +1,7 @@
+@layer base, starlight, theme, components, utilities;
+
+@import '@astrojs/starlight-tailwind';
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+@import '@zissoai/design-tokens/tokens.css';
+@import '@zissoai/design-tokens/starlight-bridge.css';

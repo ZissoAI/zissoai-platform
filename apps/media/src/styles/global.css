@@ -1,0 +1,17 @@
+@import 'tailwindcss';
+@import '@zissoai/design-tokens/tokens.css';
+@import '@zissoai/design-tokens/tailwind-theme.css';
+
+@layer base {
+  html {
+    background-color: var(--zisso-color-canvas);
+    color: var(--zisso-color-ink);
+    font-family: var(--zisso-font-sans);
+    line-height: var(--zisso-leading-normal);
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+  }
+}

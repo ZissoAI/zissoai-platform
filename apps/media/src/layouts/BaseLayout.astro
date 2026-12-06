@@ -1,0 +1,32 @@
+---
+import '../styles/global.css';
+import SeoHead, { type SeoHeadProps } from '../components/seo/SeoHead.astro';
+import SkipLink from '@zissoai/ui/SkipLink.astro';
+import BrandWordmark from '@zissoai/ui/BrandWordmark.astro';
+
+interface Props extends SeoHeadProps {
+  readonly lang?: 'ja' | 'en';
+}
+
+const { lang = 'ja', ...seoProps } = Astro.props;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <SeoHead {...seoProps} />
+  </head>
+  <body>
+    <SkipLink />
+    <header class="border-b border-border bg-surface">
+      <div class="mx-auto flex max-w-[90rem] items-center justify-between px-6 py-4">
+        <BrandWordmark href="/" />
+      </div>
+    </header>
+    <main id="main-content" class="mx-auto max-w-[90rem] px-6 py-12">
+      <slot />
+    </main>
+  </body>
+</html>

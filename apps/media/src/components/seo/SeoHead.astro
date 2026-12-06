@@ -1,0 +1,32 @@
+---
+import { resolveMediaUrl } from '@zissoai/site-config';
+
+export interface SeoHeadProps {
+  readonly title: string;
+  readonly description: string;
+  readonly canonicalPath?: string;
+  readonly ogType?: 'website' | 'article';
+  readonly noindex?: boolean;
+}
+
+type Props = SeoHeadProps;
+
+const {
+  title,
+  description,
+  canonicalPath = Astro.url.pathname,
+  ogType = 'website',
+  noindex = false,
+} = Astro.props;
+
+const canonicalUrl = resolveMediaUrl(canonicalPath);
+---
+
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonicalUrl} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:type" content={ogType} />
+<meta property="og:url" content={canonicalUrl} />
+{noindex && <meta name="robots" content="noindex, nofollow" />}

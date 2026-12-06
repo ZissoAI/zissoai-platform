@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "include": [
+    "packages/site-config/src/**/*.ts",
+    "packages/design-tokens/src/**/*.ts",
+    "packages/content-schema/src/**/*.ts",
+    "packages/shared-utils/src/**/*.ts",
+    "packages/ui/src/**/*.ts",
+    "scripts/**/*.ts",
+    "tests/unit/**/*.ts"
+  ]
+}

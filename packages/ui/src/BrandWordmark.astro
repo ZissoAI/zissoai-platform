@@ -1,0 +1,36 @@
+---
+import type { BrandWordmarkProps } from './types';
+
+type Props = BrandWordmarkProps;
+
+const { href = '/', suffix } = Astro.props;
+---
+
+<a href={href} class="zisso-wordmark" aria-label={suffix ? `ZissoAI ${suffix}` : 'ZissoAI'}>
+  <span class="zisso-wordmark__name">ZissoAI</span>
+  {suffix && <span class="zisso-wordmark__suffix">{suffix}</span>}
+</a>
+
+<style>
+  .zisso-wordmark {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--zisso-space-2);
+    text-decoration: none;
+    color: var(--zisso-color-ink);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .zisso-wordmark__name {
+    font-size: var(--zisso-text-xl);
+  }
+
+  .zisso-wordmark__suffix {
+    font-size: var(--zisso-text-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--zisso-color-accent-text);
+  }
+</style>

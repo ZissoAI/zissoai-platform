@@ -1,0 +1,47 @@
+{
+  "name": "zissoai-platform",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.26.0",
+  "engines": {
+    "node": ">=22.23.4",
+    "pnpm": ">=10.0.0"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter \"@zissoai/media\" --filter \"@zissoai/handbook\" dev",
+    "dev:media": "pnpm generate:manifest && pnpm --filter @zissoai/media dev",
+    "dev:handbook": "pnpm generate:manifest && pnpm --filter @zissoai/handbook dev",
+    "generate:manifest": "tsx scripts/generate-content-manifest.ts",
+    "build": "pnpm generate:manifest && pnpm --filter @zissoai/media build && pnpm --filter @zissoai/handbook build",
+    "build:media": "pnpm generate:manifest && pnpm --filter @zissoai/media build",
+    "build:handbook": "pnpm generate:manifest && pnpm --filter @zissoai/handbook build",
+    "check": "pnpm generate:manifest && pnpm --filter @zissoai/media check && pnpm --filter @zissoai/handbook check && tsc -p tsconfig.packages.json --noEmit",
+    "lint": "eslint .",
+    "format:check": "prettier --check \"**/*.{ts,mts,mjs,js,json,astro,css}\" --ignore-path .gitignore",
+    "test": "vitest run",
+    "test:e2e": "tsx scripts/run-e2e-placeholder.ts",
+    "validate:content": "tsx scripts/validate-content.ts",
+    "validate:links": "tsx scripts/validate-links.ts",
+    "validate:publication": "tsx scripts/validate-publication.ts",
+    "audit:security": "tsx scripts/audit-security.ts"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.15.0",
+    "@zissoai/content-schema": "workspace:*",
+    "@zissoai/design-tokens": "workspace:*",
+    "@zissoai/shared-utils": "workspace:*",
+    "@zissoai/site-config": "workspace:*",
+    "@zissoai/ui": "workspace:*",
+    "eslint": "^10.16.0",
+    "eslint-plugin-astro": "^3.2.3",
+    "prettier": "^3.10.2",
+    "prettier-plugin-astro": "^1.1.2",
+    "tsx": "^4.23.15",
+    "typescript": "^6.0.0",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  }
+}

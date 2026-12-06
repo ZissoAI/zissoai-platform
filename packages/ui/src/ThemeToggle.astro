@@ -1,0 +1,33 @@
+---
+interface Props {
+  readonly label?: string;
+}
+
+const { label = 'テーマ切り替え' } = Astro.props;
+---
+
+<button type="button" class="zisso-theme-toggle" data-zisso-theme-toggle aria-label={label}>
+  <span class="zisso-theme-toggle__text" data-zisso-theme-label>
+    Theme
+  </span>
+</button>
+
+<style>
+  .zisso-theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    padding: var(--zisso-space-1) var(--zisso-space-3);
+    border: 1px solid var(--zisso-color-border-strong);
+    border-radius: var(--zisso-radius-md);
+    background: var(--zisso-color-surface);
+    color: var(--zisso-color-ink);
+    font-size: var(--zisso-text-xs);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .zisso-theme-toggle:focus-visible {
+    outline: 2px solid var(--zisso-color-focus);
+    outline-offset: 2px;
+  }
+</style>

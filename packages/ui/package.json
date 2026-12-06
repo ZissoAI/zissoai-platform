@@ -1,0 +1,19 @@
+{
+  "name": "@zissoai/ui",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/types.ts",
+    "./BrandWordmark.astro": "./src/BrandWordmark.astro",
+    "./SkipLink.astro": "./src/SkipLink.astro",
+    "./StatusBadge.astro": "./src/StatusBadge.astro",
+    "./ButtonLink.astro": "./src/ButtonLink.astro",
+    "./RelatedContentCard.astro": "./src/RelatedContentCard.astro",
+    "./ThemeToggle.astro": "./src/ThemeToggle.astro"
+  },
+  "dependencies": {
+    "@zissoai/design-tokens": "workspace:*",
+    "@zissoai/site-config": "workspace:*"
+  }
+}

@@ -1,0 +1,33 @@
+---
+import type { SkipLinkProps } from './types';
+
+type Props = SkipLinkProps;
+
+const { targetId = 'main-content', label = '本文へスキップ' } = Astro.props;
+---
+
+<a href={`#${targetId}`} class="zisso-skip-link">
+  {label}
+</a>
+
+<style>
+  .zisso-skip-link {
+    position: absolute;
+    left: -9999px;
+    top: var(--zisso-space-2);
+    z-index: var(--zisso-z-skip);
+    padding: var(--zisso-space-2) var(--zisso-space-4);
+    background: var(--zisso-color-primary);
+    color: #ffffff;
+    border-radius: var(--zisso-radius-md);
+    font-size: var(--zisso-text-sm);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .zisso-skip-link:focus {
+    left: var(--zisso-space-2);
+    outline: 2px solid var(--zisso-color-focus);
+    outline-offset: 2px;
+  }
+</style>

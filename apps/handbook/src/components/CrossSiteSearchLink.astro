@@ -1,0 +1,13 @@
+---
+import { resolveMediaUrl } from '@zissoai/site-config';
+
+interface Props {
+  readonly label?: string;
+}
+
+const { label = 'オウンドメディアを検索' } = Astro.props;
+---
+
+<a href={resolveMediaUrl('/search/')} class="zisso-cross-site-search" rel="noopener noreferrer">
+  {label}
+</a>

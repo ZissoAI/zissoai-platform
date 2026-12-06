@@ -9,10 +9,10 @@
 | `T0-02` | Phase 0 | Gate 0 | `@architect` | `gemini-4-neon-high` | `VERIFIED` | `T0-01` | None (Verified `board #4`) |
 | `T0-03` | Phase 0 | Gate 0 | `@architect` | `gemini-4-neon-high` | `VERIFIED` | `T0-02` | None (Verified `board #4`) |
 | `T0-04` | Phase 0 | Gate 0 | `@verifier` | `gemini-4-carbon-high` | `VERIFIED` | `T0-02`, `T0-03` | None (`[VERIFIED]` `board #4`) |
-| `T1-01` | Phase 1 | Gate 1 | `@foundation` | `gemini-4-neon-high` | `BLOCKED` | `T0-04` | Gate 0 human approval; Node.js & pnpm not in PATH |
-| `T1-02` | Phase 1 | Gate 1 | `@foundation` | `gemini-4-neon-high` | `BACKLOG` | `T1-01` | `T1-01` |
-| `T1-03` | Phase 1 | Gate 1 | `@foundation` | `gemini-4-neon-high` | `BACKLOG` | `T1-02` | `T1-02` |
-| `T1-04` | Phase 1 | Gate 2 | `@verifier` | `gemini-4-carbon-high` | `BACKLOG` | `T1-03` | `T1-03` |
+| `T1-01` | Phase 1 | Gate 1 | `@foundation` | `gemini-4-neon-high` | `REVIEW` | `T0-04` | Pending `T1-04` Carbon Review |
+| `T1-02` | Phase 1 | Gate 1 | `@foundation` | `gemini-4-neon-high` | `REVIEW` | `T1-01` | Pending `T1-04` Carbon Review |
+| `T1-03` | Phase 1 | Gate 1 | `@foundation` | `gemini-4-neon-high` | `REVIEW` | `T1-02` | Pending `T1-04` Carbon Review |
+| `T1-04` | Phase 1 | Gate 2 | `@verifier` | `gemini-4-carbon-high` | `IN_PROGRESS` | `T1-03` | Executing Gate 1 & Gate 2 Audit |
 | `T2-01` | Phase 2 | Gate 3 | `@design-system` | `gemini-4-neon-high` | `BACKLOG` | `T1-04` | Gate 2 (`T1-04`) |
 | `T5-01` | Phase 5 | Gate 3 | `@content-architecture` | `gemini-4-neon-high` | `BACKLOG` | `T1-04` | Gate 2 (`T1-04`) |
 | `T3-01a` | Phase 3 | Gate 3 | `@media` | `gemini-4-neon-high` | `BACKLOG` | `T1-04`, `T2-01` | `T1-04`, `T2-01` |

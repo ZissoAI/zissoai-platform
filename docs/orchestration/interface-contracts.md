@@ -1,44 +1,72 @@
 # ZissoAI Shared Interface Contracts
 
-- **Contract Status**: `DRAFT (PRE-FREEZE)` — Will transition to `FROZEN` only upon passing **Gate 2** at the end of Phase 1.
-- **Last Updated**: 2026-12-06 (Updated per Carbon Verifier findings `F-01`, `F-02`, `F-04`, `F-05`, `F-07`, `F-09`, `S-01`)
+- **Contract Status**: `READY_FOR_FREEZE` (Awaiting Gate 1 & Gate 2 independent `@verifier` sign-off in `T1-04`)
+- **Last Updated**: 2026-12-06
 
 ---
 
-## 1. Shared Zero-Build Package Exports (`S-01`)
-All `packages/*` export raw `.ts`/`.astro`/`.css` source modules directly (no per-package compile step):
-- `@zissoai/site-config`: `SITE_CONFIG`, `NAV_ITEMS`, `BRAND_MESSAGES`, `resolveMediaUrl(path)`, `resolveHandbookUrl(path)`
-- `@zissoai/design-tokens`: `tokens.css`, `tailwind-theme.css`, `starlight-bridge.css`
-- `@zissoai/content-schema`: `articleSchema`, `projectSchema`, `authorSchema`, `topicSchema`, `fieldSchema`, `announcementSchema` (short site-wide notices only), `handbookExtensionSchema` (includes `publicApproved: boolean`), `contentManifestSchema`, plus exported TS union types (`ContentType`, `ImplementationLevel`, `MediaPublicationStatus`, `HandbookStatus`, `ProjectLifecycleStatus`).
-- `@zissoai/shared-utils`: `isPublishableArticle`, `isPublishableHandbookDoc`, `calculateReadingTime`, `formatJapaneseDate`, `readContentManifest` (reads `.cache/content-manifest.json`, returns empty-safe object if stubbed), `getRelatedHandbookDocs`, `getRelatedArticlesForDoc`.
-- `@zissoai/ui`: `BrandWordmark`, `SkipLink`, `SiteHeader`, `SiteFooter`, `StatusBadge`, `ButtonLink`, `ThemeToggle`, `RelatedContentCard`.
+## 1. Shared Zero-Build Package Exports (`packages/*`)
+All workspace packages export raw `.ts` / `.astro` / `.css` source files directly (verified by `tsc -p tsconfig.packages.json --noEmit`, `astro check`, and `vitest run`):
 
-## 2. Layout & Cross-Site Integration Contracts (`F-04`)
-- **Media `<SeoHead />` Contract**: `BaseLayout.astro` (`T3-01a`) renders `<SeoHead {...seoProps} />` imported from `apps/media/src/components/seo/SeoHead.astro` (stubbed in `T1-03`, fully implemented with OGP/JSON-LD/`hreflang`/canonical in `T7-01`).
-- **Handbook Cross-Site Search Slot**: Starlight custom header override (`T4-01`) mounts `<CrossSiteSearchLink />` from `apps/handbook/src/components/CrossSiteSearchLink.astro` (stubbed in `T1-03`, finalized in `T7-01`).
+### `@zissoai/site-config` (`packages/site-config/src/index.ts`)
+- Types: `NavItem`, `BrandValueItem`, `ImplementationStage`, `SiteConfig`
+- Constants: `SITE_CONFIG`
+- Functions: `getMediaOrigin()`, `getHandbookOrigin()`, `ensureTrailingSlashPath(path)`, `resolveMediaUrl(path)`, `resolveHandbookUrl(path)`
 
-## 3. Canonical ID & Trailing-Slash URL Contracts (`F-07`, `F-09`)
-Both Astro apps enforce `trailingSlash: 'always'` + `build.format: 'directory'` paired with `wrangler.jsonc` `assets.html_handling: "force-trailing-slash"`:
+### `@zissoai/design-tokens` (`packages/design-tokens/`)
+- Entrypoints:
+  - `.` → `ZISSO_TOKEN_NAMES`
+  - `./tokens.css` → Canonical `--zisso-*` CSS Custom Properties (light & dark themes, WCAG AA foregrounds, spacing, radii, typography, motion, z-index)
+  - `./tailwind-theme.css` → Tailwind v4 `@theme` semantic color & font mappings
+  - `./starlight-bridge.css` → Starlight `--sl-*` custom property mappings
 
-| Entity | ID Pattern | Canonical URL |
-| :--- | :--- | :--- |
-| Article (all 10 types) | `^[a-z0-9-]+$` | `/articles/[slug]/` (JA) · `/en/articles/[slug]/` (EN, only if translated & published) |
-| Handbook Doc | `^[a-z0-9/-]+$` | `/[docId]/` (JA) · `/en/[docId]/` (EN, only if translated & publishable) |
-| Project | `^[a-z0-9-]+$` | `/projects/[slug]/` |
-| Topic | `^[a-z0-9-]+$` | `/topics/` and `/topics/[slug]/` (detail generated only when >= 1 published article) |
-| Field | `^[a-z0-9-]+$` | `/fields/` and `/fields/[slug]/` (detail generated only when >= 1 published article) |
-| Author | `^[a-z0-9-]+$` | `/authors/[slug]/` |
+### `@zissoai/content-schema` (`packages/content-schema/src/index.ts`)
+- Regexes: `ID_REGEX` (`^[a-z0-9-]+$`), `DOC_ID_REGEX` (`^[a-z0-9/-]+$`)
+- Enums / Constants: `CONTENT_TYPES` (10), `TECHNICAL_TOPIC_IDS` (20), `IMPLEMENTATION_FIELD_IDS` (10), `IMPLEMENTATION_LEVELS` (3), `MEDIA_PUBLICATION_STATUSES` (4), `HANDBOOK_STATUSES` (5), `HANDBOOK_DOC_TYPES` (7), `PROJECT_LIFECYCLE_STATUSES` (7), `SUPPORTED_LANGUAGES` (`ja`, `en`)
+- Zod Schemas: `sourceReferenceSchema`, `correctionEntrySchema`, `aiAssistanceSchema`, `articleFrontmatterSchema`, `projectSchema`, `authorSchema`, `taxonomyItemSchema`, `announcementSchema`, `handbookExtensionSchema` (includes `publicApproved: boolean`), `manifestArticleSchema`, `manifestHandbookDocSchema`, `manifestProjectSchema`, `contentManifestSchema`
+- Exported Types: `ContentType`, `TechnicalTopicId`, `ImplementationFieldId`, `ImplementationLevel`, `MediaPublicationStatus`, `HandbookStatus`, `HandbookDocType`, `ProjectLifecycleStatus`, `SupportedLanguage`, `ArticleFrontmatter`, `ProjectEntry`, `AuthorEntry`, `TaxonomyItem`, `AnnouncementEntry`, `HandbookExtension`, `ManifestArticle`, `ManifestHandbookDoc`, `ManifestProject`, `ContentManifest`
 
-## 4. Publication Status & Verification Fixture Overlay Contracts (`F-01`)
-- **Media**: `'draft' | 'review' | 'published' | 'archived'` (Production emits strictly `'published'` with `publishedAt !== null`).
-- **Handbook**: `'draft' | 'proposed' | 'active' | 'deprecated' | 'archived'` + `publicApproved: boolean` (Production emits strictly `'active' | 'deprecated' | 'archived'` OR `'proposed'` with `publicApproved === true`; all other docs MUST carry `draft: true`).
-- **Project**: `lifecycleStatus: 'concept' | 'research' | 'prototype' | 'alpha' | 'beta' | 'production' | 'archived'`; `visibility: 'draft' | 'published'`.
-- **Verification Fixture Overlay**: `CONTENT_FIXTURE_OVERLAY_DIR=tests/fixtures/verification-seed` (strictly forbidden in production builds; used solely by E2E/search/visual verification).
+### `@zissoai/shared-utils` (`packages/shared-utils/src/index.ts`)
+- Publishability Predicates: `isPublishableArticle`, `isPublishableHandbookDoc`, `isPublishableProject`
+- Helpers: `calculateReadingTime`, `formatJapaneseDate`, `formatIsoDate`, `ensureTrailingSlashPath`, `isHandbookDocStale`
+- Manifest API: `EMPTY_CONTENT_MANIFEST`, `readContentManifest(workspaceRoot?)` (reads `.cache/content-manifest.json`), `getRelatedHandbookDocs`, `getRelatedArticlesForDoc`
 
-## 5. Canonical Antigravity Harness Contract (`F-05` / `ADR-0005`)
-- `AGENTS.md` (< 10 KB, plain Markdown).
-- 11 `.agents/rules/*.md` files with verified YAML `trigger` frontmatter (`glob` / `model_decision`, < 24 KB each).
-- 16 canonical `.agents/skills/<name>/SKILL.md` directories (per `ADR-0005` table); zero deprecated `.agents/workflows/` files.
+### `@zissoai/ui` (`packages/ui/`)
+- Types (`.`): `BrandWordmarkProps`, `SkipLinkProps`, `StatusBadgeTone`, `StatusBadgeProps`, `ButtonLinkProps`, `RelatedContentCardProps`
+- Pure Astro Components:
+  - `@zissoai/ui/BrandWordmark.astro`
+  - `@zissoai/ui/SkipLink.astro`
+  - `@zissoai/ui/StatusBadge.astro`
+  - `@zissoai/ui/ButtonLink.astro`
+  - `@zissoai/ui/RelatedContentCard.astro`
+  - `@zissoai/ui/ThemeToggle.astro`
 
-## 6. Change Control After Gate 2
-Once Gate 2 is declared `FROZEN`, no worker may modify exported signatures, schemas, or token names without submitting an `[INTERFACE_CHANGE_REQUEST]` on the Swarm board and receiving Coordinator + `@verifier` approval.
+---
+
+## 2. Cross-App Layout & SEO Slot Contracts
+- **Media `<SeoHead />`** (`apps/media/src/components/seo/SeoHead.astro`):
+  - Exported interface: `SeoHeadProps { title, description, canonicalPath?, ogType?, noindex? }`
+  - Consumed by `apps/media/src/layouts/BaseLayout.astro`; expanded with JSON-LD/OGP/`hreflang` in Step 4 (`T7-01`).
+- **Handbook `<CrossSiteSearchLink />`** (`apps/handbook/src/components/CrossSiteSearchLink.astro`):
+  - Props: `{ label?: string }`
+  - Mounted by Starlight header/search UI in `T4-01`; finalized in `T7-01`.
+
+---
+
+## 3. Canonical ID, URL & Trailing-Slash Rules
+- Both Astro configs enforce `output: 'static'`, `trailingSlash: 'always'`, `build.format: 'directory'`, `vite.build.sourcemap: false`.
+- Media canonical article URL: `/articles/[slug]/` (JA), `/en/articles/[slug]/` (EN, only if published & translated).
+- Media hub/archive URLs: `/articles/`, `/insights/`, `/implementation/`, `/research/`, `/interviews/`, `/tutorials/`, `/experiments/`, `/topics/`, `/topics/[slug]/`, `/fields/`, `/fields/[slug]/`, `/projects/`, `/projects/[slug]/`, `/authors/[slug]/`, `/about/`, `/search/`, `/contact/`, `/privacy/`, `/terms/`, `/editorial-policy/`, `/corrections/`, `/404.html`.
+- Handbook canonical URL: `/[docId]/` (JA), `/en/[docId]/` (EN, only if publishable & translated).
+
+---
+
+## 4. Publication & Verification Overlay Rules
+- **Media**: Production emits strictly `status === 'published' && publishedAt !== null`.
+- **Handbook**: Production emits strictly `active | deprecated | archived` OR (`proposed && publicApproved === true`) with `draft !== true`.
+- **Verification Fixture Overlay**: `CONTENT_FIXTURE_OVERLAY_DIR=tests/fixtures/verification-seed` is permitted ONLY when `ZISSO_TEST_OVERLAY=1` during QA/E2E/search tests and strictly forbidden in production builds (`scripts/validate-publication.ts`).
+
+---
+
+## 5. Change Control Post-Freeze
+Once `@verifier` approves `T1-04` (Gate 2), all contracts above are **FROZEN**. Any breaking change requires submitting `[INTERFACE_CHANGE_REQUEST]` on the Swarm board and receiving Coordinator + `@verifier` approval before editing.

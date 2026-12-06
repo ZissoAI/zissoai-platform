@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ButtonLink from '@zissoai/ui/ButtonLink.astro';
+---
+
+<BaseLayout
+  title="ページが見つかりません | ZissoAI"
+  description="お探しのページは見つかりませんでした。"
+  noindex
+>
+  <section class="max-w-xl space-y-4">
+    <h1 class="text-3xl font-bold text-ink">404 — ページが見つかりません</h1>
+    <p class="text-ink-secondary">URLが変更されたか、ページが存在しません。</p>
+    <ButtonLink href="/" variant="secondary">
+      トップページへ戻る
+    </ButtonLink>
+  </section>
+</BaseLayout>

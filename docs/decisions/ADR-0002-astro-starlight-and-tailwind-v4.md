@@ -30,3 +30,9 @@ Adopt **Option 1**:
 
 ## Review Triggers
 - Revisit if Phase 1 npm version resolution reveals any peer-dependency incompatibility between the latest Astro major release and `@astrojs/starlight` / `@astrojs/starlight-tailwind` (in which case pin to the latest mutually compatible stable pair and update this ADR).
+
+## Phase 1 Locked Version Snapshot (Verified 2026-12-06 via `pnpm-lock.yaml`)
+- **Runtime**: Node.js `v26.14.0` (Active LTS; `engines.node >= 22.23.4`), `pnpm@12.26.0` (`allowBuilds: { esbuild: true }`)
+- **Core Frameworks**: `astro@7.4.14`, `@astrojs/starlight@0.43.2`, `@astrojs/starlight-tailwind@5.0.0`, `@astrojs/mdx@8.1.6`, `@astrojs/sitemap@3.7.7`, `@astrojs/rss@4.0.20`
+- **Styling & Search**: `tailwindcss@4.3.5`, `@tailwindcss/vite@4.3.5`, `pagefind@1.6.0` (Extended, Japanese verified)
+- **Validation & Tooling**: `zod@4.6.7`, `typescript@6.0.3` (pinned to `^6.0.0` for peer compatibility with `@astrojs/check@0.9.12` and `typescript-eslint@8.74.0`, avoiding `typescript@7.0.2` mismatch), `vitest@5.1.2`, `tsx@4.23.15`, `eslint@10.16.0`, `eslint-plugin-astro@3.2.3`, `prettier@3.10.2`, `prettier-plugin-astro@1.1.2`

@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ButtonLink from '@zissoai/ui/ButtonLink.astro';
+import StatusBadge from '@zissoai/ui/StatusBadge.astro';
+import { SITE_CONFIG, resolveHandbookUrl } from '@zissoai/site-config';
+import { readContentManifest } from '@zissoai/shared-utils';
+
+const manifest = readContentManifest();
+---
+
+<BaseLayout
+  title={`${SITE_CONFIG.brandName} — ${SITE_CONFIG.brandMessages.mainJa}`}
+  description={SITE_CONFIG.brandMessages.mainJa}
+>
+  <section class="max-w-3xl space-y-6">
+    <StatusBadge label="Phase 1 Foundation Scaffold" tone="accent" />
+    <h1 class="text-4xl font-bold tracking-tight text-ink">{SITE_CONFIG.brandMessages.mainJa}</h1>
+    <p class="text-lg text-ink-secondary">{SITE_CONFIG.brandMessages.mainEn}</p>
+    <p class="text-sm text-muted">
+      公開済み記事: {manifest.articles.length} / 公開ハンドブック文書:{' '}
+      {manifest.handbookDocs.length}
+    </p>
+    <div class="flex flex-wrap gap-3">
+      <ButtonLink href={resolveHandbookUrl('/')} external variant="primary">
+        ZissoAI Handbook へ
+      </ButtonLink>
+    </div>
+  </section>
+</BaseLayout>

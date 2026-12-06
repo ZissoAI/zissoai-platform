@@ -1,0 +1,60 @@
+---
+import type { RelatedContentCardProps } from './types';
+
+type Props = RelatedContentCardProps;
+
+const { title, description, href, eyebrow, external = false } = Astro.props;
+---
+
+<article class="zisso-related-card">
+  {eyebrow && <p class="zisso-related-card__eyebrow">{eyebrow}</p>}
+  <h3 class="zisso-related-card__title">
+    <a
+      href={href}
+      target={external ? '_blank' : undefined}
+      rel={external ? 'noopener noreferrer' : undefined}
+    >
+      {title}
+    </a>
+  </h3>
+  <p class="zisso-related-card__desc">{description}</p>
+</article>
+
+<style>
+  .zisso-related-card {
+    padding: var(--zisso-space-4);
+    border: 1px solid var(--zisso-color-border);
+    border-radius: var(--zisso-radius-lg);
+    background: var(--zisso-color-surface);
+  }
+
+  .zisso-related-card__eyebrow {
+    margin: 0 0 var(--zisso-space-1);
+    font-size: var(--zisso-text-xs);
+    font-weight: 600;
+    color: var(--zisso-color-accent-text);
+  }
+
+  .zisso-related-card__title {
+    margin: 0 0 var(--zisso-space-2);
+    font-size: var(--zisso-text-base);
+    line-height: var(--zisso-leading-snug);
+  }
+
+  .zisso-related-card__title a {
+    color: var(--zisso-color-ink);
+    text-decoration: none;
+  }
+
+  .zisso-related-card__title a:hover {
+    color: var(--zisso-color-primary-text);
+    text-decoration: underline;
+  }
+
+  .zisso-related-card__desc {
+    margin: 0;
+    font-size: var(--zisso-text-sm);
+    color: var(--zisso-color-muted);
+    line-height: var(--zisso-leading-normal);
+  }
+</style>

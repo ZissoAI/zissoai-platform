@@ -1,0 +1,55 @@
+---
+import type { ButtonLinkProps } from './types';
+
+type Props = ButtonLinkProps;
+
+const { href, variant = 'primary', external = false } = Astro.props;
+---
+
+<a
+  href={href}
+  class={`zisso-btn zisso-btn--${variant}`}
+  target={external ? '_blank' : undefined}
+  rel={external ? 'noopener noreferrer' : undefined}
+>
+  <slot />
+</a>
+
+<style>
+  .zisso-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--zisso-space-2);
+    padding: var(--zisso-space-2) var(--zisso-space-4);
+    border-radius: var(--zisso-radius-md);
+    font-size: var(--zisso-text-sm);
+    font-weight: 600;
+    text-decoration: none;
+    border: 1px solid transparent;
+    transition:
+      background-color var(--zisso-duration-fast) var(--zisso-ease-standard),
+      border-color var(--zisso-duration-fast) var(--zisso-ease-standard);
+  }
+
+  .zisso-btn--primary {
+    background: var(--zisso-color-primary);
+    color: #ffffff;
+  }
+
+  .zisso-btn--secondary {
+    background: var(--zisso-color-surface);
+    color: var(--zisso-color-ink);
+    border-color: var(--zisso-color-border-strong);
+  }
+
+  .zisso-btn--ghost {
+    background: transparent;
+    color: var(--zisso-color-primary-text);
+  }
+
+  .zisso-btn:focus-visible {
+    outline: 2px solid var(--zisso-color-focus);
+    outline-offset: 2px;
+  }
+</style>

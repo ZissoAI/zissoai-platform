@@ -1,0 +1,24 @@
+{
+  "name": "@zissoai/handbook",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev --port 4322",
+    "build": "astro build",
+    "preview": "astro preview --port 4322",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "^0.43.2",
+    "@astrojs/starlight-tailwind": "^5.0.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "@zissoai/content-schema": "workspace:*",
+    "@zissoai/design-tokens": "workspace:*",
+    "@zissoai/shared-utils": "workspace:*",
+    "@zissoai/site-config": "workspace:*",
+    "@zissoai/ui": "workspace:*",
+    "astro": "^7.4.14",
+    "tailwindcss": "^4.3.5"
+  }
+}

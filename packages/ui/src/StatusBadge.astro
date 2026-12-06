@@ -1,0 +1,48 @@
+---
+import type { StatusBadgeProps } from './types';
+
+type Props = StatusBadgeProps;
+
+const { label, tone = 'neutral' } = Astro.props;
+---
+
+<span class={`zisso-badge zisso-badge--${tone}`}>{label}</span>
+
+<style>
+  .zisso-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.125rem 0.5rem;
+    border-radius: var(--zisso-radius-full);
+    font-size: var(--zisso-text-xs);
+    font-weight: 600;
+    line-height: 1.4;
+    border: 1px solid transparent;
+  }
+
+  .zisso-badge--neutral {
+    background: var(--zisso-color-surface-subtle);
+    color: var(--zisso-color-ink-secondary);
+    border-color: var(--zisso-color-border);
+  }
+
+  .zisso-badge--primary {
+    background: var(--zisso-color-primary-subtle);
+    color: var(--zisso-color-primary-text);
+  }
+
+  .zisso-badge--accent {
+    background: var(--zisso-color-accent-subtle);
+    color: var(--zisso-color-accent-text);
+  }
+
+  .zisso-badge--warning {
+    background: var(--zisso-color-warning-subtle);
+    color: var(--zisso-color-warning);
+  }
+
+  .zisso-badge--danger {
+    background: var(--zisso-color-danger-subtle);
+    color: var(--zisso-color-danger);
+  }
+</style>

@@ -1,0 +1,12 @@
+{
+  "name": "@zissoai/design-tokens",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./tokens.css": "./src/tokens.css",
+    "./tailwind-theme.css": "./src/tailwind-theme.css",
+    "./starlight-bridge.css": "./src/starlight-bridge.css"
+  }
+}
