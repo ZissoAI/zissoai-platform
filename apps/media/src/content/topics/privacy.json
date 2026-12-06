@@ -1,0 +1,8 @@
+{
+  "id": "privacy",
+  "slug": "privacy",
+  "labelJa": "プライバシー",
+  "labelEn": "Privacy",
+  "descriptionJa": "Privacy by Design、データ分類、端末内完結処理など個人の尊厳とデータを守る設計原則。",
+  "descriptionEn": "Privacy by Design principles, data classification, and local-first architectures that protect user data."
+}

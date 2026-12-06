@@ -1,0 +1,24 @@
+{
+  "id": "replace-with-project-id",
+  "slug": "replace-with-project-slug",
+  "name": "Project Name",
+  "summary": "プロジェクトの簡潔な概要（未公開・構想段階の場合はその旨を正直に記載）。",
+  "problem": "このプロジェクトが解決を目指す具体的な課題。",
+  "targetUsers": ["想定ユーザー1", "想定ユーザー2"],
+  "topics": ["ai-agents"],
+  "lifecycleStatus": "concept",
+  "visibility": "draft",
+  "repositoryUrl": null,
+  "demoUrl": null,
+  "relatedArticles": [],
+  "handbookRefs": [],
+  "roadmap": ["フェーズ1：課題調査と要件整理", "フェーズ2：最小プロトタイプ検証"],
+  "changelog": [
+    {
+      "date": "2026-12-06",
+      "note": "構想テンプレート作成"
+    }
+  ],
+  "implementationLevel": "life",
+  "language": "ja"
+}

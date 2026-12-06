@@ -1,0 +1,31 @@
+{
+  "id": "orbit",
+  "slug": "orbit",
+  "name": "ORBIT - XR UI Database -",
+  "summary": "VR・MR・ARおよび空間コンピューティングにおけるUI/UXパターンを体系的に収集・分類・研究するデータベース構想。",
+  "problem": "空間コンピューティング領域ではWebやモバイルほどUI/UX設計パターンが体系化されておらず、実装者が参照・比較できる構造化知見が不足している。",
+  "targetUsers": [
+    "XR・空間UIのデザイナーおよびエンジニア",
+    "WebXR・Unityで空間インタラクションを検証する研究者・開発者"
+  ],
+  "topics": ["xr-spatial-computing", "web-development", "ai-research"],
+  "lifecycleStatus": "concept",
+  "visibility": "published",
+  "repositoryUrl": null,
+  "demoUrl": null,
+  "relatedArticles": [],
+  "handbookRefs": [],
+  "roadmap": [
+    "空間UI・インタラクションパターンの分類軸とメタデータ設計",
+    "出典・ライセンス確認を前提とした収集基準の整備",
+    "検索・比較可能なWebデータベースプロトタイプの設計"
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-06",
+      "note": "構想（Concept）としてプロジェクト情報を登録（公開リポジトリ・リリースは未着手）"
+    }
+  ],
+  "implementationLevel": "society",
+  "language": "ja"
+}

@@ -1,0 +1,8 @@
+{
+  "id": "robotics",
+  "slug": "robotics",
+  "labelJa": "ロボティクス",
+  "labelEn": "Robotics",
+  "descriptionJa": "物理世界とAIを接続するロボティクスおよび身体性AI（Embodied AI）の調査・実装研究。",
+  "descriptionEn": "Research and implementation connecting AI systems to the physical world through robotics and embodied AI."
+}

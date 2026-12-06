@@ -1,0 +1,8 @@
+{
+  "id": "personal",
+  "slug": "personal",
+  "labelJa": "個人・生活",
+  "labelEn": "Personal",
+  "descriptionJa": "個人の生活、学習、知識管理、創作活動を支援する AI for Life 領域の実装。",
+  "descriptionEn": "AI for Life implementations supporting everyday living, personal learning, knowledge management, and creativity."
+}

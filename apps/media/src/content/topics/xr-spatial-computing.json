@@ -1,0 +1,8 @@
+{
+  "id": "xr-spatial-computing",
+  "slug": "xr-spatial-computing",
+  "labelJa": "XR / 空間コンピューティング",
+  "labelEn": "XR / Spatial Computing",
+  "descriptionJa": "VR・MR・AR・WebXRにおける空間UI/UXパターンおよびインタラクション設計の研究と実装。",
+  "descriptionEn": "Spatial UI/UX patterns and interaction design across VR, MR, AR, and WebXR platforms."
+}

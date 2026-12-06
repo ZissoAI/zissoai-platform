@@ -1,0 +1,8 @@
+{
+  "id": "ai-infrastructure",
+  "slug": "ai-infrastructure",
+  "labelJa": "AIインフラ",
+  "labelEn": "AI Infrastructure",
+  "descriptionJa": "エッジ配信、Cloudflare Workers/Pages、静的ビルド、観測性・コスト管理などAI実装の基盤設計。",
+  "descriptionEn": "Edge delivery, static-first hosting, observability, and cost-aware infrastructure powering AI implementations."
+}

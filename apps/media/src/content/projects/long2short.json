@@ -1,0 +1,28 @@
+{
+  "id": "long2short",
+  "slug": "long2short",
+  "name": "Long2short",
+  "summary": "長尺動画から価値のある情報を抽出し、ショート動画制作を支援するAIワークフロー構想。",
+  "problem": "講義・対談・記録映像などの長尺動画には有用な知見が含まれる一方、文字起こし・話者分離・要点抽出・編集には大きな作業負荷がかかる。",
+  "targetUsers": ["教育・コミュニティ運営者", "技術解説やイベント記録を発信するクリエイター"],
+  "topics": ["generative-media", "automation", "llm"],
+  "lifecycleStatus": "concept",
+  "visibility": "published",
+  "repositoryUrl": null,
+  "demoUrl": null,
+  "relatedArticles": [],
+  "handbookRefs": [],
+  "roadmap": [
+    "音声認識・話者分離・動画理解パイプラインの技術調査",
+    "人間の編集判断とAI抽出工程の役割分担設計",
+    "再現可能な検証用プロトタイプの検討"
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-06",
+      "note": "構想（Concept）としてプロジェクト情報を登録（公開リポジトリ・リリースは未着手）"
+    }
+  ],
+  "implementationLevel": "life",
+  "language": "ja"
+}

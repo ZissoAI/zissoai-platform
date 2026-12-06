@@ -1,0 +1,8 @@
+{
+  "id": "ai-security",
+  "slug": "ai-security",
+  "labelJa": "AIセキュリティ",
+  "labelEn": "AI Security",
+  "descriptionJa": "プロンプトインジェクション対策、最小権限設計、サプライチェーン保護などAIシステムの安全性確保。",
+  "descriptionEn": "Defensive security for AI systems including prompt-injection mitigation, least privilege, and supply-chain hardening."
+}

@@ -1,0 +1,28 @@
+{
+  "id": "community-academy",
+  "slug": "community-academy",
+  "name": "ZissoAI Community / Academy",
+  "summary": "AI実装者の交流、学習、知識共有、人材育成を支援するコミュニティおよび学習基盤の構想。",
+  "problem": "AIツールを単発で試す情報は多い一方、要件定義・セキュリティ・検証まで含めて現実の課題へAIを実装できる人材を継続的に育てる場が少ない。",
+  "targetUsers": ["AI実装を学びたい個人・学生・開発者", "教育現場や地域でAI活用を推進する実践者"],
+  "topics": ["ai-education", "open-source", "agentic-engineering"],
+  "lifecycleStatus": "concept",
+  "visibility": "published",
+  "repositoryUrl": null,
+  "demoUrl": null,
+  "relatedArticles": [],
+  "handbookRefs": [],
+  "roadmap": [
+    "公開ハンドブックおよび実装事例を教材として活用する学習パスの設計",
+    "行動規範・モデレーション方針および参加プロセスの整備",
+    "小規模な勉強会・実装共有会の試行（現時点で登録フォーム・稼働中会員基盤は未設置）"
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-06",
+      "note": "構想（Concept）としてプロジェクト情報を登録（稼働中の登録システム・コミュニティ基盤は未整備）"
+    }
+  ],
+  "implementationLevel": "society",
+  "language": "ja"
+}

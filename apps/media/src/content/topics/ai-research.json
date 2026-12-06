@@ -1,0 +1,8 @@
+{
+  "id": "ai-research",
+  "slug": "ai-research",
+  "labelJa": "AI研究",
+  "labelEn": "AI Research",
+  "descriptionJa": "一次論文の読み解き、再現性のあるベンチマーク検証、実験記録と失敗知見の体系化。",
+  "descriptionEn": "Primary literature review, reproducible benchmarking, experiment logging, and transparent failure analysis."
+}

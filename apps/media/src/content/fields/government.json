@@ -1,0 +1,8 @@
+{
+  "id": "government",
+  "slug": "government",
+  "labelJa": "行政・公共",
+  "labelEn": "Government",
+  "descriptionJa": "公共サービス・行政手続きにおける透明性・アクセシビリティ・説明責任を重視した実装。",
+  "descriptionEn": "Transparent, accessible, and accountable AI implementation patterns for public-sector services."
+}
