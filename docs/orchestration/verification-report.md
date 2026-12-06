@@ -1,0 +1,26 @@
+# ZissoAI Independent Verification Report
+
+- **Last Updated**: 2026-12-06T22:32:00+09:00
+
+## Phase 0 (Gate 0) Independent Architectural Review (`T0-04`)
+- **Independent Verifier**: `@verifier` (`gemini-4-carbon-high` / `Gemini 4 Carbon (High)`)
+- **Round 1 Board Message**: `#2` (`2026-12-06 22:28:37`) — Verdict: **`[CHANGES_REQUESTED]`** (1 CRITICAL, 4 HIGH, 5 MEDIUM, 2 LOW, 2 SUGGESTION)
+- **Round 2 Re-Verification**: Pending `@verifier` confirmation after full remediation below.
+
+### Round 1 Findings & Coordinator Remediation Log
+| ID | Severity | Summary | Remediation Applied (2026-12-06) |
+| :--- | :--- | :--- | :--- |
+| `F-01` | CRITICAL | All-draft policy deadlocked static build, manifest & 10-term Japanese Pagefind QA; Handbook `proposed` needed explicit approval flag | Added `publicApproved: boolean` to Handbook schema and defined isolated synthetic verification overlay (`CONTENT_FIXTURE_OVERLAY_DIR=tests/fixtures/verification-seed`, strictly forbidden in prod) across `architecture.md`, `implementation-plan.md`, `information-architecture.md`, `security-model.md`, `acceptance-criteria.md`, `ADR-0006`, `interface-contracts.md`. |
+| `F-02` | HIGH | Step 3 DAG race on `generate-content-manifest.ts` & write violation into `packages/shared-utils/` | Moved manifest stub into Phase 1 (`T1-02`/`T1-03`) and redirected runtime output to root gitignored `.cache/content-manifest.json` (`architecture.md`, `information-architecture.md`, `ADR-0004`, `file-ownership.md`, `task-graph.json`). |
+| `F-03` | HIGH | Missing `@integrator` tasks & read-only `@verifier` outputFiles conflict | Added explicit serial `@integrator` tasks (`T3-INT`, `T4-INT1`, `T4-INT2`) and set `outputFiles: []` on all read-only `@verifier` tasks (`task-graph.json`, `task-status.md`, `dependency-map.md`, `file-ownership.md`). |
+| `F-04` | HIGH | Ownership deadlocks on `apps/handbook/src/content/docs/index.mdx` and Step 4 `@seo-search` files | Carved out `index.mdx` to `@handbook`; wired sitemap/Pagefind & `<SeoHead />` / `<CrossSiteSearchLink />` stubs in `T1-03`; granted non-overlapping ownership to `@seo-search` (`file-ownership.md`, `task-graph.json`, `interface-contracts.md`). |
+| `F-05` | HIGH | `.agents/rules/*.md` YAML frontmatter spec unverified & incomplete 16-skill mapping | Verified `antigravity.google/docs/rules.md` (`trigger: always_on | glob | model_decision | manual`) and added complete 16-skill canonical mapping table to `ADR-0005` and `interface-contracts.md`. |
+| `F-06` | MEDIUM | Strict CSP would block Starlight/Media synchronous inline theme scripts | Added automated build-time SHA-256 inline-script hash generator (`scripts/generate-csp-headers.ts`) to `security-model.md`, `acceptance-criteria.md`, and `T7-02`. |
+| `F-07` | MEDIUM | `announcements` collection vs `type: 'announcement'` overlap & missing `/fields/` index | Reconciled `announcements` (site-wide banners only) vs `articles` (all 10 editorial types) and added `/fields/` parent index route (`information-architecture.md`, `interface-contracts.md`). |
+| `F-08` | MEDIUM | Missing stale-doc detection & public Markdown/Manifest export scope | Wired `reviewedAt`/`reviewIntervalDays` staleness checks into `validate-content.ts` & `audit-stale-docs`; defined `/content-manifest.json` + `/llms.txt` as RC public exports and deferred per-page `.md` mirrors (`information-architecture.md`). |
+| `F-09` | MEDIUM | Trailing-slash canonical alignment across Astro & Cloudflare Workers | Aligned `trailingSlash: 'always'` + `build.format: 'directory'` with `wrangler.jsonc` `html_handling: "force-trailing-slash"` (`architecture.md`, `ADR-0003`, `interface-contracts.md`, `T1-03`). |
+| `F-10` | MEDIUM | Unrecorded `workout-timer/NOTICE` Shinagawa Marines logo/trademark constraint | Documented trademark separation and prohibition on bundling Shinagawa Marines logos without owner authorization (`information-architecture.md`, `risk-register.md`). |
+| `F-11` | LOW | Phase 0 files uncommitted on local `main` | Creating local Gate 0 baseline commit on `main` (no remote push). |
+| `F-12` | LOW | `T9-02` gate label desync (`Gate 5` vs `Gate 5–6`) | Synchronized to `Gate 5-6` in both `task-graph.json` and `task-status.md`. |
+| `S-01` | SUGGESTION | Zero-build workspace packages | Mandated raw `.ts`/`.astro`/`.css` exports in `architecture.md`, `ADR-0001`, `interface-contracts.md`, `T1-02`. |
+| `S-02` | SUGGESTION | Split monolithic `T3-01` | Split into `T3-01a` (Core Media pages/layouts) and `T3-01b` (24 typed MDX components). |

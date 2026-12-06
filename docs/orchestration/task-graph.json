@@ -1,0 +1,1050 @@
+{
+  "schemaVersion": "1.1.0",
+  "project": "zissoai-platform",
+  "updatedAt": "2026-12-06T22:32:00+09:00",
+  "policy": {
+    "allowedModelFamilies": ["gemini-4-carbon", "gemini-4-neon"],
+    "maxConcurrentImplementationWorkers": 4,
+    "verifiedModelIds": {
+      "carbonHigh": "gemini-4-carbon-high",
+      "neonHigh": "gemini-4-neon-high",
+      "neonMedium": "gemini-4-neon-medium",
+      "neonXHigh": "gemini-4-neon-xhigh"
+    }
+  },
+  "tasks": [
+    {
+      "taskId": "T0-01",
+      "phase": "Phase 0",
+      "gate": "Gate 0",
+      "title": "Environment, Model & Official Spec Verification + Root Spec Preservation",
+      "assignedAgent": "@architect",
+      "assignedModel": "gemini-4-neon-high",
+      "reasoningLevel": "High",
+      "dependencies": [],
+      "inputFiles": [],
+      "outputFiles": [
+        "MASTER_SPEC.md",
+        "ORCHESTRATION.md"
+      ],
+      "ownedPaths": [
+        "MASTER_SPEC.md",
+        "ORCHESTRATION.md"
+      ],
+      "forbiddenPaths": [
+        "apps/",
+        "packages/"
+      ],
+      "acceptanceCriteria": [
+        "MASTER_SPEC.md and ORCHESTRATION.md saved verbatim with execution preamble",
+        "Swarm models, local runtime, Antigravity docs, Astro, Starlight, Cloudflare, Pagefind verified with date"
+      ],
+      "verificationCommands": [
+        "test -f MASTER_SPEC.md && test -f ORCHESTRATION.md"
+      ],
+      "riskLevel": "LOW",
+      "status": "DONE",
+      "evidence": "Verified 2026-12-06 via swarm(action=models), shell checks, local Antigravity skill docs, live antigravity.google/docs/rules.md, and official web search.",
+      "blockers": []
+    },
+    {
+      "taskId": "T0-02",
+      "phase": "Phase 0",
+      "gate": "Gate 0",
+      "title": "Architecture, IA, Design System, Security Model, Acceptance Criteria & ADRs",
+      "assignedAgent": "@architect",
+      "assignedModel": "gemini-4-neon-high",
+      "reasoningLevel": "High",
+      "dependencies": ["T0-01"],
+      "inputFiles": [
+        "MASTER_SPEC.md",
+        "ORCHESTRATION.md"
+      ],
+      "outputFiles": [
+        "docs/architecture/architecture.md",
+        "docs/architecture/implementation-plan.md",
+        "docs/architecture/information-architecture.md",
+        "docs/architecture/design-system.md",
+        "docs/architecture/security-model.md",
+        "docs/architecture/acceptance-criteria.md",
+        "docs/decisions/ADR-0001-monorepo-and-independent-builds.md",
+        "docs/decisions/ADR-0002-astro-starlight-and-tailwind-v4.md",
+        "docs/decisions/ADR-0003-cloudflare-workers-static-assets.md",
+        "docs/decisions/ADR-0004-content-manifest-cross-site-linking.md",
+        "docs/decisions/ADR-0005-antigravity-skills-over-legacy-workflows.md",
+        "docs/decisions/ADR-0006-draft-exclusion-and-publication-boundary.md"
+      ],
+      "ownedPaths": [
+        "docs/architecture/",
+        "docs/decisions/"
+      ],
+      "forbiddenPaths": [
+        "apps/",
+        "packages/"
+      ],
+      "acceptanceCriteria": [
+        "All 6 Phase 0 design documents complete and mutually consistent",
+        "All 6 core ADRs include context, options, chosen option, rationale, drawbacks, and review triggers",
+        "Carbon review findings F-01 through F-12 and S-01/S-02 addressed"
+      ],
+      "verificationCommands": [
+        "ls docs/architecture/*.md docs/decisions/ADR-*.md"
+      ],
+      "riskLevel": "MEDIUM",
+      "status": "REVIEW",
+      "evidence": "Updated 2026-12-06 to resolve Carbon Verifier findings F-01..F-10 and S-01.",
+      "blockers": []
+    },
+    {
+      "taskId": "T0-03",
+      "phase": "Phase 0",
+      "gate": "Gate 0",
+      "title": "Orchestration State, DAG Task Graph, Ownership Matrix & Risk Register",
+      "assignedAgent": "@architect",
+      "assignedModel": "gemini-4-neon-high",
+      "reasoningLevel": "High",
+      "dependencies": ["T0-02"],
+      "inputFiles": [
+        "MASTER_SPEC.md",
+        "ORCHESTRATION.md",
+        "docs/architecture/implementation-plan.md"
+      ],
+      "outputFiles": [
+        "docs/orchestration/project-state.md",
+        "docs/orchestration/task-graph.json",
+        "docs/orchestration/task-status.md",
+        "docs/orchestration/agent-registry.md",
+        "docs/orchestration/file-ownership.md",
+        "docs/orchestration/dependency-map.md",
+        "docs/orchestration/interface-contracts.md",
+        "docs/orchestration/handoff-log.md",
+        "docs/orchestration/risk-register.md",
+        "docs/orchestration/blocked-tasks.md",
+        "docs/orchestration/verification-report.md",
+        "docs/orchestration/release-checklist.md"
+      ],
+      "ownedPaths": [
+        "docs/orchestration/"
+      ],
+      "forbiddenPaths": [
+        "apps/",
+        "packages/"
+      ],
+      "acceptanceCriteria": [
+        "All 12 orchestration state files exist and are mutually synchronized",
+        "task-graph.json is valid JSON representing an acyclic DAG with explicit @integrator tasks and all 16 required fields per task"
+      ],
+      "verificationCommands": [
+        "python3 -m json.tool docs/orchestration/task-graph.json > /dev/null"
+      ],
+      "riskLevel": "LOW",
+      "status": "REVIEW",
+      "evidence": "Updated 2026-12-06 with @integrator tasks (T3-INT, T4-INT1, T4-INT2), split T3-01a/T3-01b, and ownership fixes.",
+      "blockers": []
+    },
+    {
+      "taskId": "T0-04",
+      "phase": "Phase 0",
+      "gate": "Gate 0",
+      "title": "Independent Carbon Architectural Design Review (Gate 0)",
+      "assignedAgent": "@verifier",
+      "assignedModel": "gemini-4-carbon-high",
+      "reasoningLevel": "High",
+      "dependencies": ["T0-02", "T0-03"],
+      "inputFiles": [
+        "MASTER_SPEC.md",
+        "ORCHESTRATION.md",
+        "docs/architecture/",
+        "docs/decisions/",
+        "docs/orchestration/"
+      ],
+      "outputFiles": [],
+      "ownedPaths": [],
+      "forbiddenPaths": [
+        "MASTER_SPEC.md",
+        "ORCHESTRATION.md",
+        "docs/",
+        "apps/",
+        "packages/"
+      ],
+      "acceptanceCriteria": [
+        "Independent Gemini 4 Carbon (High) audit posted on Swarm board (Coordinator persists verdict to docs/orchestration/verification-report.md)",
+        "All CRITICAL/HIGH findings resolved and re-verified"
+      ],
+      "verificationCommands": [
+        "test -s docs/orchestration/verification-report.md"
+      ],
+      "riskLevel": "HIGH",
+      "status": "IN_PROGRESS",
+      "evidence": "Round 1 completed (board #2, CHANGES_REQUESTED F-01..F-12); fixes applied and submitted for Round 2 re-verification.",
+      "blockers": []
+    },
+    {
+      "taskId": "T1-01",
+      "phase": "Phase 1",
+      "gate": "Gate 1",
+      "title": "Monorepo Bootstrap, pnpm Workspaces, TypeScript Strict & Root Scripts",
+      "assignedAgent": "@foundation",
+      "assignedModel": "gemini-4-neon-high",
+      "reasoningLevel": "High",
+      "dependencies": ["T0-04"],
+      "inputFiles": [
+        "docs/architecture/architecture.md",
+        "docs/decisions/ADR-0001-monorepo-and-independent-builds.md",
+        "docs/decisions/ADR-0002-astro-starlight-and-tailwind-v4.md"
+      ],
+      "outputFiles": [
+        "package.json",
+        "pnpm-workspace.yaml",
+        "pnpm-lock.yaml",
+        "tsconfig.base.json",
+        ".gitignore",
+        "eslint.config.mjs",
+        ".prettierrc"
+      ],
+      "ownedPaths": [
+        "package.json",
+        "pnpm-workspace.yaml",
+        "pnpm-lock.yaml",
+        "tsconfig.base.json",
+        ".gitignore",
+        "eslint.config.mjs",
+        ".prettierrc"
+      ],
+      "forbiddenPaths": [
+        "MASTER_SPEC.md",
+        "ORCHESTRATION.md"
+      ],
+      "acceptanceCriteria": [
+        "pnpm install succeeds with locked versions verified against npm",
+        "All root scripts defined per MASTER_SPEC 23.3 (.cache/ and .tmp-scale-fixtures/ gitignored)",
+        "Node.js LTS version documented"
+      ],
+      "verificationCommands": [
+        "pnpm install --frozen-lockfile",
+        "pnpm check"
+      ],
+      "riskLevel": "HIGH",
+      "status": "BLOCKED",
+      "evidence": "",
+      "blockers": [
+        "Gate 0 human approval required",
+        "Node.js LTS (>= 22.23.4) and pnpm not installed in sandbox PATH"
+      ]
+    },
+    {
+      "taskId": "T1-02",
+      "phase": "Phase 1",
+      "gate": "Gate 1",
+      "title": "Shared Zero-Build Packages & Empty-Safe Manifest Stub (site-config, design-tokens, content-schema, shared-utils, ui stub)",
+      "assignedAgent": "@foundation",
+      "assignedModel": "gemini-4-neon-high",
+      "reasoningLevel": "High",
+      "dependencies": ["T1-01"],
+      "inputFiles": [
+        "docs/architecture/information-architecture.md",
+        "docs/architecture/design-system.md",
+        "docs/orchestration/interface-contracts.md"
+      ],
+      "outputFiles": [
+        "packages/site-config/",
+        "packages/design-tokens/",
+        "packages/content-schema/",
+        "packages/shared-utils/",
+        "packages/ui/",
+        "scripts/generate-content-manifest.ts"
+      ],
+      "ownedPaths": [
+        "packages/",
+        "scripts/generate-content-manifest.ts"
+      ],
+      "forbiddenPaths": [
+        "apps/"
+      ],
+      "acceptanceCriteria": [
+        "Zero circular dependencies; raw source exports work without per-package tsc build step",
+        "Strict TypeScript passes",
+        "All shared schemas (including handbook publicApproved), URL resolvers, ID rules, publication status predicates, and empty-safe .cache/content-manifest.json generator stub exported"
+      ],
+      "verificationCommands": [
+        "pnpm check",
+        "pnpm test"
+      ],
+      "riskLevel": "HIGH",
+      "status": "BACKLOG",
+      "evidence": "",
+      "blockers": ["Depends on T1-01"]
+    },
+    {
+      "taskId": "T1-03",
+      "phase": "Phase 1",
+      "gate": "Gate 1",
+      "title": "Astro Media & Starlight Scaffolds with Sitemap/Pagefind Wiring, Trailing-Slash Alignment & Independent Builds",
+      "assignedAgent": "@foundation",
+      "assignedModel": "gemini-4-neon-high",
+      "reasoningLevel": "High",
+      "dependencies": ["T1-02"],
+      "inputFiles": [
+        "docs/architecture/architecture.md",
+        "docs/decisions/ADR-0002-astro-starlight-and-tailwind-v4.md"
+      ],
+      "outputFiles": [
+        "apps/media/package.json",
+        "apps/media/astro.config.mjs",
+        "apps/media/src/content.config.ts",
+        "apps/handbook/package.json",
+        "apps/handbook/astro.config.mjs",
+        "apps/handbook/src/content.config.ts"
+      ],
+      "ownedPaths": [
+        "apps/media/",
+        "apps/handbook/"
+      ],
+      "forbiddenPaths": [
+        "MASTER_SPEC.md",
+        "ORCHESTRATION.md"
+      ],
+      "acceptanceCriteria": [
+        "trailingSlash: 'always' and build.format: 'directory' configured on both apps",
+        "@astrojs/sitemap, Pagefind post-build script, and <SeoHead /> slot contract scaffolded",
+        "pnpm build:media and pnpm build:handbook succeed independently using .cache/content-manifest.json stub"
+      ],
+      "verificationCommands": [
+        "pnpm check",
+        "pnpm build:media",
+        "pnpm build:handbook"
+      ],
+      "riskLevel": "HIGH",
+      "status": "BACKLOG",
+      "evidence": "",
+      "blockers": ["Depends on T1-02"]
+    },
+    {
+      "taskId": "T1-04",
+      "phase": "Phase 1",
+      "gate": "Gate 2",
+      "title": "Independent Carbon Review & Interface Freeze Declaration (Gates 1 & 2)",
+      "assignedAgent": "@verifier",
+      "assignedModel": "gemini-4-carbon-high",
+      "reasoningLevel": "High",
+      "dependencies": ["T1-03"],
+      "inputFiles": [
+        "packages/",
+        "scripts/generate-content-manifest.ts",
+        "apps/media/src/content.config.ts",
+        "apps/handbook/src/content.config.ts",
+        "docs/orchestration/interface-contracts.md"
+      ],
+      "outputFiles": [],
+      "ownedPaths": [],
+      "forbiddenPaths": [
+        "apps/",
+        "packages/",
+        "scripts/"
+      ],
+      "acceptanceCriteria": [
+        "Gate 1 verified by running build & check commands independently",
+        "Gate 2 Interface Freeze approved on Swarm board (Coordinator marks interface-contracts.md FROZEN and prepares Step 3 Task Contracts)"
+      ],
+      "verificationCommands": [
+        "pnpm check",
+        "pnpm build:media",
+        "pnpm build:handbook"
+      ],
+      "riskLevel": "HIGH",
+      "status": "BACKLOG",
+      "evidence": "",
+      "blockers": ["Depends on T1-03"]
+    },
+    {
+      "taskId": "T2-01",
+      "phase": "Phase 2",
+      "gate": "Gate 3",
+      "title": "Design System Tokens Refinement & Shared Astro UI Components",
+      "assignedAgent": "@design-system",
+      "assignedModel": "gemini-4-neon-high",
+      "reasoningLevel": "High",
+      "dependencies": ["T1-04"],
+      "inputFiles": [
+        "docs/architecture/design-system.md",
+        "docs/orchestration/interface-contracts.md"
+      ],
+      "outputFiles": [
+        "packages/design-tokens/",
+        "packages/ui/"
+      ],
+      "ownedPaths": [
+        "packages/design-tokens/",
+        "packages/ui/"
+      ],
+      "forbiddenPaths": [
+        "apps/media/",
+        "apps/handbook/",
+        "packages/content-schema/",
+        "packages/site-config/",
+        "packages/shared-utils/",
+        "package.json",
+        "pnpm-lock.yaml"
+      ],
+      "acceptanceCriteria": [
+        "All shared Astro primitives implemented with strict frozen Props",
+        "Light/dark contrast meets WCAG AA; prefers-reduced-motion respected"
+      ],
+      "verificationCommands": [
+        "pnpm check",
+        "pnpm lint"
+      ],
+      "riskLevel": "MEDIUM",
+      "status": "BACKLOG",
+      "evidence": "",
+      "blockers": ["Depends on Gate 2 (T1-04)"]
+    },
+    {
+      "taskId": "T5-01",
+      "phase": "Phase 5",
+      "gate": "Gate 3",
+      "title": "Content Templates, Full Manifest Generator, Validator, Initial Drafts & Verification Fixture Overlay",
+      "assignedAgent": "@content-architecture",
+      "assignedModel": "gemini-4-neon-high",
+      "reasoningLevel": "High",
+      "dependencies": ["T1-04"],
+      "inputFiles": [
+        "docs/architecture/information-architecture.md",
+        "docs/decisions/ADR-0004-content-manifest-cross-site-linking.md",
+        "docs/decisions/ADR-0006-draft-exclusion-and-publication-boundary.md",
+        "docs/orchestration/interface-contracts.md"
+      ],
+      "outputFiles": [
+        "templates/",
+        "scripts/generate-content-manifest.ts",
+        "scripts/validate-content.ts",
+        "apps/media/src/content/",
+        "apps/handbook/src/content/docs/",
+        "tests/fixtures/verification-seed/"
+      ],
+      "ownedPaths": [
+        "templates/",
+        "scripts/generate-content-manifest.ts",
+        "scripts/validate-content.ts",
+        "apps/media/src/content/",
+        "apps/handbook/src/content/docs/",
+        "tests/fixtures/verification-seed/"
+      ],
+      "forbiddenPaths": [
+        "apps/handbook/src/content/docs/index.mdx",
+        "apps/media/src/pages/",
+        "apps/media/src/layouts/",
+        "apps/handbook/src/components/",
+        "packages/",
+        "package.json"
+      ],
+      "acceptanceCriteria": [
+        "Templates exist for article, case-study (23 sections), handbook doc, project, ADR",
+        "Public-only Content Manifest writes deterministically to .cache/content-manifest.json and resolves bidirectional refs",
+        "validate-content.ts checks schemas, draft/publicApproved alignment, broken refs, and reviewedAt staleness",
+        "Initial editorial articles saved as draft; synthetic verification-seed overlay covers all 10 Japanese Pagefind terms without deploying to prod"
+      ],
+      "verificationCommands": [
+        "pnpm validate:content",
+        "pnpm check"
+      ],
+      "riskLevel": "HIGH",
+      "status": "BACKLOG",
+      "evidence": "",
+      "blockers": ["Depends on Gate 2 (T1-04)"]
+    },
+    {
+      "taskId": "T3-01a",
+      "phase": "Phase 3",
+      "gate": "Gate 3",
+      "title": "Owned Media Core Pages, Layouts, Navigation & Taxonomy Hubs",
+      "assignedAgent": "@media",
+      "assignedModel": "gemini-4-neon-high",
+      "reasoningLevel": "High",
+      "dependencies": ["T1-04", "T2-01"],
+      "inputFiles": [
+        "docs/architecture/information-architecture.md",
+        "docs/architecture/design-system.md",
+        "docs/orchestration/interface-contracts.md"
+      ],
+      "outputFiles": [
+        "apps/media/src/pages/",
+        "apps/media/src/layouts/",
+        "apps/media/src/components/layout/",
+        "apps/media/src/styles/",
+        "apps/media/src/lib/content.ts"
+      ],
+      "ownedPaths": [
+        "apps/media/src/pages/",
+        "apps/media/src/layouts/",
+        "apps/media/src/components/layout/",
+        "apps/media/src/styles/",
+        "apps/media/src/lib/content.ts"
+      ],
+      "forbiddenPaths": [
+        "apps/media/src/pages/search/",
+        "apps/media/src/pages/rss.xml.ts",
+        "apps/media/src/pages/llms.txt.ts",
+        "apps/media/src/lib/seo.ts",
+        "apps/media/src/components/seo/",
+        "apps/media/src/components/mdx/",
+        "apps/media/src/content/",
+        "apps/handbook/",
+        "packages/",
+        "package.json"
+      ],
+      "acceptanceCriteria": [
+        "All 9 homepage sections, /articles/, /articles/[slug]/, hubs, /topics/, /fields/, /projects/, /authors/, /about/, /404, policy pages implemented",
+        "Layouts consume frozen <SeoHead /> slot contract; zero fake signup forms or unverified social handles"
+      ],
+      "verificationCommands": [
+        "pnpm check",
+        "pnpm build:media"
+      ],
+      "riskLevel": "MEDIUM",
+      "status": "BACKLOG",
+      "evidence": "",
+      "blockers": ["Depends on T1-04, T2-01"]
+    },
+    {
+      "taskId": "T3-01b",
+      "phase": "Phase 3",
+      "gate": "Gate 3",
+      "title": "Owned Media 24 Typed MDX Editorial Components",
+      "assignedAgent": "@media",
+      "assignedModel": "gemini-4-neon-high",
+      "reasoningLevel": "High",
+      "dependencies": ["T1-04", "T2-01"],
+      "inputFiles": [
+        "MASTER_SPEC.md",
+        "docs/architecture/design-system.md",
+        "docs/orchestration/interface-contracts.md"
+      ],
+      "outputFiles": [
+        "apps/media/src/components/mdx/"
+      ],
+      "ownedPaths": [
+        "apps/media/src/components/mdx/"
+      ],
+      "forbiddenPaths": [
+        "apps/media/src/pages/",
+        "apps/media/src/layouts/",
+        "apps/media/src/content/",
+        "apps/handbook/",
+        "packages/",
+        "package.json"
+      ],
+      "acceptanceCriteria": [
+        "All 24 MDX components from MASTER_SPEC 6.4 implemented with strict TypeScript Props",
+        "Accessible HTML, light/dark parity, zero horizontal overflow at 390px"
+      ],
+      "verificationCommands": [
+        "pnpm check",
+        "pnpm lint"
+      ],
+      "riskLevel": "MEDIUM",
+      "status": "BACKLOG",
+      "evidence": "",
+      "blockers": ["Depends on T1-04, T2-01"]
+    },
+    {
+      "taskId": "T4-01",
+      "phase": "Phase 4",
+      "gate": "Gate 3",
+      "title": "Astro Starlight Handbook Setup, Landing Entry, Sidebar, Metadata Badges & Backlinks",
+      "assignedAgent": "@handbook",
+      "assignedModel": "gemini-4-neon-high",
+      "reasoningLevel": "High",
+      "dependencies": ["T1-04", "T2-01"],
+      "inputFiles": [
+        "docs/architecture/information-architecture.md",
+        "docs/architecture/design-system.md",
+        "docs/orchestration/interface-contracts.md"
+      ],
+      "outputFiles": [
+        "apps/handbook/astro.config.mjs",
+        "apps/handbook/src/content/docs/index.mdx",
+        "apps/handbook/src/components/",
+        "apps/handbook/src/styles/"
+      ],
+      "ownedPaths": [
+        "apps/handbook/astro.config.mjs",
+        "apps/handbook/src/content/docs/index.mdx",
+        "apps/handbook/src/components/",
+        "apps/handbook/src/styles/"
+      ],
+      "forbiddenPaths": [
+        "apps/handbook/src/components/CrossSiteSearchLink.astro",
+        "apps/handbook/src/content/docs/00-getting-started/",
+        "apps/media/",
+        "packages/",
+        "package.json"
+      ],
+      "acceptanceCriteria": [
+        "Starlight native capabilities preserved; empty sections hidden from public sidebar",
+        "Landing page (index.mdx) implemented via modular components; status badges, lastUpdated vs reviewedAt, and linked Media articles displayed"
+      ],
+      "verificationCommands": [
+        "pnpm check",
+        "pnpm build:handbook"
+      ],
+      "riskLevel": "MEDIUM",
+      "status": "BACKLOG",
+      "evidence": "",
+      "blockers": ["Depends on T1-04, T2-01"]
+    },
+    {
+      "taskId": "T3-INT",
+      "phase": "Phase 3-5",
+      "gate": "Gate 3",
+      "title": "Step 3 Serial Branch Integration & Full Core Build Verification",
+      "assignedAgent": "@integrator",
+      "assignedModel": "gemini-4-neon-high",
+      "reasoningLevel": "High",
+      "dependencies": ["T2-01", "T5-01", "T3-01a", "T3-01b", "T4-01"],
+      "inputFiles": [
+        "docs/orchestration/file-ownership.md",
+        "docs/orchestration/interface-contracts.md"
+      ],
+      "outputFiles": [],
+      "ownedPaths": [
+        "apps/",
+        "packages/",
+        "scripts/",
+        "templates/",
+        "tests/fixtures/verification-seed/"
+      ],
+      "forbiddenPaths": [
+        "MASTER_SPEC.md",
+        "ORCHESTRATION.md"
+      ],
+      "acceptanceCriteria": [
+        "All Step 3 worker branches merged cleanly in dependency order without ownership violations",
+        "Root pnpm check, lint, validate:content, and both standard & verification-overlay builds succeed"
+      ],
+      "verificationCommands": [
+        "pnpm check",
+        "pnpm lint",
+        "pnpm validate:content",
+        "pnpm build"
+      ],
+      "riskLevel": "HIGH",
+      "status": "BACKLOG",
+      "evidence": "",
+      "blockers": ["Depends on T2-01, T5-01, T3-01a, T3-01b, T4-01"]
+    },
+    {
+      "taskId": "T3-02",
+      "phase": "Phase 3-5",
+      "gate": "Gate 3",
+      "title": "Independent Carbon Verification of Integrated Core Applications (Gate 3)",
+      "assignedAgent": "@verifier",
+      "assignedModel": "gemini-4-carbon-high",
+      "reasoningLevel": "High",
+      "dependencies": ["T3-INT"],
+      "inputFiles": [
+        "apps/media/",
+        "apps/handbook/",
+        "packages/"
+      ],
+      "outputFiles": [],
+      "ownedPaths": [],
+      "forbiddenPaths": [
+        "apps/",
+        "packages/",
+        "scripts/"
+      ],
+      "acceptanceCriteria": [
+        "Both sites build cleanly after T3-INT; bidirectional links verified against verification-seed overlay while standard build emits zero unapproved drafts",
+        "Responsive viewports (390-1920px), light/dark modes, and screenshots independently audited on Swarm board"
+      ],
+      "verificationCommands": [
+        "pnpm check",
+        "pnpm lint",
+        "pnpm validate:content",
+        "pnpm build"
+      ],
+      "riskLevel": "HIGH",
+      "status": "BACKLOG",
+      "evidence": "",
+      "blockers": ["Depends on T3-INT"]
+    },
+    {
+      "taskId": "T6-01",
+      "phase": "Phase 6",
+      "gate": "Gate 4",
+      "title": "Antigravity Agent Harness (AGENTS.md, 11 Scoped Rules & 16 Canonical Skills)",
+      "assignedAgent": "@agent-infrastructure",
+      "assignedModel": "gemini-4-neon-high",
+      "reasoningLevel": "High",
+      "dependencies": ["T3-02"],
+      "inputFiles": [
+        "MASTER_SPEC.md",
+        "docs/decisions/ADR-0005-antigravity-skills-over-legacy-workflows.md"
+      ],
+      "outputFiles": [
+        "AGENTS.md",
+        ".agents/rules/",
+        ".agents/skills/"
+      ],
+      "ownedPaths": [
+        "AGENTS.md",
+        ".agents/"
+      ],
+      "forbiddenPaths": [
+        "apps/",
+        "packages/",
+        ".github/"
+      ],
+      "acceptanceCriteria": [
+        "AGENTS.md concise (< 10 KB); all 11 rules use verified YAML trigger frontmatter (glob/model_decision) and stay under 24 KB each",
+        "All 16 canonical skills from ADR-0005 implemented under .agents/skills/<name>/SKILL.md (no deprecated .agents/workflows/)",
+        "Editorial & handbook update skills enforce draft-first and explicit human approval"
+      ],
+      "verificationCommands": [
+        "ls AGENTS.md .agents/rules/*.md .agents/skills/*/SKILL.md"
+      ],
+      "riskLevel": "MEDIUM",
+      "status": "BACKLOG",
+      "evidence": "",
+      "blockers": ["Depends on Gate 3 (T3-02)"]
+    },
+    {
+      "taskId": "T7-01",
+      "phase": "Phase 7",
+      "gate": "Gate 4",
+      "title": "SEO Metadata, JSON-LD, RSS, Sitemap, llms.txt, robots.txt & Pagefind Japanese Search",
+      "assignedAgent": "@seo-search",
+      "assignedModel": "gemini-4-neon-high",
+      "reasoningLevel": "High",
+      "dependencies": ["T3-02"],
+      "inputFiles": [
+        "docs/architecture/information-architecture.md",
+        "docs/architecture/acceptance-criteria.md",
+        "docs/orchestration/interface-contracts.md"
+      ],
+      "outputFiles": [
+        "apps/media/src/lib/seo.ts",
+        "apps/media/src/components/seo/",
+        "apps/media/src/pages/rss.xml.ts",
+        "apps/media/src/pages/llms.txt.ts",
+        "apps/media/src/pages/search/index.astro",
+        "apps/media/public/robots.txt",
+        "apps/handbook/public/robots.txt",
+        "apps/handbook/src/components/CrossSiteSearchLink.astro",
+        "scripts/validate-links.ts"
+      ],
+      "ownedPaths": [
+        "apps/media/src/lib/seo.ts",
+        "apps/media/src/components/seo/",
+        "apps/media/src/pages/rss.xml.ts",
+        "apps/media/src/pages/llms.txt.ts",
+        "apps/media/src/pages/search/",
+        "apps/media/public/robots.txt",
+        "apps/handbook/public/robots.txt",
+        "apps/handbook/src/components/CrossSiteSearchLink.astro",
+        "scripts/validate-links.ts"
+      ],
+      "forbiddenPaths": [
+        ".github/",
+        ".agents/",
+        "apps/media/public/_headers",
+        "apps/handbook/public/_headers",
+        "docs/operations/"
+      ],
+      "acceptanceCriteria": [
+        "Sitemap, RSS, JSON-LD, OGP, hreflang, llms.txt, and canonicals include ONLY publishable content with trailing-slash consistency",
+        "Pagefind Japanese search verified on verification-overlay static builds of both sites for all 10 required keywords"
+      ],
+      "verificationCommands": [
+        "pnpm build",
+        "pnpm validate:links"
+      ],
+      "riskLevel": "HIGH",
+      "status": "BACKLOG",
+      "evidence": "",
+      "blockers": ["Depends on Gate 3 (T3-02)"]
+    },
+    {
+      "taskId": "T7-02",
+      "phase": "Phase 7",
+      "gate": "Gate 4",
+      "title": "Automated CSP Hashing, Draft Leakage Scanner, GitHub Actions CI & Cloudflare Workers Config",
+      "assignedAgent": "@devops",
+      "assignedModel": "gemini-4-neon-high",
+      "reasoningLevel": "High",
+      "dependencies": ["T3-02"],
+      "inputFiles": [
+        "docs/architecture/security-model.md",
+        "docs/decisions/ADR-0003-cloudflare-workers-static-assets.md",
+        "docs/decisions/ADR-0006-draft-exclusion-and-publication-boundary.md"
+      ],
+      "outputFiles": [
+        "apps/media/wrangler.jsonc",
+        "apps/media/public/_headers",
+        "apps/media/public/_redirects",
+        "apps/handbook/wrangler.jsonc",
+        "apps/handbook/public/_headers",
+        "apps/handbook/public/_redirects",
+        "scripts/generate-csp-headers.ts",
+        "scripts/validate-publication.ts",
+        "scripts/audit-security.ts",
+        ".github/workflows/ci.yml",
+        ".github/workflows/external-links.yml"
+      ],
+      "ownedPaths": [
+        "apps/media/wrangler.jsonc",
+        "apps/media/public/_headers",
+        "apps/media/public/_redirects",
+        "apps/handbook/wrangler.jsonc",
+        "apps/handbook/public/_headers",
+        "apps/handbook/public/_redirects",
+        "scripts/generate-csp-headers.ts",
+        "scripts/validate-publication.ts",
+        "scripts/audit-security.ts",
+        ".github/"
+      ],
+      "forbiddenPaths": [
+        ".agents/",
+        "apps/media/src/",
+        "apps/handbook/src/",
+        "apps/media/public/robots.txt",
+        "apps/handbook/public/robots.txt"
+      ],
+      "acceptanceCriteria": [
+        "generate-csp-headers.ts injects exact SHA-256 inline-script hashes into dist/_headers without unsafe-inline in script-src",
+        "validate-publication.ts sentinel scan passes with 0 leaks across HTML/JS/JSON/XML/Pagefind/llms.txt/manifest/maps",
+        "CI workflow covers all 16 checks in MASTER_SPEC 23.2; no prod deploy executed"
+      ],
+      "verificationCommands": [
+        "pnpm validate:publication",
+        "pnpm audit:security"
+      ],
+      "riskLevel": "HIGH",
+      "status": "BACKLOG",
+      "evidence": "",
+      "blockers": ["Depends on Gate 3 (T3-02)"]
+    },
+    {
+      "taskId": "T4-INT1",
+      "phase": "Phase 6-7",
+      "gate": "Gate 4",
+      "title": "Step 4 Wave 1 Serial Integration (Harness, SEO/Search, DevOps/Security)",
+      "assignedAgent": "@integrator",
+      "assignedModel": "gemini-4-neon-high",
+      "reasoningLevel": "High",
+      "dependencies": ["T6-01", "T7-01", "T7-02"],
+      "inputFiles": [
+        "docs/orchestration/file-ownership.md"
+      ],
+      "outputFiles": [],
+      "ownedPaths": [
+        "AGENTS.md",
+        ".agents/",
+        ".github/",
+        "apps/",
+        "scripts/"
+      ],
+      "forbiddenPaths": [
+        "MASTER_SPEC.md",
+        "ORCHESTRATION.md"
+      ],
+      "acceptanceCriteria": [
+        "T6-01, T7-01, and T7-02 branches merged cleanly onto integration branch before Wave 2 QA and Documentation",
+        "Root check, lint, build, validate:links, validate:publication, and audit:security pass"
+      ],
+      "verificationCommands": [
+        "pnpm check",
+        "pnpm lint",
+        "pnpm build",
+        "pnpm validate:links",
+        "pnpm validate:publication",
+        "pnpm audit:security"
+      ],
+      "riskLevel": "HIGH",
+      "status": "BACKLOG",
+      "evidence": "",
+      "blockers": ["Depends on T6-01, T7-01, T7-02"]
+    },
+    {
+      "taskId": "T8-01",
+      "phase": "Phase 8",
+      "gate": "Gate 4",
+      "title": "Unit Tests, Playwright E2E, axe-core Accessibility, Japanese Search Test & Scale Harness",
+      "assignedAgent": "@qa",
+      "assignedModel": "gemini-4-neon-high",
+      "reasoningLevel": "High",
+      "dependencies": ["T4-INT1"],
+      "inputFiles": [
+        "docs/architecture/acceptance-criteria.md"
+      ],
+      "outputFiles": [
+        "tests/unit/",
+        "tests/e2e/",
+        "scripts/generate-scale-fixtures.ts"
+      ],
+      "ownedPaths": [
+        "tests/unit/",
+        "tests/e2e/",
+        "scripts/generate-scale-fixtures.ts"
+      ],
+      "forbiddenPaths": [
+        "tests/fixtures/verification-seed/",
+        "apps/",
+        "packages/",
+        ".github/"
+      ],
+      "acceptanceCriteria": [
+        "Vitest unit tests pass",
+        "Playwright covers 5 viewports, light/dark, mobile nav, CSP zero-error check, 10 Japanese Pagefind queries, and axe-core",
+        "Scale fixture benchmark runs in gitignored .tmp-scale-fixtures/ and never touches prod content"
+      ],
+      "verificationCommands": [
+        "pnpm test",
+        "pnpm test:e2e"
+      ],
+      "riskLevel": "HIGH",
+      "status": "BACKLOG",
+      "evidence": "",
+      "blockers": ["Depends on T4-INT1"]
+    },
+    {
+      "taskId": "T9-01",
+      "phase": "Phase 9",
+      "gate": "Gate 4",
+      "title": "Developer & Operational Documentation, Runbooks, Deploy/Rollback & Roadmap",
+      "assignedAgent": "@documentation",
+      "assignedModel": "gemini-4-neon-medium",
+      "reasoningLevel": "Medium",
+      "dependencies": ["T4-INT1"],
+      "inputFiles": [
+        "MASTER_SPEC.md",
+        "docs/architecture/",
+        "docs/decisions/"
+      ],
+      "outputFiles": [
+        "README.md",
+        "CONTRIBUTING.md",
+        "SECURITY.md",
+        "docs/operations/editorial-guide.md",
+        "docs/operations/handbook-guide.md",
+        "docs/operations/ai-operations-guide.md",
+        "docs/operations/deployment-and-rollback.md",
+        "docs/operations/roadmap.md"
+      ],
+      "ownedPaths": [
+        "README.md",
+        "CONTRIBUTING.md",
+        "SECURITY.md",
+        "docs/operations/"
+      ],
+      "forbiddenPaths": [
+        "apps/",
+        "packages/",
+        "tests/",
+        ".github/"
+      ],
+      "acceptanceCriteria": [
+        "All operational guides match actual implemented scripts and configurations",
+        "Human production launch steps and rollback steps explicitly documented"
+      ],
+      "verificationCommands": [
+        "ls README.md CONTRIBUTING.md SECURITY.md docs/operations/*.md"
+      ],
+      "riskLevel": "LOW",
+      "status": "BACKLOG",
+      "evidence": "",
+      "blockers": ["Depends on T4-INT1"]
+    },
+    {
+      "taskId": "T4-INT2",
+      "phase": "Phase 8-9",
+      "gate": "Gate 4",
+      "title": "Step 4 Wave 2 Serial Integration & Full Pre-Audit Verification Suite",
+      "assignedAgent": "@integrator",
+      "assignedModel": "gemini-4-neon-high",
+      "reasoningLevel": "High",
+      "dependencies": ["T8-01", "T9-01"],
+      "inputFiles": [
+        "docs/orchestration/file-ownership.md"
+      ],
+      "outputFiles": [],
+      "ownedPaths": [
+        "tests/",
+        "scripts/",
+        "README.md",
+        "CONTRIBUTING.md",
+        "SECURITY.md",
+        "docs/operations/"
+      ],
+      "forbiddenPaths": [
+        "MASTER_SPEC.md",
+        "ORCHESTRATION.md"
+      ],
+      "acceptanceCriteria": [
+        "T8-01 and T9-01 merged cleanly onto integration branch",
+        "Complete root verification suite passes prior to Gate 5 independent Carbon audit"
+      ],
+      "verificationCommands": [
+        "pnpm check",
+        "pnpm lint",
+        "pnpm format:check",
+        "pnpm test",
+        "pnpm validate:content",
+        "pnpm validate:links",
+        "pnpm validate:publication",
+        "pnpm audit:security",
+        "pnpm build",
+        "pnpm test:e2e"
+      ],
+      "riskLevel": "HIGH",
+      "status": "BACKLOG",
+      "evidence": "",
+      "blockers": ["Depends on T8-01, T9-01"]
+    },
+    {
+      "taskId": "T9-02",
+      "phase": "Phase 8-9",
+      "gate": "Gate 5-6",
+      "title": "Full Independent Carbon Audit, Gate 5 Sign-off & Gate 6 Release Candidate Handoff",
+      "assignedAgent": "@verifier",
+      "assignedModel": "gemini-4-carbon-high",
+      "reasoningLevel": "High",
+      "dependencies": ["T4-INT2"],
+      "inputFiles": [
+        "MASTER_SPEC.md",
+        "ORCHESTRATION.md",
+        "docs/architecture/acceptance-criteria.md"
+      ],
+      "outputFiles": [],
+      "ownedPaths": [],
+      "forbiddenPaths": [
+        "apps/",
+        "packages/",
+        "scripts/",
+        "tests/"
+      ],
+      "acceptanceCriteria": [
+        "Full root verification suite executed independently",
+        "Zero unresolved CRITICAL or HIGH findings",
+        "Gate 6 handoff report posted on board (Coordinator records in verification-report.md & release-checklist.md)"
+      ],
+      "verificationCommands": [
+        "pnpm check",
+        "pnpm lint",
+        "pnpm format:check",
+        "pnpm test",
+        "pnpm validate:content",
+        "pnpm validate:links",
+        "pnpm validate:publication",
+        "pnpm audit:security",
+        "pnpm build",
+        "pnpm test:e2e"
+      ],
+      "riskLevel": "HIGH",
+      "status": "BACKLOG",
+      "evidence": "",
+      "blockers": ["Depends on T4-INT2"]
+    }
+  ]
+}
