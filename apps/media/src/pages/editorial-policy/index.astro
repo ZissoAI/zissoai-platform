@@ -1,0 +1,89 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CrossSiteBanner from '@zissoai/ui/CrossSiteBanner.astro';
+import PageHeader from '../../components/layout/PageHeader.astro';
+import { SITE_CONFIG, resolveHandbookUrl } from '@zissoai/site-config';
+---
+
+<BaseLayout
+  title={`編集方針 | ${SITE_CONFIG.brandName}`}
+  description="ZissoAIの編集原則、一次情報・実測値の扱い、AI利用開示、人間による最終責任について明文化しています。"
+  canonicalPath="/editorial-policy/"
+>
+  <div class="zisso-container zisso-page-shell" data-pagefind-body>
+    <PageHeader
+      eyebrow="Editorial Policy"
+      badgeLabel="Provisional · 承認前暫定方針"
+      badgeTone="warning"
+      title="編集方針"
+      description="ZissoAIは、事実・一次情報・検証可能性を最優先とし、過度な煽りや根拠のない成果主張を行わない編集基準を採用しています。"
+      breadcrumbs={[{ label: 'ホーム', href: '/' }, { label: '編集方針' }]}
+    />
+
+    <div class="zisso-prose">
+      <h2>1. Evidence First（根拠と一次情報の優先）</h2>
+      <p>
+        記事および実装事例の執筆では、公式ドキュメント、論文、実際に動作を確認したリポジトリ・検証ログなどの一次情報を優先します。
+        確認できない事項を推測で補完せず、「未確認」または「未計測」と明示します。
+      </p>
+
+      <h2>2. 実測値・推定値・未計測の厳密な区別</h2>
+      <p>
+        開発工数、AIトークン消費量、削減時間、パフォーマンス数値などの定量データを記載する際は、
+        必ず以下の区分を明記します。
+      </p>
+      <ul>
+        <li>
+          <strong>実測値（Measured）</strong>：計測条件・対象環境とともに実際に測定した数値
+        </li>
+        <li>
+          <strong>推定値（Estimated）</strong>：前提条件と算出根拠を明示したうえでの試算
+        </li>
+        <li>
+          <strong>未計測（Unmeasured）</strong>：現時点で客観的な計測を行っていない項目
+        </li>
+      </ul>
+
+      <h2>3. AI利用に関する透明な開示</h2>
+      <p>
+        ZissoAIでは調査・構成整理・コード実装・下書き補助等にAIを活用する場合があります。
+        すべての公開記事において、AI利用の有無および利用範囲を「AI利用に関する開示」欄で明示します。
+      </p>
+
+      <h2>4. 人間によるレビューと最終責任</h2>
+      <p>
+        すべての記事は初期状態を <code>draft</code>{' '}
+        として作成され、未承認の下書きはビルド成果物・検索インデックス・サイトマップ・RSS・公開Manifestのいずれにも出力されません。
+        公開承認および掲載内容の最終責任は人間の編集者に帰属します。
+      </p>
+
+      <h2>5. 利益相反・スポンサー・アフィリエイト</h2>
+      <p>
+        記事内容に影響しうる利害関係、スポンサーシップ、アフィリエイト等が存在する場合は、記事冒頭または開示欄に明確に記載します。
+      </p>
+
+      <h2>6. 誤記の訂正と更新</h2>
+      <p>
+        公開後に誤りが判明した場合の対応手順は<a href="/corrections/">訂正ポリシー</a>
+        に定めています。
+      </p>
+    </div>
+
+    <div class="zisso-policy-banner" data-pagefind-ignore>
+      <CrossSiteBanner
+        eyebrow="Open Handbook · Editorial"
+        title="詳細な記事制作ワークフロー・ファクトチェック手順"
+        description="記事テンプレート、Case Study標準フォーマット、引用ルール、ファクトチェック手順の全文は ZissoAI Open Handbook で公開しています。"
+        ctaLabel="Handbook の編集セクションへ"
+        ctaHref={resolveHandbookUrl('/editorial/editorial-policy/')}
+        external
+      />
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .zisso-policy-banner {
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+  }
+</style>

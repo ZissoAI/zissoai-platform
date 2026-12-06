@@ -2,13 +2,81 @@
 import '../styles/global.css';
 import SeoHead, { type SeoHeadProps } from '../components/seo/SeoHead.astro';
 import SkipLink from '@zissoai/ui/SkipLink.astro';
-import BrandWordmark from '@zissoai/ui/BrandWordmark.astro';
+import SiteHeader from '@zissoai/ui/SiteHeader.astro';
+import SiteFooter from '@zissoai/ui/SiteFooter.astro';
+import type { FooterLinkGroup } from '@zissoai/ui';
+import { SITE_CONFIG, resolveHandbookUrl } from '@zissoai/site-config';
+import { getActiveAnnouncements } from '../lib/content';
 
 interface Props extends SeoHeadProps {
   readonly lang?: 'ja' | 'en';
+  readonly localeHref?: string | null;
 }
 
-const { lang = 'ja', ...seoProps } = Astro.props;
+const { lang = 'ja', localeHref = null, ...seoProps } = Astro.props;
+const currentPath = Astro.url.pathname;
+const announcements = await getActiveAnnouncements();
+
+const footerGroups: FooterLinkGroup[] = [
+  {
+    title: 'Categories',
+    links: [
+      { label: '記事一覧', href: '/articles/' },
+      { label: 'Insights（技術解説・考察）', href: '/insights/' },
+      { label: 'Implementation（実装事例）', href: '/implementation/' },
+      { label: 'Research（研究・検証）', href: '/research/' },
+      { label: 'Interviews（インタビュー）', href: '/interviews/' },
+      { label: 'Tutorials（実装手順）', href: '/tutorials/' },
+      { label: 'Experiments（実験・検証）', href: '/experiments/' },
+    ],
+  },
+  {
+    title: 'Explore & Projects',
+    links: [
+      { label: 'ZissoAI Projects', href: '/projects/' },
+      { label: '技術トピック一覧', href: '/topics/' },
+      { label: '実装分野一覧', href: '/fields/' },
+      { label: 'サイト内検索', href: '/search/' },
+    ],
+  },
+  {
+    title: 'Open Handbook',
+    links: [
+      { label: 'Handbook トップ', href: resolveHandbookUrl('/'), external: true },
+      {
+        label: 'Handbook-first の考え方',
+        href: resolveHandbookUrl('/getting-started/handbook-first/'),
+        external: true,
+      },
+      {
+        label: 'AI実装の原則',
+        href: resolveHandbookUrl('/ai-implementation/principles/'),
+        external: true,
+      },
+      {
+        label: 'Agentic Engineering',
+        href: resolveHandbookUrl('/agentic-engineering/principles/'),
+        external: true,
+      },
+    ],
+  },
+  {
+    title: 'Governance & Policy',
+    links: [
+      { label: 'ZissoAIについて', href: '/about/' },
+      { label: '編集方針', href: '/editorial-policy/' },
+      { label: '訂正ポリシー', href: '/corrections/' },
+      { label: 'お問い合わせ', href: '/contact/' },
+      { label: 'プライバシーポリシー', href: '/privacy/' },
+      { label: '利用規約', href: '/terms/' },
+      ...SITE_CONFIG.socialLinks.map((social) => ({
+        label: social.label,
+        href: social.href,
+        external: true,
+      })),
+    ],
+  },
+];
 ---
 
 <!doctype html>
@@ -16,17 +84,164 @@ const { lang = 'ja', ...seoProps } = Astro.props;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
     <SeoHead {...seoProps} />
+    <script is:inline>
+      (function initZissoTheme() {
+        try {
+          const stored = window.localStorage.getItem('zisso-theme');
+          const theme =
+            stored === 'dark' || stored === 'light'
+              ? stored
+              : window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light';
+          document.documentElement.dataset.theme = theme;
+        } catch {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
   </head>
   <body>
-    <SkipLink />
-    <header class="border-b border-border bg-surface">
-      <div class="mx-auto flex max-w-[90rem] items-center justify-between px-6 py-4">
-        <BrandWordmark href="/" />
-      </div>
-    </header>
-    <main id="main-content" class="mx-auto max-w-[90rem] px-6 py-12">
+    <SkipLink
+      targetId="main-content"
+      label={lang === 'en' ? 'Skip to main content' : '本文へスキップ'}
+    />
+
+    <div data-pagefind-ignore>
+      <SiteHeader
+        navItems={SITE_CONFIG.mediaNav}
+        currentPath={currentPath}
+        searchHref="/search/"
+        localeHref={localeHref}
+        currentLocale={lang}
+      />
+
+      {announcements.length > 0 && (
+        <aside class="zisso-announcement-bar" aria-label="お知らせ">
+          <div class="zisso-container zisso-announcement-bar__inner">
+            {announcements.slice(0, 1).map((item) => (
+              <p class="zisso-announcement-bar__text">
+                <strong class="zisso-announcement-bar__title">{item.title}</strong>
+                <span>{item.message}</span>
+                {item.href && (
+                  <a href={item.href} class="zisso-announcement-bar__link">
+                    詳細を見る →
+                  </a>
+                )}
+              </p>
+            ))}
+          </div>
+        </aside>
+      )}
+    </div>
+
+    <main id="main-content" class="zisso-main" tabindex="-1">
       <slot />
     </main>
+
+    <div data-pagefind-ignore>
+      <SiteFooter groups={footerGroups} provisionalNotice={SITE_CONFIG.provisionalNoticeJa} />
+    </div>
+
+    <script>
+      const THEME_STORAGE_KEY = 'zisso-theme';
+
+      function getCurrentTheme(): 'dark' | 'light' {
+        return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+      }
+
+      function syncThemeButtons(theme: 'dark' | 'light'): void {
+        const isDark = theme === 'dark';
+        const buttons = document.querySelectorAll<HTMLButtonElement>('[data-zisso-theme-toggle]');
+        buttons.forEach((button) => {
+          button.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+          button.setAttribute(
+            'aria-label',
+            isDark ? 'ライトモードへ切り替え' : 'ダークモードへ切り替え',
+          );
+          const labelEl = button.querySelector<HTMLElement>('[data-zisso-theme-label]');
+          if (labelEl) {
+            labelEl.textContent = isDark ? 'Light' : 'Dark';
+          }
+        });
+      }
+
+      function applyTheme(theme: 'dark' | 'light', persist: boolean): void {
+        document.documentElement.dataset.theme = theme;
+        syncThemeButtons(theme);
+        if (persist) {
+          try {
+            window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+          } catch {
+            // Storage may be unavailable in strict privacy contexts.
+          }
+        }
+      }
+
+      function initThemeToggles(): void {
+        const current = getCurrentTheme();
+        syncThemeButtons(current);
+
+        const buttons = document.querySelectorAll<HTMLButtonElement>('[data-zisso-theme-toggle]');
+        buttons.forEach((button) => {
+          if (button.dataset.zissoThemeBound === 'true') return;
+          button.dataset.zissoThemeBound = 'true';
+          button.addEventListener('click', () => {
+            const nextTheme = getCurrentTheme() === 'dark' ? 'light' : 'dark';
+            applyTheme(nextTheme, true);
+          });
+        });
+      }
+
+      initThemeToggles();
+      document.addEventListener('astro:after-swap', initThemeToggles);
+
+      const colorSchemeQuery = window.matchMedia('(prefers-color-scheme: dark)');
+      colorSchemeQuery.addEventListener('change', (event) => {
+        try {
+          const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
+          if (stored === 'dark' || stored === 'light') return;
+        } catch {
+          // Ignore storage access errors.
+        }
+        applyTheme(event.matches ? 'dark' : 'light', false);
+      });
+    </script>
   </body>
 </html>
+
+<style>
+  .zisso-announcement-bar {
+    border-bottom: 1px solid var(--zisso-color-border);
+    background: var(--zisso-color-primary-subtle);
+    color: var(--zisso-color-ink);
+  }
+
+  .zisso-announcement-bar__inner {
+    padding-block: var(--zisso-space-2);
+  }
+
+  .zisso-announcement-bar__text {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--zisso-space-2);
+    font-size: var(--zisso-text-xs);
+    line-height: 1.5;
+  }
+
+  .zisso-announcement-bar__title {
+    color: var(--zisso-color-primary-text);
+    font-weight: var(--zisso-weight-semibold);
+  }
+
+  .zisso-announcement-bar__link {
+    color: var(--zisso-color-primary-text);
+    font-weight: var(--zisso-weight-semibold);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+</style>

@@ -1,0 +1,88 @@
+---
+import ButtonLink from '@zissoai/ui/ButtonLink.astro';
+import StatusBadge from '@zissoai/ui/StatusBadge.astro';
+import { resolveHandbookUrl } from '@zissoai/site-config';
+
+interface Props {
+  readonly title?: string;
+  readonly description?: string;
+  readonly badgeLabel?: string;
+  readonly showHandbookCta?: boolean;
+  readonly showProjectsCta?: boolean;
+}
+
+const {
+  title = '公開済み記事を準備中です',
+  description = 'ZissoAIでは、一次情報・実測値・編集レビューを経た記事のみを公開しています。現在、初期記事の検証および承認プロセスを進めており、承認され次第ここに順次掲載されます。',
+  badgeLabel = '公開準備中',
+  showHandbookCta = true,
+  showProjectsCta = true,
+} = Astro.props;
+---
+
+<section class="zisso-empty-panel" aria-label={title}>
+  <div class="zisso-empty-panel__head">
+    <StatusBadge label={badgeLabel} tone="neutral" />
+    <h2 class="zisso-empty-panel__title">{title}</h2>
+  </div>
+  <p class="zisso-empty-panel__desc">{description}</p>
+  <div class="zisso-empty-panel__actions">
+    {showHandbookCta && (
+      <ButtonLink href={resolveHandbookUrl('/')} variant="primary" external>
+        <span>Open Handbook を見る</span>
+        <span aria-hidden="true">↗</span>
+      </ButtonLink>
+    )}
+    {showProjectsCta && (
+      <ButtonLink href="/projects/" variant="secondary">
+        <span>ZissoAI Projects を見る</span>
+        <span aria-hidden="true">→</span>
+      </ButtonLink>
+    )}
+    <ButtonLink href="/editorial-policy/" variant="ghost">
+      編集方針を読む →
+    </ButtonLink>
+  </div>
+</section>
+
+<style>
+  .zisso-empty-panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-4);
+    padding: clamp(1.5rem, 3vw, 2.25rem);
+    border: 1px dashed var(--zisso-color-border-strong);
+    border-radius: var(--zisso-radius-lg);
+    background: var(--zisso-color-surface);
+  }
+
+  .zisso-empty-panel__head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--zisso-space-2);
+  }
+
+  .zisso-empty-panel__title {
+    margin: 0;
+    font-size: var(--zisso-text-xl);
+    font-weight: var(--zisso-weight-semibold);
+    color: var(--zisso-color-ink);
+    line-height: var(--zisso-leading-snug);
+  }
+
+  .zisso-empty-panel__desc {
+    margin: 0;
+    max-width: 46rem;
+    font-size: var(--zisso-text-sm);
+    color: var(--zisso-color-ink-secondary);
+    line-height: var(--zisso-leading-normal);
+  }
+
+  .zisso-empty-panel__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--zisso-space-3);
+    margin-top: var(--zisso-space-2);
+  }
+</style>

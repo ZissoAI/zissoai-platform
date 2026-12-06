@@ -1,0 +1,50 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/layout/PageHeader.astro';
+import { SITE_CONFIG } from '@zissoai/site-config';
+---
+
+<BaseLayout
+  title={`お問い合わせ | ${SITE_CONFIG.brandName}`}
+  description="ZissoAIへのお問い合わせ窓口の現在の整備状況と方針について案内します。"
+  canonicalPath="/contact/"
+>
+  <div class="zisso-container zisso-page-shell" data-pagefind-body>
+    <PageHeader
+      eyebrow="Contact"
+      badgeLabel="窓口整備中"
+      badgeTone="warning"
+      title="お問い合わせ"
+      description="ZissoAIへのお問い合わせ・取材・記事訂正のご連絡窓口は現在整備中です。"
+      breadcrumbs={[{ label: 'ホーム', href: '/' }, { label: 'お問い合わせ' }]}
+    />
+
+    <div class="zisso-prose">
+      <aside class="zisso-prose-callout">
+        <strong>現在の受付状況について</strong>
+        <p>
+          ZissoAIは現在プラットフォーム立ち上げ準備段階にあります。
+          実在する安全な受信基盤およびスパム・個人情報保護対策が正式に稼働するまで、
+          架空のメールアドレスの掲載や送信成功を装うダミーフォームの設置は行っていません。
+        </p>
+      </aside>
+
+      <h2>今後受付を予定しているお問い合わせ区分</h2>
+      <ul>
+        <li>
+          公開記事の事実確認・誤記・訂正のご指摘（<a href="/corrections/">訂正ポリシー</a>参照）
+        </li>
+        <li>AI実装事例の取材・共同検証に関するご相談</li>
+        <li>著作権・商標・権利表記に関するお問い合わせ</li>
+        <li>セキュリティ上の問題・脆弱性に関するご報告</li>
+      </ul>
+
+      <h2>プライバシーと情報管理</h2>
+      <p>
+        正式な窓口を開設する際は、最小限の情報収集と安全な保持・削除手順を
+        <a href="/privacy/">プライバシーポリシー</a>
+        および公開ハンドブックに明記したうえで運用を開始します。
+      </p>
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,192 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import StatusBadge from '@zissoai/ui/StatusBadge.astro';
+import PageHeader from '../../components/layout/PageHeader.astro';
+import EmptyStateNotice from '../../components/layout/EmptyStateNotice.astro';
+import { SITE_CONFIG } from '@zissoai/site-config';
+import { getTopicsWithCounts } from '../../lib/content';
+
+const topicsWithCounts = await getTopicsWithCounts();
+const activeTopics = topicsWithCounts.filter((entry) => entry.count > 0);
+const plannedTopics = topicsWithCounts.filter((entry) => entry.count === 0);
+---
+
+<BaseLayout
+  title={`技術トピック一覧 | ${SITE_CONFIG.brandName}`}
+  description="ZissoAIで扱う20の技術トピック分類一覧。公開記事が存在するトピックから記事を横断閲覧できます。"
+  canonicalPath="/topics/"
+>
+  <div class="zisso-container zisso-page-shell">
+    <PageHeader
+      eyebrow="Technical Topics"
+      title="技術トピック一覧"
+      description="AI Agents、LLM、Local AI、PWA、AI Securityなど、固定IDで管理される技術トピック分類です。中身の薄い空ページを防ぐため、詳細アーカイブは公開記事が1件以上存在するトピックのみ生成されます。"
+      breadcrumbs={[{ label: 'ホーム', href: '/' }, { label: '技術トピック' }]}
+      countLabel={`記事公開済みトピック ${activeTopics.length}件 / 定義済み全${topicsWithCounts.length}トピック`}
+    />
+
+    {activeTopics.length > 0 ? (
+      <section aria-labelledby="active-topics-heading" class="zisso-taxonomy-section">
+        <h2 id="active-topics-heading" class="zisso-taxonomy-section__title">
+          公開記事のあるトピック
+        </h2>
+        <div class="zisso-card-grid zisso-card-grid--3">
+          {activeTopics.map(({ item, count, href }) => (
+            <article class="zisso-taxonomy-card">
+              <div class="zisso-taxonomy-card__head">
+                <h3 class="zisso-taxonomy-card__name">
+                  <a href={href} class="zisso-taxonomy-card__link">
+                    {item.labelJa}
+                  </a>
+                </h3>
+                <StatusBadge label={`${count}件`} tone="primary" />
+              </div>
+              <p class="zisso-taxonomy-card__en" lang="en">
+                {item.labelEn}
+              </p>
+              <p class="zisso-taxonomy-card__desc">{item.descriptionJa}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+    ) : (
+      <EmptyStateNotice
+        title="現在、記事公開済みのトピックはありません"
+        description="初期記事が承認・公開されると、該当する技術トピックの詳細ページ（/topics/[slug]/）が自動的に生成され、ここから閲覧できるようになります。"
+      />
+    )}
+
+    {plannedTopics.length > 0 && (
+      <section aria-labelledby="planned-topics-heading" class="zisso-taxonomy-section">
+        <h2 id="planned-topics-heading" class="zisso-taxonomy-section__title">
+          記事公開準備中の定義済みトピック
+        </h2>
+        <p class="zisso-taxonomy-section__note">
+          以下のトピックはタクソノミーとして定義済みですが、公開済み記事が0件のため個別アーカイブページは未生成です。
+        </p>
+        <ul class="zisso-planned-grid">
+          {plannedTopics.map(({ item }) => (
+            <li class="zisso-planned-card">
+              <div class="zisso-taxonomy-card__head">
+                <span class="zisso-planned-card__name">{item.labelJa}</span>
+                <StatusBadge label="0件" tone="neutral" />
+              </div>
+              <p class="zisso-taxonomy-card__en" lang="en">
+                {item.labelEn}
+              </p>
+              <p class="zisso-taxonomy-card__desc">{item.descriptionJa}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+  </div>
+</BaseLayout>
+
+<style>
+  .zisso-taxonomy-section + .zisso-taxonomy-section {
+    margin-top: var(--zisso-space-12);
+    padding-top: var(--zisso-space-10);
+    border-top: 1px solid var(--zisso-color-border);
+  }
+
+  .zisso-taxonomy-section__title {
+    margin: 0 0 var(--zisso-space-4);
+    font-size: var(--zisso-text-xl);
+    font-weight: var(--zisso-weight-semibold);
+    color: var(--zisso-color-ink);
+  }
+
+  .zisso-taxonomy-section__note {
+    margin: 0 0 var(--zisso-space-6);
+    font-size: var(--zisso-text-sm);
+    color: var(--zisso-color-muted);
+  }
+
+  .zisso-taxonomy-card,
+  .zisso-planned-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-2);
+    padding: var(--zisso-space-5);
+    border: 1px solid var(--zisso-color-border);
+    border-radius: var(--zisso-radius-lg);
+    background: var(--zisso-color-surface);
+  }
+
+  .zisso-planned-card {
+    background: var(--zisso-color-canvas);
+  }
+
+  .zisso-taxonomy-card:hover {
+    border-color: var(--zisso-color-border-strong);
+    box-shadow: var(--zisso-shadow-sm);
+  }
+
+  .zisso-taxonomy-card__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--zisso-space-2);
+  }
+
+  .zisso-taxonomy-card__name,
+  .zisso-planned-card__name {
+    margin: 0;
+    font-size: var(--zisso-text-base);
+    font-weight: var(--zisso-weight-semibold);
+    color: var(--zisso-color-ink);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-taxonomy-card__link {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .zisso-taxonomy-card__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .zisso-taxonomy-card__link:hover {
+    color: var(--zisso-color-primary-text);
+  }
+
+  .zisso-taxonomy-card__en {
+    margin: 0;
+    font-family: var(--zisso-font-mono);
+    font-size: var(--zisso-text-xs);
+    color: var(--zisso-color-muted);
+  }
+
+  .zisso-taxonomy-card__desc {
+    margin: 0;
+    font-size: var(--zisso-text-sm);
+    color: var(--zisso-color-ink-secondary);
+    line-height: var(--zisso-leading-normal);
+  }
+
+  .zisso-planned-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--zisso-space-4);
+  }
+
+  @media (min-width: 768px) {
+    .zisso-planned-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .zisso-planned-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

@@ -1,0 +1,116 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleCard from '@zissoai/ui/ArticleCard.astro';
+import ButtonLink from '@zissoai/ui/ButtonLink.astro';
+import PageHeader from '../../components/layout/PageHeader.astro';
+import EmptyStateNotice from '../../components/layout/EmptyStateNotice.astro';
+import type { AuthorEntry } from '@zissoai/content-schema';
+import { SITE_CONFIG } from '@zissoai/site-config';
+import { formatJapaneseDate } from '@zissoai/shared-utils';
+import {
+  getArticlesByAuthor,
+  getAuthors,
+  getContentTypeLabelJa,
+  getImplementationLevelLabelJa,
+  type MediaArticle,
+} from '../../lib/content';
+
+interface Props {
+  readonly author: AuthorEntry;
+  readonly articles: readonly MediaArticle[];
+}
+
+export async function getStaticPaths() {
+  const authors = await getAuthors();
+  return Promise.all(
+    authors.map(async (author) => ({
+      params: { slug: author.slug },
+      props: {
+        author,
+        articles: await getArticlesByAuthor(author.id),
+      },
+    })),
+  );
+}
+
+const { author, articles } = Astro.props;
+---
+
+<BaseLayout
+  title={`${author.name} | 著者プロフィール | ${SITE_CONFIG.brandName}`}
+  description={author.bio}
+  canonicalPath={`/authors/${author.slug}/`}
+>
+  <div class="zisso-container zisso-page-shell">
+    <PageHeader
+      eyebrow={author.isOrganization ? 'Editorial Team' : 'Author'}
+      badgeLabel={author.role}
+      badgeTone="primary"
+      title={author.name}
+      description={author.bio}
+      breadcrumbs={[
+        { label: 'ホーム', href: '/' },
+        { label: '記事一覧', href: '/articles/' },
+        { label: author.name },
+      ]}
+      countLabel={`公開記事 ${articles.length}件`}
+    >
+      {author.links.length > 0 && (
+        <div class="zisso-author-links">
+          {author.links.map((link) => (
+            <ButtonLink href={link.url} variant="secondary" external>
+              <span>{link.label}</span>
+              <span aria-hidden="true">↗</span>
+            </ButtonLink>
+          ))}
+        </div>
+      )}
+    </PageHeader>
+
+    <section aria-labelledby="author-articles-heading">
+      <h2 id="author-articles-heading" class="zisso-author-section-title">
+        執筆・公開記事
+      </h2>
+      {articles.length > 0 ? (
+        <div class="zisso-card-grid zisso-card-grid--3">
+          {articles.map((article) => (
+            <ArticleCard
+              title={article.data.title}
+              description={article.data.description}
+              href={article.href}
+              categoryLabel={getContentTypeLabelJa(article.data.type)}
+              publishedAtLabel={formatJapaneseDate(article.data.publishedAt)}
+              readingTimeMinutes={article.readingTimeMinutes}
+              implementationLevelLabel={getImplementationLevelLabelJa(
+                article.data.implementationLevel,
+              )}
+              coverSrc={article.data.cover}
+              coverAlt={article.data.coverAlt}
+            />
+          ))}
+        </div>
+      ) : (
+        <EmptyStateNotice
+          title="公開済みの執筆記事はまだありません"
+          description="現在レビュー中の原稿が公開承認され次第、ここに一覧表示されます。"
+        />
+      )}
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .zisso-author-links {
+    margin-top: var(--zisso-space-5);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--zisso-space-3);
+  }
+
+  .zisso-author-section-title {
+    margin: 0 0 var(--zisso-space-6);
+    font-size: var(--zisso-text-xl);
+    font-weight: var(--zisso-weight-semibold);
+    color: var(--zisso-color-ink);
+  }
+</style>

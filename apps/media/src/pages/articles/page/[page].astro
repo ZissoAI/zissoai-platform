@@ -1,0 +1,59 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ArticleArchiveView from '../../../components/layout/ArticleArchiveView.astro';
+import { SITE_CONFIG } from '@zissoai/site-config';
+import { getPublishableArticles, type MediaArticle } from '../../../lib/content';
+
+interface Props {
+  readonly articles: readonly MediaArticle[];
+  readonly currentPage: number;
+  readonly totalPages: number;
+  readonly totalCount: number;
+  readonly prevHref: string;
+  readonly nextHref: string | null;
+}
+
+export async function getStaticPaths() {
+  const PAGE_SIZE = 12;
+  const allArticles = await getPublishableArticles({ language: 'ja' });
+  const totalPages = Math.ceil(allArticles.length / PAGE_SIZE);
+
+  if (totalPages <= 1) {
+    return [];
+  }
+
+  const paths = [];
+  for (let pageNum = 2; pageNum <= totalPages; pageNum += 1) {
+    const start = (pageNum - 1) * PAGE_SIZE;
+    paths.push({
+      params: { page: String(pageNum) },
+      props: {
+        articles: allArticles.slice(start, start + PAGE_SIZE),
+        currentPage: pageNum,
+        totalPages,
+        totalCount: allArticles.length,
+        prevHref: pageNum === 2 ? '/articles/' : `/articles/page/${pageNum - 1}/`,
+        nextHref: pageNum < totalPages ? `/articles/page/${pageNum + 1}/` : null,
+      },
+    });
+  }
+  return paths;
+}
+
+const { articles, currentPage, totalPages, totalCount, prevHref, nextHref } = Astro.props;
+---
+
+<BaseLayout
+  title={`記事一覧（${currentPage}ページ目） | ${SITE_CONFIG.brandName}`}
+  description={`ZissoAIの公開記事一覧（${currentPage} / ${totalPages} ページ）。`}
+  canonicalPath={`/articles/page/${currentPage}/`}
+>
+  <ArticleArchiveView
+    articles={articles}
+    currentPage={currentPage}
+    totalPages={totalPages}
+    totalCount={totalCount}
+    prevHref={prevHref}
+    nextHref={nextHref}
+  />
+</BaseLayout>

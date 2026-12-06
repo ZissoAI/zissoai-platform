@@ -1,0 +1,92 @@
+---
+import Breadcrumbs from '@zissoai/ui/Breadcrumbs.astro';
+import StatusBadge from '@zissoai/ui/StatusBadge.astro';
+import type { BreadcrumbItem, StatusBadgeTone } from '@zissoai/ui';
+
+interface Props {
+  readonly title: string;
+  readonly description: string;
+  readonly eyebrow?: string;
+  readonly badgeLabel?: string;
+  readonly badgeTone?: StatusBadgeTone;
+  readonly breadcrumbs?: readonly BreadcrumbItem[];
+  readonly countLabel?: string;
+}
+
+const {
+  title,
+  description,
+  eyebrow,
+  badgeLabel,
+  badgeTone = 'accent',
+  breadcrumbs = [],
+  countLabel,
+} = Astro.props;
+---
+
+<header class="zisso-page-header">
+  {breadcrumbs.length > 0 && (
+    <div data-pagefind-ignore>
+      <Breadcrumbs items={breadcrumbs} />
+    </div>
+  )}
+
+  <div class="zisso-page-header__top">
+    {eyebrow && <p class="zisso-section-eyebrow">{eyebrow}</p>}
+    {badgeLabel && <StatusBadge label={badgeLabel} tone={badgeTone} />}
+  </div>
+
+  <h1 class="zisso-page-header__title">{title}</h1>
+  <p class="zisso-page-header__desc">{description}</p>
+
+  {countLabel && <p class="zisso-page-header__meta">{countLabel}</p>}
+
+  <slot />
+</header>
+
+<style>
+  .zisso-page-header {
+    padding-bottom: var(--zisso-space-8);
+    margin-bottom: var(--zisso-space-8);
+    border-bottom: 1px solid var(--zisso-color-border);
+  }
+
+  .zisso-page-header__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--zisso-space-3);
+    margin-bottom: var(--zisso-space-2);
+  }
+
+  .zisso-page-header__top .zisso-section-eyebrow {
+    margin-bottom: 0;
+  }
+
+  .zisso-page-header__title {
+    margin: 0 0 var(--zisso-space-3);
+    font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+    font-weight: var(--zisso-weight-bold);
+    line-height: var(--zisso-leading-tight);
+    letter-spacing: var(--zisso-tracking-tight);
+    color: var(--zisso-color-ink);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-page-header__desc {
+    margin: 0;
+    max-width: 48rem;
+    font-size: clamp(0.95rem, 1.4vw, 1.0625rem);
+    color: var(--zisso-color-ink-secondary);
+    line-height: var(--zisso-leading-normal);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-page-header__meta {
+    margin: var(--zisso-space-4) 0 0;
+    font-size: var(--zisso-text-xs);
+    font-weight: var(--zisso-weight-semibold);
+    color: var(--zisso-color-muted);
+    font-variant-numeric: tabular-nums;
+  }
+</style>

@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleArchiveView from '../../components/layout/ArticleArchiveView.astro';
+import { SITE_CONFIG } from '@zissoai/site-config';
+import { getPublishableArticles } from '../../lib/content';
+
+const PAGE_SIZE = 12;
+const allArticles = await getPublishableArticles({ language: 'ja' });
+const totalPages = Math.max(1, Math.ceil(allArticles.length / PAGE_SIZE));
+const pageArticles = allArticles.slice(0, PAGE_SIZE);
+const nextHref = totalPages > 1 ? '/articles/page/2/' : null;
+---
+
+<BaseLayout
+  title={`記事一覧 | ${SITE_CONFIG.brandName}`}
+  description="ZissoAIが公開するAI実装事例、技術解説、研究検証、インタビュー、論考のアーカイブ一覧。"
+  canonicalPath="/articles/"
+>
+  <ArticleArchiveView
+    articles={pageArticles}
+    currentPage={1}
+    totalPages={totalPages}
+    totalCount={allArticles.length}
+    prevHref={null}
+    nextHref={nextHref}
+  />
+</BaseLayout>

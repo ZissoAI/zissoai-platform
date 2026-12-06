@@ -1,0 +1,129 @@
+---
+import { render } from 'astro:content';
+import ArticleLayout, { type ArticleTaxonomyLink } from '../../layouts/ArticleLayout.astro';
+import type { AuthorEntry } from '@zissoai/content-schema';
+import { getRelatedHandbookDocs, readContentManifest } from '@zissoai/shared-utils';
+import {
+  getAuthorMap,
+  getFieldMap,
+  getPublishableArticles,
+  getPublishableProjects,
+  getRelatedArticles,
+  getTopicMap,
+  type ArticleHeading,
+  type MediaArticle,
+  type MediaProject,
+} from '../../lib/content';
+
+interface Props {
+  readonly article: MediaArticle;
+  readonly allArticles: readonly MediaArticle[];
+  readonly allProjects: readonly MediaProject[];
+}
+
+export async function getStaticPaths() {
+  const [allArticles, allProjects] = await Promise.all([
+    getPublishableArticles({ language: 'ja' }),
+    getPublishableProjects({ language: 'ja' }),
+  ]);
+
+  return allArticles.map((article) => ({
+    params: { slug: article.slug },
+    props: {
+      article,
+      allArticles,
+      allProjects,
+    },
+  }));
+}
+
+const { article, allArticles, allProjects } = Astro.props;
+
+const [authorMap, topicMap, fieldMap] = await Promise.all([
+  getAuthorMap(),
+  getTopicMap(),
+  getFieldMap(),
+]);
+
+const manifest = readContentManifest();
+const relatedHandbookDocs = getRelatedHandbookDocs(manifest, article.data.handbookRefs);
+
+const projectIdSet = new Set(article.data.projectIds);
+const relatedProjects = allProjects.filter((project) => projectIdSet.has(project.id));
+const relatedArticles = getRelatedArticles(article, allArticles, 3);
+
+const authors: AuthorEntry[] = article.data.authors.map((authorId) => {
+  const existing = authorMap.get(authorId);
+  if (existing) return existing;
+  return {
+    id: authorId,
+    slug: authorId,
+    name: authorId === 'zissoai-editorial' ? 'ZissoAI 編集部' : authorId,
+    role: 'Editorial',
+    bio: 'ZissoAIの編集およびAI実装の検証・記録を担当しています。',
+    isOrganization: authorId === 'zissoai-editorial',
+    links: [],
+  };
+});
+
+const topics: ArticleTaxonomyLink[] = article.data.topics.map((topicId) => {
+  const existing = topicMap.get(topicId);
+  return {
+    id: topicId,
+    label: existing?.labelJa ?? topicId,
+    href: `/topics/${existing?.slug ?? topicId}/`,
+  };
+});
+
+const fields: ArticleTaxonomyLink[] = article.data.fields.map((fieldId) => {
+  const existing = fieldMap.get(fieldId);
+  return {
+    id: fieldId,
+    label: existing?.labelJa ?? fieldId,
+    href: `/fields/${existing?.slug ?? fieldId}/`,
+  };
+});
+
+const topicLabelMap = new Map<string, string>();
+for (const [id, item] of topicMap.entries()) {
+  topicLabelMap.set(id, item.labelJa);
+}
+
+const projectArticleCounts = new Map<string, number>();
+for (const item of allArticles) {
+  for (const pid of item.data.projectIds) {
+    projectArticleCounts.set(pid, (projectArticleCounts.get(pid) ?? 0) + 1);
+  }
+}
+
+let renderedContent: Awaited<ReturnType<typeof render>> | null = null;
+let headings: readonly ArticleHeading[];
+
+if (article.source === 'collection' && article.collectionEntry) {
+  renderedContent = await render(article.collectionEntry);
+  headings = renderedContent.headings;
+} else {
+  headings = article.overlayHeadings ?? [];
+}
+
+const CollectionContent = renderedContent?.Content;
+---
+
+<ArticleLayout
+  article={article}
+  headings={headings}
+  authors={authors}
+  topics={topics}
+  fields={fields}
+  relatedHandbookDocs={relatedHandbookDocs}
+  relatedProjects={relatedProjects}
+  relatedArticles={relatedArticles}
+  topicLabelMap={topicLabelMap}
+  projectArticleCounts={projectArticleCounts}
+>
+  {CollectionContent ? (
+    <CollectionContent />
+  ) : (
+    <Fragment set:html={article.renderedOverlayHtml ?? ''} />
+  )}
+</ArticleLayout>

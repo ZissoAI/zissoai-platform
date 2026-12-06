@@ -1,0 +1,103 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleCard from '@zissoai/ui/ArticleCard.astro';
+import CrossSiteBanner from '@zissoai/ui/CrossSiteBanner.astro';
+import PageHeader from './PageHeader.astro';
+import EmptyStateNotice from './EmptyStateNotice.astro';
+import type { ContentType } from '@zissoai/content-schema';
+import { SITE_CONFIG, resolveHandbookUrl } from '@zissoai/site-config';
+import { formatJapaneseDate } from '@zissoai/shared-utils';
+import {
+  getArticlesByTypes,
+  getContentTypeLabelJa,
+  getImplementationLevelLabelJa,
+} from '../../lib/content';
+
+interface Props {
+  readonly hubTitle: string;
+  readonly hubEyebrow: string;
+  readonly description: string;
+  readonly canonicalPath: string;
+  readonly types: readonly ContentType[];
+  readonly emptyTitle: string;
+  readonly emptyDescription: string;
+  readonly handbookPath?: string;
+  readonly handbookTitle?: string;
+  readonly handbookDescription?: string;
+}
+
+const {
+  hubTitle,
+  hubEyebrow,
+  description,
+  canonicalPath,
+  types,
+  emptyTitle,
+  emptyDescription,
+  handbookPath = '/',
+  handbookTitle = '原則や再現手順は Open Handbook で公開しています',
+  handbookDescription = 'オウンドメディアでは事例と考察を扱い、再現可能な標準・判断基準・運用手順は ZissoAI Handbook に集約しています。',
+} = Astro.props;
+
+const articles = await getArticlesByTypes(types);
+const typeLabels = types.map((t) => getContentTypeLabelJa(t));
+---
+
+<BaseLayout
+  title={`${hubTitle} | ${SITE_CONFIG.brandName}`}
+  description={description}
+  canonicalPath={canonicalPath}
+>
+  <div class="zisso-container zisso-page-shell">
+    <PageHeader
+      eyebrow={hubEyebrow}
+      title={hubTitle}
+      description={description}
+      breadcrumbs={[
+        { label: 'ホーム', href: '/' },
+        { label: '記事一覧', href: '/articles/' },
+        { label: hubTitle },
+      ]}
+      countLabel={`対象コンテンツタイプ: ${typeLabels.join(' / ')} · 公開記事 ${articles.length}件`}
+    />
+
+    {articles.length > 0 ? (
+      <div class="zisso-card-grid zisso-card-grid--3">
+        {articles.map((article) => (
+          <ArticleCard
+            title={article.data.title}
+            description={article.data.description}
+            href={article.href}
+            categoryLabel={getContentTypeLabelJa(article.data.type)}
+            publishedAtLabel={formatJapaneseDate(article.data.publishedAt)}
+            readingTimeMinutes={article.readingTimeMinutes}
+            implementationLevelLabel={getImplementationLevelLabelJa(
+              article.data.implementationLevel,
+            )}
+            coverSrc={article.data.cover}
+            coverAlt={article.data.coverAlt}
+          />
+        ))}
+      </div>
+    ) : (
+      <EmptyStateNotice title={emptyTitle} description={emptyDescription} />
+    )}
+
+    <div class="zisso-hub-banner">
+      <CrossSiteBanner
+        eyebrow="Open Handbook"
+        title={handbookTitle}
+        description={handbookDescription}
+        ctaLabel="Handbook を開く"
+        ctaHref={resolveHandbookUrl(handbookPath)}
+        external
+      />
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .zisso-hub-banner {
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+  }
+</style>
