@@ -7,7 +7,7 @@
 以下は本リポジトリで設計・実装・検証基盤が整備された範囲です。
 
 - **独立 2 サイト構成（Monorepo）**: `apps/media`（Astro 7）と `apps/handbook`（Astro Starlight 0.43）の独立ビルド・独立デプロイ構成と 5 つの Zero-build 共有パッケージ（`site-config`, `design-tokens`, `ui`, `content-schema`, `shared-utils`）。
-- **デザインシステム & アクセシビリティ**: `--zisso-*` トークン、Tailwind CSS v4、ライト／ダーク両モード、`390px`〜`1920px` レスポンシブ対応、WCAG 2.1 AA / `prefers-reduced-motion` 基準。
+- **デザインシステム & アクセシビリティ**: `--zisso-*` トークン、Tailwind CSS v4、ライト／ダーク両モード、`390px`〜`1920px` レスポンシブ対応、WCAG 2.2 AA / `prefers-reduced-motion` 基準。
 - **コンテンツ基盤と公開境界（`ADR-0004`, `ADR-0006`）**: Astro Content Layer API + Zod スキーマ、公開専用 Content Manifest（`.cache/content-manifest.json`）による Media ↔ Handbook 双方向リンク、下書きゼロ漏洩センチネル検証（`pnpm validate:publication`）、検証専用オーバーレイ（`ZISSO_TEST_OVERLAY=1`）。
 - **検索・SEO 基盤**: 両サイトの Pagefind 静的全文検索（日本語対応）とサイト横断検索リンク、canonical URL（`trailingSlash: 'always'`）、Sitemap、RSS、`robots.txt`、`llms.txt`。
 - **セキュリティ・CI/CD・ホスティング（`ADR-0003`）**: 自動 SHA-256 CSP ヘッダー生成（`pnpm generate:csp`）、ソースマップ無効化、シークレット・ヘッダー監査（`pnpm audit:security`）、16 検証項目の GitHub Actions CI（`.github/workflows/ci.yml`）、Cloudflare Workers Static Assets 設定（`wrangler.jsonc` / `_headers` / `_redirects`）。
@@ -27,4 +27,4 @@
 | **ページ単位の静的 `.md` ミラー** | `llms.txt` と構造化データを提供。 | AI エージェントや引用向けに、公開済み記事・ハンドブックごとのクリーンな静的 `.md` エンドポイントを自動生成。 | 下書きゼロ漏洩センチネル検証への `.md` 走査組み込みと需要確認 |
 | **任意の React / Mermaid インタラクティブ Islands** | Pure Astro + 最小限の Vanilla JS で構成（React 不使用）。 | 高度な図解（Mermaid）やインタラクティブ体験（React / グラフ等）が記事単位でバンドルコストに見合う場合のみ局所導入。 | パフォーマンス予算（Core Web Vitals）と CSP 要件を満たす検証 |
 | **認証付き下書きプレビュー環境** | 公開ビルドでは下書きを完全除外（`ADR-0006`）。 | Cloudflare Access 等で保護された認証必須ステージング環境に限り、別環境フラグで下書きレビュー用プレビューを構築。 | 本番 CI への混入を技術的に遮断できる認証・環境分離設計 |
-| **外部リンク定期巡回 & 大規模ビルドベンチマーク** | 内部・サイト横断リンク検証（`pnpm validate:links`）を CI で実行。 | ネットワーク偽陽性を考慮した再試行付き定期外部リンク検査ワークフロー、および 1,000 記事 / 5,000 文書規模のビルド時間・Pagefind サイズ計測自動化。 | 公開コンテンツ増加に伴う運用フェーズ移行後 |
+| **外部リンク定期巡回 & 大規模ビルドベンチマーク運用** | `.github/workflows/external-links.yml`（週次・3 回指数バックオフ再試行）および `scripts/generate-scale-fixtures.ts`（1,000 記事 / 5,000 文書ベンチマーク）を RC に実装済み。 | 本番リポジトリ接続後の定期アラート運用、および実コンテンツ増加に合わせた継続的な Pagefind サイズ・フルビルド時間トレンド監視。 | GitHub リポジトリ接続および公開コンテンツ増加に伴う運用フェーズ移行後 |

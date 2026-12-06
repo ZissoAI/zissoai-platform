@@ -83,3 +83,21 @@
   - `G4-L01` (`docs/operations/editorial-guide.md:11` content types aligned to `opinion` / `tutorial`): **Resolved**.
   - `G4-L02` (Future `<VideoEmbed />` CSP `frame-src` operational note added to `SECURITY.md`): **Resolved**.
   - `G4-L03` (Gate 3 `G3-L01`/`G3-L02` carry-forward): Already resolved in commit `7d4c44b` (`:::note` & `context.store.clear()` confirmed on `main`).
+
+
+## Gate 5 & Gate 6: Final Independent Audit & Release Candidate Sign-off (`T9-02`) — 2026-12-07
+- **Independent Reviewer**: `@verifier` (`gemini-4-carbon-high`, `Gemini 4 Carbon (High)`, Swarm board `#45`)
+- **Audited Commit**: `d11be50` on local `main` (clean working tree, empty `git remote -v`, zero unauthorized push or production deployment)
+- **Gate 5 Verdict (`Independent Audit Passed`)**: **`[VERIFIED]`**
+- **Gate 6 Verdict (`Release Candidate Readiness`)**: **`[VERIFIED]`** (0 `CRITICAL`, 0 `HIGH`, 0 `MEDIUM`, 2 `LOW` closeout items resolved in final RC commit)
+- **Full Root Verification Suite Re-Executed by `@verifier`**:
+  - `pnpm check`, `pnpm lint`, `pnpm format:check`, `pnpm test` (**30/30**), `pnpm validate:content`, `pnpm build` (Media 25 pages / Handbook 2 pages, SHA-256 CSP 3 + 7 hashes), `pnpm validate:links` (1,052 internal + 195 cross-site + 11 JSON-LD: 0 errors), `pnpm validate:publication` (Standard 97 files + Overlay sentinel 132 files + Post-restore 97 files: **0 leakages**, 0 `.map`), `pnpm audit:security` (297 files: 0 secrets, 0 `.env`, HSTS/CSP/`allowBuilds` verified).
+- **Local Lighthouse v13.7.0 Lab Measurement (Simulated Mobile Moto G Power `412×823`, Slow 4G, 4× CPU; localhost static server enforcing `dist/_headers` CSP; clearly distinct from CrUX 75th-percentile field CWV)**:
+  - Media Home (`/`): Performance **100** / Accessibility **100** / Best Practices **100** / SEO **100** (`FCP 1352ms`, `LCP 1352ms`, `TBT 0ms`, `CLS 0`, JS `0 B`)
+  - Media Article Detail (`/articles/seed-case-workout-pwa/`): Performance **100** / Accessibility **100** / Best Practices **100** / SEO **100** (`FCP 1351ms`, `LCP 1351ms`, `TBT 0ms`, `CLS 0`, JS `0 B`)
+  - Media Search (`/search/`): Performance **100** / Accessibility **100** / Best Practices **100** / SEO **100** (`FCP 1201ms`, `LCP 1201ms`, `TBT 0ms`, `CLS 0.0029`, lazy Pagefind JS `57.1 KB`)
+  - Handbook Landing (`/`): Performance **97** / Accessibility **100** / Best Practices **100** / SEO **100** (`FCP 1652ms`, `LCP 2403ms`, `TBT 0ms`, `CLS 0.0013`)
+  - Handbook Doc (`/engineering/web-development/pwa/`): Performance **97** / Accessibility **100** / Best Practices **100** / SEO **100** (`FCP 1501ms`, `LCP 2402ms`, `TBT 0ms`, `CLS 0`)
+- **Closeout `LOW` Notes Disposition**:
+  - `G5-L01` (`docs/operations/roadmap.md:10,30` WCAG 2.2 AA wording & RC external-links/scale harness status): **Resolved**.
+  - `G5-L02` (Synchronize `T9-02` and Gates 5–6 to `VERIFIED` / `[x]` across `docs/orchestration/*`): **Resolved**.
