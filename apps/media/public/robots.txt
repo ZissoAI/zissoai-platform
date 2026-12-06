@@ -1,0 +1,8 @@
+# ZissoAI Owned Media robots.txt (Provisional origin: https://zissoai.com)
+# Note: robots.txt is NOT an access control mechanism; draft and non-public content is excluded at build time.
+# AI crawler-specific access policy awaits explicit operator confirmation (MASTER_SPEC Sec 15.4).
+
+User-agent: *
+Allow: /
+
+Sitemap: https://zissoai.com/sitemap-index.xml

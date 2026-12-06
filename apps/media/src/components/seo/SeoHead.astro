@@ -1,5 +1,19 @@
 ---
-import { resolveMediaUrl } from '@zissoai/site-config';
+import type { SupportedLanguage } from '@zissoai/content-schema';
+import { formatIsoDate } from '@zissoai/shared-utils';
+import { SITE_CONFIG, resolveMediaUrl } from '@zissoai/site-config';
+import {
+  buildArticleJsonLd,
+  buildBreadcrumbListJsonLd,
+  resolveAbsoluteMediaUrl,
+  serializeJsonLd,
+  toOgLocale,
+  type AlternateLocaleLink,
+  type JsonLdObject,
+  type SeoAuthorInput,
+  type SeoBreadcrumbItem,
+} from '../../lib/seo';
+import { resolveAutoRouteSeo } from './route-seo';
 
 export interface SeoHeadProps {
   readonly title: string;
@@ -7,6 +21,16 @@ export interface SeoHeadProps {
   readonly canonicalPath?: string;
   readonly ogType?: 'website' | 'article';
   readonly noindex?: boolean;
+  readonly lang?: SupportedLanguage;
+  readonly jsonLd?: JsonLdObject | readonly JsonLdObject[];
+  readonly publishedAt?: Date | string | null;
+  readonly updatedAt?: Date | string | null;
+  readonly authors?: readonly SeoAuthorInput[];
+  readonly breadcrumbs?: readonly SeoBreadcrumbItem[];
+  readonly alternateLocales?: readonly AlternateLocaleLink[];
+  readonly twitterCard?: 'summary' | 'summary_large_image';
+  readonly ogImage?: string;
+  readonly ogImageAlt?: string;
 }
 
 type Props = SeoHeadProps;
@@ -17,16 +41,123 @@ const {
   canonicalPath = Astro.url.pathname,
   ogType = 'website',
   noindex = false,
+  lang,
+  jsonLd,
+  publishedAt,
+  updatedAt,
+  authors,
+  breadcrumbs,
+  alternateLocales,
+  twitterCard,
+  ogImage,
+  ogImageAlt,
 } = Astro.props;
 
-const canonicalUrl = resolveMediaUrl(canonicalPath);
+const inferredLang: SupportedLanguage =
+  lang ?? (canonicalPath.startsWith('/en/') || canonicalPath === '/en' ? 'en' : 'ja');
+
+const autoSeo = !jsonLd ? await resolveAutoRouteSeo(canonicalPath, inferredLang) : null;
+
+const resolvedLang: SupportedLanguage = lang ?? autoSeo?.language ?? inferredLang;
+const canonicalUrl = autoSeo?.canonicalOverride
+  ? autoSeo.canonicalOverride
+  : resolveAbsoluteMediaUrl(canonicalPath);
+
+const resolvedPublishedIso = formatIsoDate(publishedAt ?? autoSeo?.publishedAt);
+const resolvedUpdatedIso = formatIsoDate(updatedAt ?? autoSeo?.updatedAt);
+const resolvedOgImage = ogImage ?? autoSeo?.ogImage;
+const resolvedOgImageUrl = resolvedOgImage ? resolveAbsoluteMediaUrl(resolvedOgImage) : null;
+const resolvedOgImageAlt = ogImageAlt ?? autoSeo?.ogImageAlt;
+const resolvedTwitterCard = twitterCard ?? (resolvedOgImageUrl ? 'summary_large_image' : 'summary');
+
+const resolvedAlternates: readonly AlternateLocaleLink[] =
+  alternateLocales && alternateLocales.length > 0
+    ? alternateLocales.map((entry) => ({
+        hrefLang: entry.hrefLang,
+        href: resolveAbsoluteMediaUrl(entry.href),
+      }))
+    : (autoSeo?.alternateLocales ?? []);
+
+const jsonLdList: JsonLdObject[] = [];
+
+if (jsonLd) {
+  if (Array.isArray(jsonLd)) {
+    jsonLdList.push(...jsonLd);
+  } else {
+    jsonLdList.push(jsonLd as JsonLdObject);
+  }
+} else if (autoSeo && autoSeo.jsonLdItems.length > 0) {
+  jsonLdList.push(...autoSeo.jsonLdItems);
+} else if (ogType === 'article' && (publishedAt || (authors && authors.length > 0))) {
+  jsonLdList.push(
+    buildArticleJsonLd({
+      title,
+      description,
+      url: canonicalUrl,
+      language: resolvedLang,
+      publishedAt,
+      updatedAt,
+      authors,
+      imageUrl: resolvedOgImage,
+    }),
+  );
+}
+
+if (breadcrumbs && breadcrumbs.length > 0) {
+  const hasBreadcrumbAlready = jsonLdList.some((item) => item['@type'] === 'BreadcrumbList');
+  if (!hasBreadcrumbAlready) {
+    const breadcrumbLd = buildBreadcrumbListJsonLd(breadcrumbs);
+    if (breadcrumbLd) {
+      jsonLdList.push(breadcrumbLd);
+    }
+  }
+}
+
+const rssFeedUrl = resolveMediaUrl('/rss.xml');
+const ogLocale = toOgLocale(resolvedLang);
 ---
 
 <title>{title}</title>
 <meta name="description" content={description} />
 <link rel="canonical" href={canonicalUrl} />
+<link
+  rel="alternate"
+  type="application/rss+xml"
+  title={`${SITE_CONFIG.brandName} RSS Feed`}
+  href={rssFeedUrl}
+/>
+
+{resolvedAlternates.map((alt) => (
+  <link rel="alternate" hreflang={alt.hrefLang} href={alt.href} />
+))}
+
+<meta property="og:site_name" content={SITE_CONFIG.brandName} />
+<meta property="og:locale" content={ogLocale} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
 <meta property="og:type" content={ogType} />
 <meta property="og:url" content={canonicalUrl} />
+{resolvedOgImageUrl && <meta property="og:image" content={resolvedOgImageUrl} />}
+{resolvedOgImageUrl && resolvedOgImageAlt && (
+  <meta property="og:image:alt" content={resolvedOgImageAlt} />
+)}
+{ogType === 'article' && resolvedPublishedIso && (
+  <meta property="article:published_time" content={resolvedPublishedIso} />
+)}
+{ogType === 'article' && resolvedUpdatedIso && (
+  <meta property="article:modified_time" content={resolvedUpdatedIso} />
+)}
+
+<meta name="twitter:card" content={resolvedTwitterCard} />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+{resolvedOgImageUrl && <meta name="twitter:image" content={resolvedOgImageUrl} />}
+{resolvedOgImageUrl && resolvedOgImageAlt && (
+  <meta name="twitter:image:alt" content={resolvedOgImageAlt} />
+)}
+
 {noindex && <meta name="robots" content="noindex, nofollow" />}
+
+{jsonLdList.map((schema) => (
+  <script is:inline type="application/ld+json" set:html={serializeJsonLd(schema)} />
+))}

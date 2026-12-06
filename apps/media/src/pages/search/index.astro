@@ -1,0 +1,1005 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ButtonLink from '@zissoai/ui/ButtonLink.astro';
+import StatusBadge from '@zissoai/ui/StatusBadge.astro';
+import PageHeader from '../../components/layout/PageHeader.astro';
+import { SITE_CONFIG, resolveHandbookUrl } from '@zissoai/site-config';
+
+const handbookHomeUrl = resolveHandbookUrl('/');
+const suggestedKeywords = ['AI実装', 'ローカルAI', 'エージェント', 'セキュリティ', 'PWA', 'Astro'];
+---
+
+<BaseLayout
+  title={`サイト内検索 | ${SITE_CONFIG.brandName}`}
+  description="ZissoAI Owned Media の公開記事・プロジェクトを日本語全文検索およびフィルター（コンテンツタイプ・技術トピック・実装分野・プロジェクト・公開年）で探索できます。"
+  canonicalPath="/search/"
+  breadcrumbs={[{ label: 'ホーム', href: '/' }, { label: 'サイト内検索' }]}
+>
+  <div class="zisso-container zisso-page-shell" data-pagefind-ignore>
+    <PageHeader
+      eyebrow="Site Search"
+      badgeLabel="Pagefind Static Search"
+      badgeTone="accent"
+      title="サイト内検索"
+      description="公開済みの記事タイトル・概要・本文・技術トピック・プロジェクトを対象に、日本語全文検索とファセット絞り込みを行えます。検索インデックスはこのページを開いた時点で遅延読み込みされます。"
+      breadcrumbs={[{ label: 'ホーム', href: '/' }, { label: 'サイト内検索' }]}
+    />
+
+    <div class="zisso-search-layout" data-zisso-search-root>
+      <section class="zisso-search-main" aria-labelledby="search-form-heading">
+        <h2 id="search-form-heading" class="sr-only">
+          キーワード検索
+        </h2>
+
+        <form
+          class="zisso-search-form"
+          role="search"
+          aria-label="ZissoAI Owned Media サイト内検索"
+          data-search-form
+        >
+          <label for="zisso-search-input" class="zisso-search-form__label">
+            検索キーワード（日本語・英語対応）
+          </label>
+          <div class="zisso-search-form__row">
+            <input
+              id="zisso-search-input"
+              name="q"
+              type="search"
+              class="zisso-search-form__input"
+              placeholder="例: AI実装、ローカルAI、ワークアウト、PWA、Astro、セキュリティ…"
+              autocomplete="off"
+              spellcheck="false"
+              data-search-input
+            />
+            <button type="submit" class="zisso-search-form__submit">
+              検索
+            </button>
+            <button type="button" class="zisso-search-form__reset" data-search-reset hidden>
+              クリア
+            </button>
+          </div>
+        </form>
+
+        <div class="zisso-search-suggestions" aria-label="検索キーワード例">
+          <span class="zisso-search-suggestions__label">候補キーワード:</span>
+          <ul class="zisso-chip-list">
+            {suggestedKeywords.map((keyword) => (
+              <li>
+                <button type="button" class="zisso-chip" data-search-suggestion={keyword}>
+                  {keyword}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="zisso-search-status-bar">
+          <p
+            id="zisso-search-status"
+            class="zisso-search-status"
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+            data-search-status
+          >
+            検索インデックスを準備しています…
+          </p>
+          <button type="button" class="zisso-search-clear-filters" data-search-clear-filters hidden>
+            フィルターをすべて解除
+          </button>
+        </div>
+
+        <div class="zisso-search-notice" data-search-fallback hidden>
+          <StatusBadge label="Static Index Required" tone="warning" />
+          <h3 class="zisso-search-notice__title">
+            Pagefind 検索インデックスを読み込めませんでした
+          </h3>
+          <p class="zisso-search-notice__text">
+            開発サーバー（<code>astro dev</code>）では <code>/pagefind/</code>{' '}
+            の静的検索インデックスが未生成のため検索を実行できません。
+            <code>pnpm build</code> 実行後の静的ビルドまたはプレビューサーバー（
+            <code>pnpm --filter @zissoai/media preview</code>）でご利用ください。
+          </p>
+        </div>
+
+        <ol class="zisso-search-results" aria-label="検索結果一覧" data-search-results></ol>
+
+        <div class="zisso-search-more-wrap" data-search-more-wrap hidden>
+          <button type="button" class="zisso-search-more-btn" data-search-more>
+            さらに結果を表示
+          </button>
+        </div>
+      </section>
+
+      <aside class="zisso-search-sidebar" aria-label="検索フィルターと横断検索">
+        <section class="zisso-panel zisso-search-filters" aria-labelledby="search-filters-heading">
+          <div class="zisso-search-filters__head">
+            <h2 id="search-filters-heading" class="zisso-search-filters__title">
+              絞り込みフィルター
+            </h2>
+          </div>
+          <p class="zisso-search-filters__empty" data-search-filters-empty>
+            公開記事のメタデータ（コンテンツタイプ・技術トピック・実装分野・プロジェクト・公開年）から動的に生成されます。
+          </p>
+          <div class="zisso-search-filters__groups" data-search-filters></div>
+        </section>
+
+        <section
+          class="zisso-panel zisso-panel--subtle zisso-search-handoff"
+          aria-labelledby="handbook-handoff-heading"
+        >
+          <p class="zisso-section-eyebrow">Cross-Site Search</p>
+          <h2 id="handbook-handoff-heading" class="zisso-search-handoff__title">
+            Open Handbook を検索する
+          </h2>
+          <p class="zisso-search-handoff__desc">
+            ZissoAI Owned Media と ZissoAI Handbook は現在それぞれ独立した静的 Pagefind
+            インデックスで運用しています。原則・技術標準・運用ガイドラインは Handbook
+            側の検索（ヘッダーの検索または
+            <kbd>Ctrl</kbd>/<kbd>Cmd</kbd>+<kbd>K</kbd>）から探索できます。
+          </p>
+          <div class="zisso-search-handoff__query" data-handbook-query-box hidden>
+            <span class="zisso-search-handoff__query-label">現在の検索語:</span>
+            <code class="zisso-search-handoff__query-value" data-handbook-query-value></code>
+            <button type="button" class="zisso-search-handoff__copy" data-handbook-copy-query>
+              検索語をコピー
+            </button>
+            <span
+              class="zisso-search-handoff__copy-status"
+              role="status"
+              aria-live="polite"
+              data-handbook-copy-status
+            ></span>
+          </div>
+          <div class="zisso-search-handoff__actions">
+            <ButtonLink href={handbookHomeUrl} variant="secondary" external>
+              <span>ZissoAI Handbook を開く</span>
+              <span aria-hidden="true">↗</span>
+            </ButtonLink>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    interface PagefindResultData {
+      readonly url: string;
+      readonly excerpt: string;
+      readonly meta?: Readonly<Record<string, string>>;
+      readonly filters?: Readonly<Record<string, readonly string[]>>;
+    }
+
+    interface PagefindResultHandle {
+      readonly id: string;
+      readonly data: () => Promise<PagefindResultData>;
+    }
+
+    interface PagefindSearchResponse {
+      readonly results: readonly PagefindResultHandle[];
+      readonly filters?: Readonly<Record<string, Readonly<Record<string, number>>>>;
+    }
+
+    interface PagefindApi {
+      readonly init?: () => Promise<void>;
+      readonly filters: () => Promise<Record<string, Record<string, number>>>;
+      readonly search: (
+        term: string | null,
+        options?: { readonly filters?: Record<string, string[]> },
+      ) => Promise<PagefindSearchResponse>;
+    }
+
+    const PREFERRED_FILTER_ORDER = [
+      'コンテンツタイプ',
+      '技術トピック',
+      '実装分野',
+      'プロジェクト',
+      '公開年',
+      '実装段階',
+    ];
+    const PAGE_SIZE = 15;
+
+    function renderSafeExcerpt(container: HTMLElement, rawExcerpt: string): void {
+      container.textContent = '';
+      const regex = /<mark>([\s\S]*?)<\/mark>/gi;
+      let lastIndex = 0;
+      let match: RegExpExecArray | null = regex.exec(rawExcerpt);
+
+      const decodeEntities = (text: string): string =>
+        text
+          .replace(/&#x([0-9a-f]+);/gi, (_m, hex: string) => {
+            const code = Number.parseInt(hex, 16);
+            return Number.isFinite(code) ? String.fromCodePoint(code) : '';
+          })
+          .replace(/&#(\d+);/g, (_m, dec: string) => {
+            const code = Number.parseInt(dec, 10);
+            return Number.isFinite(code) ? String.fromCodePoint(code) : '';
+          })
+          .replace(/&quot;/g, '"')
+          .replace(/&#39;|&apos;/g, "'")
+          .replace(/&lt;/g, '<')
+          .replace(/&gt;/g, '>')
+          .replace(/&amp;/g, '&');
+
+      while (match !== null) {
+        const before = rawExcerpt.slice(lastIndex, match.index).replace(/<[^>]+>/g, '');
+        if (before) {
+          container.appendChild(document.createTextNode(decodeEntities(before)));
+        }
+        const markEl = document.createElement('mark');
+        markEl.textContent = decodeEntities((match[1] ?? '').replace(/<[^>]+>/g, ''));
+        container.appendChild(markEl);
+        lastIndex = match.index + match[0].length;
+        match = regex.exec(rawExcerpt);
+      }
+
+      const trailing = rawExcerpt.slice(lastIndex).replace(/<[^>]+>/g, '');
+      if (trailing) {
+        container.appendChild(document.createTextNode(decodeEntities(trailing)));
+      }
+    }
+
+    function initMediaSearch(): void {
+      const root = document.querySelector<HTMLElement>('[data-zisso-search-root]');
+      if (!root || root.dataset.initialized === 'true') return;
+      root.dataset.initialized = 'true';
+
+      const formEl = root.querySelector<HTMLFormElement>('[data-search-form]');
+      const inputEl = root.querySelector<HTMLInputElement>('[data-search-input]');
+      const resetBtn = root.querySelector<HTMLButtonElement>('[data-search-reset]');
+      const statusElRaw = root.querySelector<HTMLElement>('[data-search-status]');
+      const fallbackEl = root.querySelector<HTMLElement>('[data-search-fallback]');
+      const resultsElRaw = root.querySelector<HTMLOListElement>('[data-search-results]');
+      const moreWrap = root.querySelector<HTMLElement>('[data-search-more-wrap]');
+      const moreBtn = root.querySelector<HTMLButtonElement>('[data-search-more]');
+      const filtersRootRaw = root.querySelector<HTMLElement>('[data-search-filters]');
+      const filtersEmptyEl = root.querySelector<HTMLElement>('[data-search-filters-empty]');
+      const clearFiltersBtn = root.querySelector<HTMLButtonElement>('[data-search-clear-filters]');
+      const suggestionBtns = root.querySelectorAll<HTMLButtonElement>('[data-search-suggestion]');
+      const handoffQueryBox = root.querySelector<HTMLElement>('[data-handbook-query-box]');
+      const handoffQueryValue = root.querySelector<HTMLElement>('[data-handbook-query-value]');
+      const handoffCopyBtn = root.querySelector<HTMLButtonElement>('[data-handbook-copy-query]');
+      const handoffCopyStatus = root.querySelector<HTMLElement>('[data-handbook-copy-status]');
+
+      if (!formEl || !inputEl || !statusElRaw || !resultsElRaw || !filtersRootRaw) return;
+      const form: HTMLFormElement = formEl;
+      const input: HTMLInputElement = inputEl;
+      const statusEl: HTMLElement = statusElRaw;
+      const resultsEl: HTMLOListElement = resultsElRaw;
+      const filtersRoot: HTMLElement = filtersRootRaw;
+
+      let pagefind: PagefindApi | null = null;
+      let pagefindLoadPromise: Promise<PagefindApi | null> | null = null;
+      let availableFilters: Record<string, Record<string, number>> = {};
+      const selectedFilters = new Map<string, Set<string>>();
+      let currentHandles: readonly PagefindResultHandle[] = [];
+      let renderedCount = 0;
+      let searchToken = 0;
+      let debounceTimer: number | null = null;
+
+      function getActiveFilterObject(): Record<string, string[]> {
+        const result: Record<string, string[]> = {};
+        for (const [group, values] of selectedFilters.entries()) {
+          if (values.size > 0) {
+            result[group] = Array.from(values);
+          }
+        }
+        return result;
+      }
+
+      function hasActiveFilters(): boolean {
+        for (const values of selectedFilters.values()) {
+          if (values.size > 0) return true;
+        }
+        return false;
+      }
+
+      function syncUrlAndControls(query: string): void {
+        const trimmed = query.trim();
+        const url = new URL(window.location.href);
+        if (trimmed) {
+          url.searchParams.set('q', trimmed);
+        } else {
+          url.searchParams.delete('q');
+        }
+        window.history.replaceState(null, '', url.toString());
+
+        const filtersActive = hasActiveFilters();
+        if (resetBtn) {
+          resetBtn.hidden = !trimmed && !filtersActive;
+        }
+        if (clearFiltersBtn) {
+          clearFiltersBtn.hidden = !filtersActive;
+        }
+        if (handoffQueryBox && handoffQueryValue) {
+          handoffQueryBox.hidden = !trimmed;
+          handoffQueryValue.textContent = trimmed;
+          if (handoffCopyStatus) handoffCopyStatus.textContent = '';
+        }
+      }
+
+      function renderFilterControls(
+        dynamicCounts?: Readonly<Record<string, Readonly<Record<string, number>>>>,
+      ): void {
+        if (!filtersRoot) return;
+        filtersRoot.textContent = '';
+
+        const keys = Object.keys(availableFilters).sort((a, b) => {
+          const idxA = PREFERRED_FILTER_ORDER.indexOf(a);
+          const idxB = PREFERRED_FILTER_ORDER.indexOf(b);
+          if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+          if (idxA !== -1) return -1;
+          if (idxB !== -1) return 1;
+          return a.localeCompare(b, 'ja');
+        });
+
+        const nonEmptyKeys = keys.filter(
+          (key) => Object.keys(availableFilters[key] ?? {}).length > 0,
+        );
+        if (filtersEmptyEl) {
+          filtersEmptyEl.hidden = nonEmptyKeys.length > 0;
+        }
+
+        for (const groupKey of nonEmptyKeys) {
+          const valuesMap = availableFilters[groupKey] ?? {};
+          const fieldset = document.createElement('fieldset');
+          fieldset.className = 'zisso-filter-group';
+
+          const legend = document.createElement('legend');
+          legend.className = 'zisso-filter-group__legend';
+          legend.textContent = groupKey;
+          fieldset.appendChild(legend);
+
+          const list = document.createElement('div');
+          list.className = 'zisso-filter-group__list';
+
+          const sortedValues = Object.entries(valuesMap).sort((a, b) => {
+            if (groupKey === '公開年') return b[0].localeCompare(a[0]);
+            if (b[1] !== a[1]) return b[1] - a[1];
+            return a[0].localeCompare(b[0], 'ja');
+          });
+
+          const activeSet = selectedFilters.get(groupKey) ?? new Set<string>();
+
+          for (const [valueLabel, totalCount] of sortedValues) {
+            const count = dynamicCounts?.[groupKey]?.[valueLabel] ?? totalCount;
+            const isSelected = activeSet.has(valueLabel);
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = isSelected ? 'zisso-chip zisso-chip--active' : 'zisso-chip';
+            btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+
+            const textSpan = document.createElement('span');
+            textSpan.textContent = valueLabel;
+            btn.appendChild(textSpan);
+
+            const countSpan = document.createElement('span');
+            countSpan.className = 'zisso-chip__count';
+            countSpan.textContent = `(${count})`;
+            btn.appendChild(countSpan);
+
+            btn.addEventListener('click', () => {
+              const current = selectedFilters.get(groupKey) ?? new Set<string>();
+              if (current.has(valueLabel)) {
+                current.delete(valueLabel);
+              } else {
+                current.add(valueLabel);
+              }
+              if (current.size === 0) {
+                selectedFilters.delete(groupKey);
+              } else {
+                selectedFilters.set(groupKey, current);
+              }
+              void executeSearch(input.value);
+            });
+
+            list.appendChild(btn);
+          }
+
+          fieldset.appendChild(list);
+          filtersRoot.appendChild(fieldset);
+        }
+      }
+
+      async function appendNextResultBatch(token: number): Promise<void> {
+        if (!resultsEl) return;
+        const slice = currentHandles.slice(renderedCount, renderedCount + PAGE_SIZE);
+        const loaded = await Promise.all(slice.map((handle) => handle.data()));
+        if (token !== searchToken) return;
+
+        for (const item of loaded) {
+          const li = document.createElement('li');
+          li.className = 'zisso-search-result';
+
+          const header = document.createElement('div');
+          header.className = 'zisso-search-result__head';
+
+          const titleLink = document.createElement('a');
+          titleLink.className = 'zisso-search-result__title';
+          titleLink.href = item.url;
+          titleLink.textContent = item.meta?.title || item.url;
+          header.appendChild(titleLink);
+
+          const urlEl = document.createElement('span');
+          urlEl.className = 'zisso-search-result__url';
+          urlEl.textContent = item.url;
+          header.appendChild(urlEl);
+
+          li.appendChild(header);
+
+          if (item.excerpt) {
+            const excerptEl = document.createElement('p');
+            excerptEl.className = 'zisso-search-result__excerpt';
+            renderSafeExcerpt(excerptEl, item.excerpt);
+            li.appendChild(excerptEl);
+          }
+
+          const filterBadges: string[] = [];
+          if (item.filters) {
+            for (const key of PREFERRED_FILTER_ORDER) {
+              const vals = item.filters[key];
+              if (vals && vals.length > 0) {
+                filterBadges.push(...vals.slice(0, 3));
+              }
+            }
+          }
+          if (filterBadges.length > 0) {
+            const metaList = document.createElement('ul');
+            metaList.className = 'zisso-search-result__tags';
+            for (const badge of filterBadges.slice(0, 6)) {
+              const tagLi = document.createElement('li');
+              tagLi.className = 'zisso-search-result__tag';
+              tagLi.textContent = badge;
+              metaList.appendChild(tagLi);
+            }
+            li.appendChild(metaList);
+          }
+
+          resultsEl.appendChild(li);
+        }
+
+        renderedCount += loaded.length;
+        if (moreWrap) {
+          moreWrap.hidden = renderedCount >= currentHandles.length;
+        }
+      }
+
+      async function loadPagefind(): Promise<PagefindApi | null> {
+        if (pagefind) return pagefind;
+        if (pagefindLoadPromise) return pagefindLoadPromise;
+
+        pagefindLoadPromise = (async () => {
+          try {
+            const runtimePath = '/pagefind/pagefind.js';
+            const mod = (await import(/* @vite-ignore */ runtimePath)) as PagefindApi;
+            if (typeof mod.init === 'function') {
+              await mod.init();
+            }
+            pagefind = mod;
+            availableFilters = await mod.filters();
+            renderFilterControls();
+            if (fallbackEl) fallbackEl.hidden = true;
+            return mod;
+          } catch {
+            if (fallbackEl) fallbackEl.hidden = false;
+            statusEl.textContent =
+              '静的ビルド済みの検索インデックスが見つかりません（開発モードの可能性があります）。';
+            return null;
+          }
+        })();
+
+        return pagefindLoadPromise;
+      }
+
+      async function executeSearch(rawQuery: string): Promise<void> {
+        const query = rawQuery.trim();
+        syncUrlAndControls(query);
+
+        const pf = await loadPagefind();
+        if (!pf) return;
+
+        const token = ++searchToken;
+        const activeFilters = getActiveFilterObject();
+        const filtersActive = Object.keys(activeFilters).length > 0;
+
+        if (!query && !filtersActive) {
+          currentHandles = [];
+          renderedCount = 0;
+          resultsEl.textContent = '';
+          if (moreWrap) moreWrap.hidden = true;
+          renderFilterControls();
+          statusEl.textContent =
+            'キーワードを入力するか、右側の絞り込みフィルターを選択して検索してください。';
+          return;
+        }
+
+        statusEl.textContent = '検索しています…';
+
+        try {
+          const response = await pf.search(
+            query || null,
+            filtersActive ? { filters: activeFilters } : undefined,
+          );
+          if (token !== searchToken) return;
+
+          currentHandles = response.results;
+          renderedCount = 0;
+          resultsEl.textContent = '';
+          renderFilterControls(response.filters);
+
+          if (currentHandles.length === 0) {
+            if (moreWrap) moreWrap.hidden = true;
+            statusEl.textContent = query
+              ? `「${query}」に一致する公開ページは見つかりませんでした。別の語句やフィルター解除をお試しください。`
+              : '選択中のフィルター条件に一致する公開ページは見つかりませんでした。';
+            return;
+          }
+
+          statusEl.textContent = query
+            ? `「${query}」の検索結果：${currentHandles.length}件`
+            : `フィルター条件に一致：${currentHandles.length}件`;
+
+          await appendNextResultBatch(token);
+        } catch {
+          if (token !== searchToken) return;
+          statusEl.textContent =
+            '検索の実行中にエラーが発生しました。時間をおいて再度お試しください。';
+        }
+      }
+
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        if (debounceTimer !== null) {
+          window.clearTimeout(debounceTimer);
+          debounceTimer = null;
+        }
+        void executeSearch(input.value);
+      });
+
+      input.addEventListener('input', () => {
+        if (debounceTimer !== null) {
+          window.clearTimeout(debounceTimer);
+        }
+        debounceTimer = window.setTimeout(() => {
+          void executeSearch(input.value);
+        }, 160);
+      });
+
+      resetBtn?.addEventListener('click', () => {
+        input.value = '';
+        selectedFilters.clear();
+        void executeSearch('');
+        input.focus();
+      });
+
+      clearFiltersBtn?.addEventListener('click', () => {
+        selectedFilters.clear();
+        void executeSearch(input.value);
+      });
+
+      moreBtn?.addEventListener('click', () => {
+        void appendNextResultBatch(searchToken);
+      });
+
+      suggestionBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const keyword = btn.dataset.searchSuggestion ?? '';
+          input.value = keyword;
+          void executeSearch(keyword);
+          input.focus();
+        });
+      });
+
+      handoffCopyBtn?.addEventListener('click', async () => {
+        const term = input.value.trim();
+        if (!term) return;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(term);
+            if (handoffCopyStatus) handoffCopyStatus.textContent = 'コピーしました。';
+          } else if (handoffCopyStatus) {
+            handoffCopyStatus.textContent = 'このブラウザでは自動コピーに対応していません。';
+          }
+        } catch {
+          if (handoffCopyStatus) handoffCopyStatus.textContent = 'コピーに失敗しました。';
+        }
+      });
+
+      const initialQuery = new URLSearchParams(window.location.search).get('q') ?? '';
+      if (initialQuery) {
+        input.value = initialQuery;
+      }
+
+      void loadPagefind().then((pf) => {
+        if (!pf) return;
+        if (initialQuery.trim()) {
+          void executeSearch(initialQuery);
+        } else {
+          statusEl.textContent =
+            'キーワードを入力するか、絞り込みフィルターを選択して検索してください。';
+        }
+      });
+    }
+
+    initMediaSearch();
+    document.addEventListener('astro:after-swap', initMediaSearch);
+  </script>
+</BaseLayout>
+
+<style>
+  .zisso-search-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--zisso-space-8);
+    align-items: start;
+  }
+
+  @media (min-width: 1024px) {
+    .zisso-search-layout {
+      grid-template-columns: minmax(0, 1fr) minmax(17rem, 21rem);
+      gap: var(--zisso-space-10);
+    }
+  }
+
+  .zisso-search-main {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-5);
+  }
+
+  .zisso-search-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-2);
+    padding: var(--zisso-space-5);
+    border: 1px solid var(--zisso-color-border);
+    border-radius: var(--zisso-radius-lg);
+    background: var(--zisso-color-surface);
+  }
+
+  .zisso-search-form__label {
+    font-size: var(--zisso-text-xs);
+    font-weight: var(--zisso-weight-semibold);
+    color: var(--zisso-color-ink-secondary);
+  }
+
+  .zisso-search-form__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--zisso-space-2);
+  }
+
+  .zisso-search-form__input {
+    flex: 1 1 14rem;
+    min-width: 0;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.875rem;
+    border: 1px solid var(--zisso-color-border-strong);
+    border-radius: var(--zisso-radius-md);
+    background: var(--zisso-color-canvas);
+    color: var(--zisso-color-ink);
+    font-family: inherit;
+    font-size: var(--zisso-text-base);
+    line-height: 1.4;
+  }
+
+  .zisso-search-form__input::placeholder {
+    color: var(--zisso-color-muted);
+  }
+
+  .zisso-search-form__submit,
+  .zisso-search-form__reset,
+  .zisso-search-more-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    padding: 0 1.125rem;
+    border-radius: var(--zisso-radius-md);
+    font-family: inherit;
+    font-size: var(--zisso-text-sm);
+    font-weight: var(--zisso-weight-semibold);
+    cursor: pointer;
+    transition:
+      background-color var(--zisso-duration-fast) var(--zisso-ease-standard),
+      border-color var(--zisso-duration-fast) var(--zisso-ease-standard),
+      color var(--zisso-duration-fast) var(--zisso-ease-standard);
+  }
+
+  .zisso-search-form__submit {
+    border: 1px solid var(--zisso-color-primary);
+    background: var(--zisso-color-primary);
+    color: var(--zisso-color-on-primary);
+  }
+
+  .zisso-search-form__submit:hover {
+    background: var(--zisso-color-primary-hover);
+    border-color: var(--zisso-color-primary-hover);
+  }
+
+  .zisso-search-form__reset,
+  .zisso-search-more-btn {
+    border: 1px solid var(--zisso-color-border-strong);
+    background: var(--zisso-color-surface);
+    color: var(--zisso-color-ink);
+  }
+
+  .zisso-search-form__reset:hover,
+  .zisso-search-more-btn:hover {
+    border-color: var(--zisso-color-primary);
+    color: var(--zisso-color-primary-text);
+  }
+
+  .zisso-search-suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--zisso-space-2);
+  }
+
+  .zisso-search-suggestions__label {
+    font-size: var(--zisso-text-xs);
+    font-weight: var(--zisso-weight-medium);
+    color: var(--zisso-color-muted);
+  }
+
+  .zisso-search-status-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--zisso-space-3);
+    padding-bottom: var(--zisso-space-3);
+    border-bottom: 1px solid var(--zisso-color-border);
+  }
+
+  .zisso-search-status {
+    margin: 0;
+    font-size: var(--zisso-text-sm);
+    font-weight: var(--zisso-weight-medium);
+    color: var(--zisso-color-ink-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .zisso-search-clear-filters {
+    min-height: 2.25rem;
+    padding: 0.25rem 0.75rem;
+    border: 1px solid var(--zisso-color-border-strong);
+    border-radius: var(--zisso-radius-md);
+    background: transparent;
+    color: var(--zisso-color-primary-text);
+    font-family: inherit;
+    font-size: var(--zisso-text-xs);
+    font-weight: var(--zisso-weight-semibold);
+    cursor: pointer;
+  }
+
+  .zisso-search-clear-filters:hover {
+    background: var(--zisso-color-primary-subtle);
+    border-color: var(--zisso-color-primary);
+  }
+
+  .zisso-search-notice {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--zisso-space-3);
+    padding: var(--zisso-space-5);
+    border: 1px solid var(--zisso-color-border);
+    border-left: 3px solid var(--zisso-color-warning);
+    border-radius: var(--zisso-radius-lg);
+    background: var(--zisso-color-surface);
+  }
+
+  .zisso-search-notice__title {
+    margin: 0;
+    font-size: var(--zisso-text-base);
+    font-weight: var(--zisso-weight-semibold);
+    color: var(--zisso-color-ink);
+  }
+
+  .zisso-search-notice__text {
+    margin: 0;
+    font-size: var(--zisso-text-sm);
+    line-height: var(--zisso-leading-normal);
+    color: var(--zisso-color-ink-secondary);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-search-results {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-4);
+  }
+
+  .zisso-search-results :global(.zisso-search-result) {
+    padding: var(--zisso-space-5);
+    border: 1px solid var(--zisso-color-border);
+    border-radius: var(--zisso-radius-lg);
+    background: var(--zisso-color-surface);
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-3);
+  }
+
+  .zisso-search-results :global(.zisso-search-result__head) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .zisso-search-results :global(.zisso-search-result__title) {
+    font-size: var(--zisso-text-lg);
+    font-weight: var(--zisso-weight-semibold);
+    line-height: var(--zisso-leading-snug);
+    color: var(--zisso-color-primary-text);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-search-results :global(.zisso-search-result__title:hover) {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .zisso-search-results :global(.zisso-search-result__url) {
+    font-family: var(--zisso-font-mono);
+    font-size: var(--zisso-text-xs);
+    color: var(--zisso-color-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-search-results :global(.zisso-search-result__excerpt) {
+    margin: 0;
+    font-size: var(--zisso-text-sm);
+    line-height: var(--zisso-leading-relaxed);
+    color: var(--zisso-color-ink-secondary);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-search-results :global(.zisso-search-result__excerpt mark) {
+    padding: 0.05em 0.2em;
+    border-radius: var(--zisso-radius-sm);
+    background: var(--zisso-color-primary-subtle);
+    color: var(--zisso-color-primary-text);
+    font-weight: var(--zisso-weight-semibold);
+  }
+
+  .zisso-search-results :global(.zisso-search-result__tags) {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--zisso-space-2);
+  }
+
+  .zisso-search-results :global(.zisso-search-result__tag) {
+    padding: 0.125rem 0.5rem;
+    border: 1px solid var(--zisso-color-border);
+    border-radius: var(--zisso-radius-full);
+    background: var(--zisso-color-surface-subtle);
+    color: var(--zisso-color-ink-secondary);
+    font-size: var(--zisso-text-xs);
+  }
+
+  .zisso-search-more-wrap {
+    display: flex;
+    justify-content: center;
+    padding-top: var(--zisso-space-2);
+  }
+
+  .zisso-search-sidebar {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-6);
+  }
+
+  .zisso-search-filters__title,
+  .zisso-search-handoff__title {
+    margin: 0 0 var(--zisso-space-3);
+    font-size: var(--zisso-text-base);
+    font-weight: var(--zisso-weight-semibold);
+    color: var(--zisso-color-ink);
+  }
+
+  .zisso-search-filters__empty,
+  .zisso-search-handoff__desc {
+    margin: 0;
+    font-size: var(--zisso-text-xs);
+    line-height: 1.65;
+    color: var(--zisso-color-ink-secondary);
+  }
+
+  .zisso-search-filters__groups {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-5);
+  }
+
+  .zisso-search-filters__groups :global(.zisso-filter-group) {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .zisso-search-filters__groups :global(.zisso-filter-group__legend) {
+    margin-bottom: var(--zisso-space-2);
+    padding: 0;
+    font-size: var(--zisso-text-xs);
+    font-weight: var(--zisso-weight-semibold);
+    color: var(--zisso-color-muted);
+  }
+
+  .zisso-search-filters__groups :global(.zisso-filter-group__list) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--zisso-space-2);
+  }
+
+  .zisso-search-handoff {
+    border-left: 3px solid var(--zisso-color-accent);
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-3);
+  }
+
+  .zisso-search-handoff__desc kbd {
+    padding: 0.1rem 0.35rem;
+    border: 1px solid var(--zisso-color-border-strong);
+    border-radius: var(--zisso-radius-sm);
+    background: var(--zisso-color-surface);
+    font-family: var(--zisso-font-mono);
+    font-size: 0.75rem;
+  }
+
+  .zisso-search-handoff__query {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--zisso-space-2);
+    padding: var(--zisso-space-3);
+    border: 1px solid var(--zisso-color-border);
+    border-radius: var(--zisso-radius-md);
+    background: var(--zisso-color-surface);
+    font-size: var(--zisso-text-xs);
+  }
+
+  .zisso-search-handoff__query-label {
+    color: var(--zisso-color-muted);
+  }
+
+  .zisso-search-handoff__query-value {
+    font-family: var(--zisso-font-mono);
+    color: var(--zisso-color-ink);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-search-handoff__copy {
+    min-height: 2rem;
+    padding: 0.2rem 0.6rem;
+    border: 1px solid var(--zisso-color-border-strong);
+    border-radius: var(--zisso-radius-sm);
+    background: var(--zisso-color-canvas);
+    color: var(--zisso-color-primary-text);
+    font-family: inherit;
+    font-size: var(--zisso-text-xs);
+    font-weight: var(--zisso-weight-semibold);
+    cursor: pointer;
+  }
+
+  .zisso-search-handoff__copy-status {
+    color: var(--zisso-color-accent-text);
+    font-weight: var(--zisso-weight-medium);
+  }
+
+  .zisso-search-handoff__actions {
+    padding-top: var(--zisso-space-1);
+  }
+</style>

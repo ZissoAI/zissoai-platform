@@ -1,0 +1,8 @@
+# ZissoAI Open Handbook robots.txt (Provisional origin: https://handbook.zissoai.com)
+# Note: robots.txt is NOT an access control mechanism; draft and unapproved content is excluded at build time.
+# AI crawler-specific access policy awaits explicit operator confirmation (MASTER_SPEC Sec 15.4).
+
+User-agent: *
+Allow: /
+
+Sitemap: https://handbook.zissoai.com/sitemap-index.xml
