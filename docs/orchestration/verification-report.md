@@ -26,3 +26,19 @@
 | `F-12` | LOW | `T9-02` gate label desync (`Gate 5` vs `Gate 5–6`) | Synchronized to `Gate 5-6` in both `task-graph.json` and `task-status.md`. |
 | `S-01` | SUGGESTION | Zero-build workspace packages | Mandated raw `.ts`/`.astro`/`.css` exports in `architecture.md`, `ADR-0001`, `interface-contracts.md`, `T1-02`. |
 | `S-02` | SUGGESTION | Split monolithic `T3-01` | Split into `T3-01a` (Core Media pages/layouts) and `T3-01b` (24 typed MDX components). |
+
+---
+
+## Phase 1 (Gate 1 & Gate 2) Independent Foundation & Interface Freeze Review (`T1-04`)
+- **Independent Verifier**: `@verifier` (`gemini-4-carbon-high` / `Gemini 4 Carbon (High)`)
+- **Round 1 Board Message**: `#6` (`2026-12-06 22:58:15`, Commit `dc3d5a1`) — Verdict: **`[CHANGES_REQUESTED]`** (1 CRITICAL `G1-01`, 2 HIGH `G2-01`/`G2-02`, 1 MEDIUM `G1-02`, 1 LOW `G1-03`)
+- **Round 2 Board Message**: `#8` (`2026-12-06 23:01:45`, Commit `5fe2b53`) — Verdict: **`[VERIFIED]`** for **Gate 1 (`Foundation Verified`)** and **Gate 2 (`Interface Freeze`)** (0 CRITICAL, 0 HIGH, 0 MEDIUM; `S-03` incorporated into `step3-task-contracts.md`).
+
+### Phase 1 Findings & Remediation Log
+| ID | Severity | Summary | Remediation Verified (`board #8`) |
+| :--- | :--- | :--- | :--- |
+| `G1-01` | CRITICAL | Sandbox `pnpm` store mismatch broke `pnpm install --frozen-lockfile --offline` for `workspace: "share"` workers | Set `storeDir: /tmp/zissoai-pnpm-store` & `packageImportMethod: copy` in `pnpm-workspace.yaml`; verified offline install in root (`51ms`) and clean isolated copy (`1.3s`, `pnpm check` 0 errors). |
+| `G2-01` | HIGH | Unfrozen Step 3 `@zissoai/ui` component Props & missing `ThemeToggleProps` | Exported `ThemeToggleProps` + all 8 Step 3 target `Props` interfaces in `packages/ui/src/types.ts` and froze all 8 `@zissoai/ui/*.astro` subpaths in `interface-contracts.md`. |
+| `G2-02` | HIGH | Missing Tailwind v4 `@custom-variant dark` broke manual `ThemeToggle` on `dark:*` utilities in Media | Added `@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *, .dark, .dark *));` to `tailwind-theme.css` and froze theme persistence contract in `interface-contracts.md`. |
+| `G1-02` | MEDIUM | Missing visible proposed banner on Handbook root `index.mdx` | Added `:::caution[提案中（Proposed / Phase 1 基盤スケルトン）]` block to `apps/handbook/src/content/docs/index.mdx`. |
+| `G1-03` | LOW | Stale blocker text in `project-state.md` & Starlight `i18n` build warning | Updated `project-state.md`; added `i18nLoader()`/`i18nSchema()` + `apps/handbook/src/content/i18n/ja.json`. |

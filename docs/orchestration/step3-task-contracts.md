@@ -1,8 +1,9 @@
 # Step 3 Swarm Worker Task Contracts (Prepared for Post-Gate 2 Execution)
 
-- **Status**: Prepared in Phase 1 (`STEP 2`); executable ONLY after Gate 2 (`T1-04` Interface Freeze) is declared `[VERIFIED]`.
+- **Status**: **`READY`** (Gate 2 Interface Freeze declared `[VERIFIED]` by `@verifier` `gemini-4-carbon-high` on board `#8`, `2026-12-06`).
 - **Parallelism Limit**: Max 4 concurrent implementation workers (`ORCHESTRATION.md` Section 10).
 - **Isolation Mode**: All Step 3 implementation workers run in isolated `swarm(workspace="share")` working copies and merge serially via `@integrator` (`T3-INT`).
+- **Share Workspace Bootstrap (`S-03`)**: Each `workspace: "share"` worker MUST run `pnpm install --frozen-lockfile --offline` first inside its working copy (~1.3s from `/tmp/zissoai-pnpm-store/v11`, zero network needed) before running `pnpm check` / `pnpm build`.
 
 ---
 

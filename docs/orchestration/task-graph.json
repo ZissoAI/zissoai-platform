@@ -184,8 +184,8 @@
       ],
       "verificationCommands": ["pnpm install --frozen-lockfile", "pnpm check"],
       "riskLevel": "HIGH",
-      "status": "REVIEW",
-      "evidence": "Installed Node v26.14.0 + pnpm 12.26.0, generated pnpm-lock.yaml with allowBuilds:[esbuild], verified pnpm check/lint/format:check.",
+      "status": "VERIFIED",
+      "evidence": "Verified by @verifier (gemini-4-carbon-high, board #8, commit 5fe2b53): Node v26.14.0, pnpm 12.26.0, offline sandbox install in root (51ms) & clean share copy (1.3s).",
       "blockers": []
     },
     {
@@ -219,8 +219,8 @@
       ],
       "verificationCommands": ["pnpm check", "pnpm test"],
       "riskLevel": "HIGH",
-      "status": "REVIEW",
-      "evidence": "All 5 zero-build packages + manifest stub + 5 Vitest unit tests passed (0 TS/ESLint errors).",
+      "status": "VERIFIED",
+      "evidence": "Verified by @verifier (board #8, commit 5fe2b53): acyclic graph, 5/5 Vitest tests, @custom-variant dark, all Step 3 UI Props frozen.",
       "blockers": []
     },
     {
@@ -253,8 +253,8 @@
       ],
       "verificationCommands": ["pnpm check", "pnpm build:media", "pnpm build:handbook"],
       "riskLevel": "HIGH",
-      "status": "REVIEW",
-      "evidence": "build:media (Astro 7.4.14 + Pagefind 1.6.0 JA, 299ms) and build:handbook (Starlight 0.43.2 + Tailwind v4, 479ms) passed independently.",
+      "status": "VERIFIED",
+      "evidence": "Verified by @verifier (board #8): clean independent build:media (300ms, Pagefind JA) & build:handbook (482ms, Starlight Pagefind JA, 0 .map files).",
       "blockers": []
     },
     {
@@ -283,8 +283,8 @@
       ],
       "verificationCommands": ["pnpm check", "pnpm build:media", "pnpm build:handbook"],
       "riskLevel": "HIGH",
-      "status": "IN_PROGRESS",
-      "evidence": "Submitted to @verifier (gemini-4-carbon-high) for independent Gate 1 & Gate 2 audit.",
+      "status": "VERIFIED",
+      "evidence": "Round 2 [VERIFIED] by @verifier (gemini-4-carbon-high, board #8, commit 5fe2b53); Gate 1 & Gate 2 Interface Freeze declared FROZEN.",
       "blockers": []
     },
     {
@@ -317,9 +317,9 @@
       ],
       "verificationCommands": ["pnpm check", "pnpm lint"],
       "riskLevel": "MEDIUM",
-      "status": "BACKLOG",
+      "status": "READY",
       "evidence": "",
-      "blockers": ["Depends on Gate 2 (T1-04)"]
+      "blockers": []
     },
     {
       "taskId": "T5-01",
@@ -368,9 +368,9 @@
       ],
       "verificationCommands": ["pnpm validate:content", "pnpm check"],
       "riskLevel": "HIGH",
-      "status": "BACKLOG",
+      "status": "READY",
       "evidence": "",
-      "blockers": ["Depends on Gate 2 (T1-04)"]
+      "blockers": []
     },
     {
       "taskId": "T3-01a",
