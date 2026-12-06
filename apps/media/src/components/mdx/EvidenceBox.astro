@@ -1,0 +1,246 @@
+---
+import StatusBadge from '@zissoai/ui/StatusBadge.astro';
+import type { StatusBadgeTone } from '@zissoai/ui';
+import type { EvidenceBoxProps, EvidenceLevel } from './types';
+import { createStableId, formatDisplayDate, toSafeExternalUrl } from './utils';
+
+type Props = EvidenceBoxProps;
+
+const {
+  title = '検証・根拠',
+  evidenceLevel,
+  verifiedAt,
+  environment,
+  methodology,
+  sources = [],
+} = Astro.props;
+
+const LEVEL_META: Record<
+  EvidenceLevel,
+  { readonly label: string; readonly tone: StatusBadgeTone }
+> = {
+  'primary-implementation': { label: '一次実装', tone: 'accent' },
+  experiment: { label: '実験検証', tone: 'primary' },
+  'literature-review': { label: '文献調査', tone: 'neutral' },
+  observation: { label: '実地観察', tone: 'primary' },
+};
+
+const levelMeta = evidenceLevel ? LEVEL_META[evidenceLevel] : null;
+const verifiedDate = formatDisplayDate(verifiedAt);
+const headingId = createStableId('zisso-evidence', `${title}-${verifiedAt ?? ''}`);
+const hasMeta = Boolean(verifiedDate || environment || methodology);
+---
+
+<aside class="zisso-mdx-evidence" aria-labelledby={headingId}>
+  <div class="zisso-mdx-evidence__header">
+    <div class="zisso-mdx-evidence__title-wrap">
+      <span class="zisso-mdx-evidence__icon" aria-hidden="true">
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
+          <path d="m9 12 2 2 4-4" />
+        </svg>
+      </span>
+      <p id={headingId} class="zisso-mdx-evidence__title">
+        {title}
+      </p>
+    </div>
+    {levelMeta && <StatusBadge label={levelMeta.label} tone={levelMeta.tone} />}
+  </div>
+
+  {hasMeta && (
+    <dl class="zisso-mdx-evidence__meta">
+      {verifiedDate && (
+        <div class="zisso-mdx-evidence__meta-item">
+          <dt>確認日</dt>
+          <dd>
+            {verifiedDate.iso ? (
+              <time datetime={verifiedDate.iso}>{verifiedDate.label}</time>
+            ) : (
+              verifiedDate.label
+            )}
+          </dd>
+        </div>
+      )}
+      {environment && (
+        <div class="zisso-mdx-evidence__meta-item">
+          <dt>検証環境</dt>
+          <dd>{environment}</dd>
+        </div>
+      )}
+      {methodology && (
+        <div class="zisso-mdx-evidence__meta-item">
+          <dt>検証方法</dt>
+          <dd>{methodology}</dd>
+        </div>
+      )}
+    </dl>
+  )}
+
+  <div class="zisso-mdx-evidence__body">
+    <slot />
+  </div>
+
+  {sources.length > 0 && (
+    <div class="zisso-mdx-evidence__sources">
+      <p class="zisso-mdx-evidence__sources-label">根拠・参照資料</p>
+      <ul class="zisso-mdx-evidence__sources-list">
+        {sources.map((src) => {
+          const safeUrl = toSafeExternalUrl(src.url);
+          return (
+            <li>
+              {safeUrl ? (
+                <a
+                  href={safeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="zisso-mdx-evidence__source-link"
+                >
+                  <span>{src.title}</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              ) : (
+                <span>{src.title}</span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  )}
+</aside>
+
+<style>
+  .zisso-mdx-evidence {
+    box-sizing: border-box;
+    max-width: 100%;
+    min-width: 0;
+    margin-block: var(--zisso-prose-block-margin);
+    padding: var(--zisso-space-5);
+    border: 1px solid color-mix(in srgb, var(--zisso-color-accent) 26%, var(--zisso-color-border));
+    border-left: 3px solid var(--zisso-color-accent);
+    border-radius: var(--zisso-radius-lg);
+    background: var(--zisso-color-surface);
+  }
+
+  .zisso-mdx-evidence__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--zisso-space-2);
+    margin-bottom: var(--zisso-space-3);
+  }
+
+  .zisso-mdx-evidence__title-wrap {
+    display: flex;
+    align-items: center;
+    gap: var(--zisso-space-2);
+    min-width: 0;
+  }
+
+  .zisso-mdx-evidence__icon {
+    display: inline-flex;
+    align-items: center;
+    color: var(--zisso-color-accent-text);
+    flex-shrink: 0;
+  }
+
+  .zisso-mdx-evidence__title {
+    margin: 0;
+    font-size: var(--zisso-text-sm);
+    font-weight: var(--zisso-weight-semibold);
+    color: var(--zisso-color-ink);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-evidence__meta {
+    margin: 0 0 var(--zisso-space-3);
+    padding: var(--zisso-space-3);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+    gap: var(--zisso-space-3);
+    border-radius: var(--zisso-radius-md);
+    background: var(--zisso-color-surface-subtle);
+  }
+
+  .zisso-mdx-evidence__meta-item {
+    min-width: 0;
+  }
+
+  .zisso-mdx-evidence__meta dt {
+    font-size: var(--zisso-text-xs);
+    font-weight: var(--zisso-weight-semibold);
+    color: var(--zisso-color-muted);
+    margin-bottom: 0.125rem;
+  }
+
+  .zisso-mdx-evidence__meta dd {
+    margin: 0;
+    font-size: var(--zisso-text-xs);
+    color: var(--zisso-color-ink);
+    line-height: var(--zisso-leading-snug);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-evidence__body {
+    font-size: var(--zisso-text-sm);
+    line-height: var(--zisso-leading-normal);
+    color: var(--zisso-color-ink-secondary);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-evidence__body :global(p:first-child) {
+    margin-top: 0;
+  }
+
+  .zisso-mdx-evidence__body :global(p:last-child) {
+    margin-bottom: 0;
+  }
+
+  .zisso-mdx-evidence__sources {
+    margin-top: var(--zisso-space-4);
+    padding-top: var(--zisso-space-3);
+    border-top: 1px solid var(--zisso-color-border);
+  }
+
+  .zisso-mdx-evidence__sources-label {
+    margin: 0 0 var(--zisso-space-2);
+    font-size: var(--zisso-text-xs);
+    font-weight: var(--zisso-weight-semibold);
+    color: var(--zisso-color-muted);
+  }
+
+  .zisso-mdx-evidence__sources-list {
+    margin: 0;
+    padding-left: var(--zisso-space-5);
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-1);
+    font-size: var(--zisso-text-xs);
+    color: var(--zisso-color-ink-secondary);
+  }
+
+  .zisso-mdx-evidence__source-link {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--zisso-space-1);
+    color: var(--zisso-color-primary-text);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-evidence__source-link:hover {
+    color: var(--zisso-color-primary-hover);
+  }
+</style>

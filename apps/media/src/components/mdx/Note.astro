@@ -1,0 +1,12 @@
+---
+import Callout from './Callout.astro';
+import type { NoteProps } from './types';
+
+type Props = NoteProps;
+
+const { title = '補足' } = Astro.props;
+---
+
+<Callout variant="info" title={title}>
+  <slot />
+</Callout>

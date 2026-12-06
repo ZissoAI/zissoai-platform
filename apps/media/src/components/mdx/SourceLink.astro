@@ -1,0 +1,235 @@
+---
+import StatusBadge from '@zissoai/ui/StatusBadge.astro';
+import type { StatusBadgeTone } from '@zissoai/ui';
+import type { SourceKind, SourceLinkProps } from './types';
+import { formatDisplayDate, toSafeExternalUrl } from './utils';
+
+type Props = SourceLinkProps;
+
+const { title, url, author, publisher, publishedAt, verifiedAt, type, notes } = Astro.props;
+
+const KIND_META: Record<SourceKind, { readonly label: string; readonly tone: StatusBadgeTone }> = {
+  primary: { label: '一次資料', tone: 'accent' },
+  paper: { label: '論文', tone: 'primary' },
+  docs: { label: '公式ドキュメント', tone: 'primary' },
+  repo: { label: 'リポジトリ', tone: 'neutral' },
+  article: { label: '記事', tone: 'neutral' },
+  standard: { label: '標準仕様', tone: 'accent' },
+};
+
+const safeUrl = toSafeExternalUrl(url);
+const kindMeta = type ? KIND_META[type] : null;
+const publishedDate = formatDisplayDate(publishedAt);
+const verifiedDate = formatDisplayDate(verifiedAt);
+const hostname = safeUrl ? new URL(safeUrl).hostname.replace(/^www\./, '') : null;
+const hasMeta = Boolean(author || publisher || publishedDate || verifiedDate || hostname);
+---
+
+<article class="zisso-mdx-source">
+  <div class="zisso-mdx-source__header">
+    <span class="zisso-mdx-source__icon" aria-hidden="true">
+      <svg
+        width="15"
+        height="15"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+      </svg>
+    </span>
+
+    <div class="zisso-mdx-source__title-block">
+      <div class="zisso-mdx-source__title-row">
+        {safeUrl ? (
+          <a
+            href={safeUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="zisso-mdx-source__link"
+          >
+            <span>{title}</span>
+            <span class="zisso-mdx-source__ext" aria-hidden="true">
+              ↗
+            </span>
+          </a>
+        ) : (
+          <span class="zisso-mdx-source__title-text">{title}</span>
+        )}
+        {kindMeta && <StatusBadge label={kindMeta.label} tone={kindMeta.tone} />}
+      </div>
+
+      {hasMeta && (
+        <dl class="zisso-mdx-source__meta">
+          {author && (
+            <div class="zisso-mdx-source__meta-item">
+              <dt>著者</dt>
+              <dd>{author}</dd>
+            </div>
+          )}
+          {publisher && (
+            <div class="zisso-mdx-source__meta-item">
+              <dt>発行元</dt>
+              <dd>{publisher}</dd>
+            </div>
+          )}
+          {hostname && (
+            <div class="zisso-mdx-source__meta-item">
+              <dt>ドメイン</dt>
+              <dd class="zisso-mdx-source__host">{hostname}</dd>
+            </div>
+          )}
+          {publishedDate && (
+            <div class="zisso-mdx-source__meta-item">
+              <dt>公開日</dt>
+              <dd>
+                {publishedDate.iso ? (
+                  <time datetime={publishedDate.iso}>{publishedDate.label}</time>
+                ) : (
+                  publishedDate.label
+                )}
+              </dd>
+            </div>
+          )}
+          {verifiedDate && (
+            <div class="zisso-mdx-source__meta-item">
+              <dt>確認日</dt>
+              <dd>
+                {verifiedDate.iso ? (
+                  <time datetime={verifiedDate.iso}>{verifiedDate.label}</time>
+                ) : (
+                  verifiedDate.label
+                )}
+              </dd>
+            </div>
+          )}
+        </dl>
+      )}
+
+      {notes && <p class="zisso-mdx-source__notes">{notes}</p>}
+    </div>
+  </div>
+</article>
+
+<style>
+  .zisso-mdx-source {
+    box-sizing: border-box;
+    max-width: 100%;
+    min-width: 0;
+    margin-block: var(--zisso-space-4);
+    padding: var(--zisso-space-4);
+    border: 1px solid var(--zisso-color-border);
+    border-radius: var(--zisso-radius-md);
+    background: var(--zisso-color-surface);
+  }
+
+  .zisso-mdx-source__header {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--zisso-space-3);
+    min-width: 0;
+  }
+
+  .zisso-mdx-source__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 0.1875rem;
+    color: var(--zisso-color-primary-text);
+    flex-shrink: 0;
+  }
+
+  .zisso-mdx-source__title-block {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-2);
+  }
+
+  .zisso-mdx-source__title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--zisso-space-2);
+    min-width: 0;
+  }
+
+  .zisso-mdx-source__link {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.25rem;
+    font-size: var(--zisso-text-sm);
+    font-weight: var(--zisso-weight-semibold);
+    line-height: var(--zisso-leading-snug);
+    color: var(--zisso-color-primary-text);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-source__link:hover {
+    color: var(--zisso-color-primary-hover);
+  }
+
+  .zisso-mdx-source__ext {
+    font-size: var(--zisso-text-xs);
+    flex-shrink: 0;
+  }
+
+  .zisso-mdx-source__title-text {
+    font-size: var(--zisso-text-sm);
+    font-weight: var(--zisso-weight-semibold);
+    line-height: var(--zisso-leading-snug);
+    color: var(--zisso-color-ink);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-source__meta {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--zisso-space-1) var(--zisso-space-4);
+    font-size: var(--zisso-text-xs);
+    line-height: var(--zisso-leading-snug);
+  }
+
+  .zisso-mdx-source__meta-item {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    min-width: 0;
+  }
+
+  .zisso-mdx-source__meta-item dt {
+    font-weight: var(--zisso-weight-semibold);
+    color: var(--zisso-color-muted);
+  }
+
+  .zisso-mdx-source__meta-item dt::after {
+    content: ':';
+  }
+
+  .zisso-mdx-source__meta-item dd {
+    margin: 0;
+    color: var(--zisso-color-ink-secondary);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-source__host {
+    font-family: var(--zisso-font-mono);
+  }
+
+  .zisso-mdx-source__notes {
+    margin: 0;
+    font-size: var(--zisso-text-xs);
+    line-height: var(--zisso-leading-normal);
+    color: var(--zisso-color-muted);
+    overflow-wrap: anywhere;
+  }
+</style>

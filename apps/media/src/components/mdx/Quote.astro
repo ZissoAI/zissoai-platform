@@ -1,0 +1,136 @@
+---
+import type { QuoteProps } from './types';
+import { formatDisplayDate, toSafeExternalUrl } from './utils';
+
+type Props = QuoteProps;
+
+const { cite, role, sourceTitle, sourceUrl, date, text } = Astro.props;
+
+const safeSourceUrl = toSafeExternalUrl(sourceUrl);
+const displayDate = formatDisplayDate(date);
+const hasAttribution = Boolean(cite || role || sourceTitle || displayDate);
+---
+
+<figure class="zisso-mdx-quote">
+  <blockquote class="zisso-mdx-quote__block" cite={safeSourceUrl ?? undefined}>
+    {text ? <p class="zisso-mdx-quote__text">{text}</p> : <slot />}
+  </blockquote>
+
+  {hasAttribution && (
+    <figcaption class="zisso-mdx-quote__caption">
+      {cite && <span class="zisso-mdx-quote__author">{cite}</span>}
+      {role && <span class="zisso-mdx-quote__role">{role}</span>}
+      {sourceTitle && (
+        <cite class="zisso-mdx-quote__source">
+          {safeSourceUrl ? (
+            <a
+              href={safeSourceUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="zisso-mdx-quote__link"
+            >
+              <span>{sourceTitle}</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          ) : (
+            sourceTitle
+          )}
+        </cite>
+      )}
+      {displayDate && (
+        <span class="zisso-mdx-quote__date">
+          {displayDate.iso ? (
+            <time datetime={displayDate.iso}>{displayDate.label}</time>
+          ) : (
+            displayDate.label
+          )}
+        </span>
+      )}
+    </figcaption>
+  )}
+</figure>
+
+<style>
+  .zisso-mdx-quote {
+    box-sizing: border-box;
+    max-width: 100%;
+    min-width: 0;
+    margin: var(--zisso-prose-block-margin) 0;
+    padding: var(--zisso-space-5) var(--zisso-space-6);
+    border: 1px solid var(--zisso-color-border);
+    border-left: 3px solid var(--zisso-color-primary);
+    border-radius: var(--zisso-radius-lg);
+    background: var(--zisso-color-surface-subtle);
+  }
+
+  .zisso-mdx-quote__block {
+    margin: 0;
+    font-size: var(--zisso-text-base);
+    line-height: var(--zisso-leading-relaxed);
+    color: var(--zisso-color-ink);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-quote__text,
+  .zisso-mdx-quote__block :global(p:first-child) {
+    margin-top: 0;
+  }
+
+  .zisso-mdx-quote__text,
+  .zisso-mdx-quote__block :global(p:last-child) {
+    margin-bottom: 0;
+  }
+
+  .zisso-mdx-quote__caption {
+    margin-top: var(--zisso-space-3);
+    padding-top: var(--zisso-space-3);
+    border-top: 1px solid var(--zisso-color-border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem var(--zisso-space-3);
+    font-size: var(--zisso-text-xs);
+    line-height: var(--zisso-leading-snug);
+    color: var(--zisso-color-muted);
+  }
+
+  .zisso-mdx-quote__author {
+    font-weight: var(--zisso-weight-semibold);
+    color: var(--zisso-color-ink);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-quote__role {
+    color: var(--zisso-color-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-quote__source {
+    font-style: normal;
+    color: var(--zisso-color-ink-secondary);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-quote__link {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.2rem;
+    color: var(--zisso-color-primary-text);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .zisso-mdx-quote__link:hover {
+    color: var(--zisso-color-primary-hover);
+  }
+
+  .zisso-mdx-quote__date {
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 479px) {
+    .zisso-mdx-quote {
+      padding: var(--zisso-space-4);
+    }
+  }
+</style>

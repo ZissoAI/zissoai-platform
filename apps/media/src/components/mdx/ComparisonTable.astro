@@ -1,0 +1,195 @@
+---
+import type { ComparisonTableProps, ComparisonTableRow, ComparisonTableRowObject } from './types';
+import { createStableId } from './utils';
+
+type Props = ComparisonTableProps;
+
+const { caption, headers, rows, highlightColumn, footnote, compact = false } = Astro.props;
+
+interface NormalizedRow {
+  readonly label: string;
+  readonly cells: readonly string[];
+  readonly highlight: boolean;
+}
+
+function isRowObject(row: ComparisonTableRow): row is ComparisonTableRowObject {
+  return !Array.isArray(row);
+}
+
+function normalizeRow(row: ComparisonTableRow): NormalizedRow {
+  if (isRowObject(row)) {
+    return {
+      label: row.label,
+      cells: row.cells,
+      highlight: Boolean(row.highlight),
+    };
+  }
+  const [first = '', ...rest] = row;
+  return { label: first, cells: rest, highlight: false };
+}
+
+const normalizedRows = rows.map(normalizeRow);
+const captionId = createStableId('zisso-table', caption);
+---
+
+<figure class="zisso-mdx-table-figure">
+  <div class="zisso-mdx-table-scroll" tabindex="0" role="region" aria-labelledby={captionId}>
+    <table class:list={['zisso-mdx-table', { 'zisso-mdx-table--compact': compact }]}>
+      <caption id={captionId} class="zisso-mdx-table__caption">
+        {caption}
+      </caption>
+      <thead>
+        <tr>
+          {headers.map((header, index) => (
+            <th
+              scope="col"
+              class:list={['zisso-mdx-table__th', { 'is-highlighted': highlightColumn === index }]}
+            >
+              {header}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {normalizedRows.map((row) => (
+          <tr class:list={['zisso-mdx-table__row', { 'is-highlighted-row': row.highlight }]}>
+            <th
+              scope="row"
+              class:list={[
+                'zisso-mdx-table__row-header',
+                { 'is-highlighted': highlightColumn === 0 },
+              ]}
+            >
+              {row.label}
+            </th>
+            {row.cells.map((cell, cellIndex) => (
+              <td
+                class:list={[
+                  'zisso-mdx-table__td',
+                  { 'is-highlighted': highlightColumn === cellIndex + 1 },
+                ]}
+              >
+                {cell}
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  {footnote && <figcaption class="zisso-mdx-table__footnote">{footnote}</figcaption>}
+</figure>
+
+<style>
+  .zisso-mdx-table-figure {
+    box-sizing: border-box;
+    max-width: 100%;
+    min-width: 0;
+    margin: var(--zisso-prose-block-margin) 0;
+  }
+
+  .zisso-mdx-table-scroll {
+    box-sizing: border-box;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border: 1px solid var(--zisso-color-border);
+    border-radius: var(--zisso-radius-lg);
+    background: var(--zisso-color-surface);
+  }
+
+  .zisso-mdx-table-scroll:focus-visible {
+    outline: var(--zisso-focus-ring-width) solid var(--zisso-color-focus);
+    outline-offset: var(--zisso-focus-ring-offset);
+  }
+
+  .zisso-mdx-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: var(--zisso-text-sm);
+    line-height: var(--zisso-leading-snug);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .zisso-mdx-table--compact {
+    font-size: var(--zisso-text-xs);
+  }
+
+  .zisso-mdx-table__caption {
+    padding: var(--zisso-space-3) var(--zisso-space-4);
+    text-align: left;
+    font-size: var(--zisso-text-xs);
+    font-weight: var(--zisso-weight-semibold);
+    color: var(--zisso-color-muted);
+    background: var(--zisso-color-surface-subtle);
+    border-bottom: 1px solid var(--zisso-color-border);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-table__th,
+  .zisso-mdx-table__row-header,
+  .zisso-mdx-table__td {
+    padding: var(--zisso-space-3) var(--zisso-space-4);
+    border-bottom: 1px solid var(--zisso-color-border);
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-table--compact .zisso-mdx-table__th,
+  .zisso-mdx-table--compact .zisso-mdx-table__row-header,
+  .zisso-mdx-table--compact .zisso-mdx-table__td {
+    padding: var(--zisso-space-2) var(--zisso-space-3);
+  }
+
+  .zisso-mdx-table__th {
+    font-size: var(--zisso-text-xs);
+    font-weight: var(--zisso-weight-semibold);
+    letter-spacing: 0.02em;
+    color: var(--zisso-color-ink);
+    background: var(--zisso-color-surface-subtle);
+    white-space: nowrap;
+  }
+
+  .zisso-mdx-table__row:last-child .zisso-mdx-table__row-header,
+  .zisso-mdx-table__row:last-child .zisso-mdx-table__td {
+    border-bottom: none;
+  }
+
+  .zisso-mdx-table__row-header {
+    font-weight: var(--zisso-weight-semibold);
+    color: var(--zisso-color-ink);
+    min-width: 8rem;
+  }
+
+  .zisso-mdx-table__td {
+    color: var(--zisso-color-ink-secondary);
+    min-width: 7.5rem;
+  }
+
+  .zisso-mdx-table__row:hover {
+    background: var(--zisso-color-surface-hover);
+  }
+
+  .zisso-mdx-table__row.is-highlighted-row {
+    background: var(--zisso-color-primary-subtle);
+  }
+
+  .zisso-mdx-table__th.is-highlighted,
+  .zisso-mdx-table__row-header.is-highlighted,
+  .zisso-mdx-table__td.is-highlighted {
+    background: color-mix(in srgb, var(--zisso-color-primary) 8%, var(--zisso-color-surface));
+  }
+
+  .zisso-mdx-table__th.is-highlighted {
+    color: var(--zisso-color-primary-text);
+  }
+
+  .zisso-mdx-table__footnote {
+    margin-top: var(--zisso-space-2);
+    font-size: var(--zisso-text-xs);
+    line-height: var(--zisso-leading-snug);
+    color: var(--zisso-color-muted);
+    overflow-wrap: anywhere;
+  }
+</style>

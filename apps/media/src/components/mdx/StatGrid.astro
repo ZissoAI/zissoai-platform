@@ -1,0 +1,89 @@
+---
+import MetricCard from './MetricCard.astro';
+import type { StatGridProps } from './types';
+import { createStableId } from './utils';
+
+type Props = StatGridProps;
+
+const { columns = 3, title, description, items = [] } = Astro.props;
+const headingId = title ? createStableId('zisso-stat-grid', title) : undefined;
+const hasSlot = Astro.slots.has('default');
+---
+
+<section
+  class="zisso-mdx-stat-section"
+  aria-labelledby={headingId}
+  aria-label={headingId ? undefined : '指標一覧'}
+>
+  {(title || description) && (
+    <div class="zisso-mdx-stat-section__header">
+      {title && (
+        <h3 id={headingId} class="zisso-mdx-stat-section__title">
+          {title}
+        </h3>
+      )}
+      {description && <p class="zisso-mdx-stat-section__desc">{description}</p>}
+    </div>
+  )}
+
+  <div class:list={['zisso-mdx-stat-grid', `zisso-mdx-stat-grid--cols-${columns}`]}>
+    {items.map((metric) => (
+      <MetricCard {...metric} />
+    ))}
+    {hasSlot && <slot />}
+  </div>
+</section>
+
+<style>
+  .zisso-mdx-stat-section {
+    box-sizing: border-box;
+    max-width: 100%;
+    min-width: 0;
+    margin-block: var(--zisso-prose-block-margin);
+  }
+
+  .zisso-mdx-stat-section__header {
+    margin-bottom: var(--zisso-space-3);
+  }
+
+  .zisso-mdx-stat-section__title {
+    margin: 0;
+    font-size: var(--zisso-text-base);
+    font-weight: var(--zisso-weight-semibold);
+    color: var(--zisso-color-ink);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-stat-section__desc {
+    margin: var(--zisso-space-1) 0 0;
+    font-size: var(--zisso-text-xs);
+    color: var(--zisso-color-muted);
+    line-height: var(--zisso-leading-snug);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-stat-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--zisso-space-4);
+    align-items: stretch;
+  }
+
+  @media (min-width: 560px) {
+    .zisso-mdx-stat-grid--cols-2,
+    .zisso-mdx-stat-grid--cols-3,
+    .zisso-mdx-stat-grid--cols-4 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 900px) {
+    .zisso-mdx-stat-grid--cols-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .zisso-mdx-stat-grid--cols-4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+</style>

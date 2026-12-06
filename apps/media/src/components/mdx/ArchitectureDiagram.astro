@@ -1,0 +1,333 @@
+---
+import type { ArchitectureDiagramProps, ArchitectureNodeKind } from './types';
+import { createStableId } from './utils';
+
+type Props = ArchitectureDiagramProps;
+
+const { title, caption, alt, layers = [], flows = [] } = Astro.props;
+
+const KIND_LABELS: Record<ArchitectureNodeKind, string> = {
+  client: 'Client',
+  service: 'Service',
+  ai: 'AI',
+  data: 'Data',
+  security: 'Security',
+  external: 'External',
+};
+
+const headingId = createStableId('zisso-arch', title);
+const hasSlot = Astro.slots.has('default');
+---
+
+<figure class="zisso-mdx-arch" aria-labelledby={headingId}>
+  <div class="zisso-mdx-arch__header">
+    <span class="zisso-mdx-arch__eyebrow">ARCHITECTURE</span>
+    <p id={headingId} class="zisso-mdx-arch__title">
+      {title}
+    </p>
+    {alt && <p class="zisso-mdx-arch__sr-alt">{alt}</p>}
+  </div>
+
+  {hasSlot && (
+    <div class="zisso-mdx-arch__visual" tabindex="0" role="region" aria-label={`${title} 図解`}>
+      <slot />
+    </div>
+  )}
+
+  {layers.length > 0 && (
+    <div class="zisso-mdx-arch__layers">
+      {layers.map((layer, layerIndex) => (
+        <div class="zisso-mdx-arch__layer-wrap">
+          <div class="zisso-mdx-arch__layer">
+            <div class="zisso-mdx-arch__layer-head">
+              <p class="zisso-mdx-arch__layer-name">{layer.name}</p>
+              {layer.description && <p class="zisso-mdx-arch__layer-desc">{layer.description}</p>}
+            </div>
+            <ul class="zisso-mdx-arch__nodes">
+              {layer.nodes.map((node) => {
+                const kind = node.kind ?? 'service';
+                return (
+                  <li class:list={['zisso-mdx-arch__node', `zisso-mdx-arch__node--${kind}`]}>
+                    <span class="zisso-mdx-arch__node-kind">{KIND_LABELS[kind]}</span>
+                    <span class="zisso-mdx-arch__node-label">{node.label}</span>
+                    {node.role && <span class="zisso-mdx-arch__node-role">{node.role}</span>}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+          {layerIndex < layers.length - 1 && (
+            <div class="zisso-mdx-arch__connector" aria-hidden="true">
+              ↕
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  )}
+
+  {flows.length > 0 && (
+    <div class="zisso-mdx-arch__flows">
+      <p class="zisso-mdx-arch__flows-title">データ・制御フロー</p>
+      <ol class="zisso-mdx-arch__flows-list">
+        {flows.map((flow) => (
+          <li class="zisso-mdx-arch__flow-item">
+            <span class="zisso-mdx-arch__flow-node">{flow.from}</span>
+            <span class="zisso-mdx-arch__flow-arrow" aria-hidden="true">
+              →
+            </span>
+            <span class="zisso-mdx-arch__flow-node">{flow.to}</span>
+            {flow.label && <span class="zisso-mdx-arch__flow-label">({flow.label})</span>}
+          </li>
+        ))}
+      </ol>
+    </div>
+  )}
+
+  {caption && <figcaption class="zisso-mdx-arch__caption">{caption}</figcaption>}
+</figure>
+
+<style>
+  .zisso-mdx-arch {
+    box-sizing: border-box;
+    max-width: 100%;
+    min-width: 0;
+    margin: var(--zisso-prose-block-margin) 0;
+    padding: var(--zisso-space-5);
+    border: 1px solid var(--zisso-color-border);
+    border-radius: var(--zisso-radius-lg);
+    background: var(--zisso-color-surface);
+  }
+
+  .zisso-mdx-arch__header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    margin-bottom: var(--zisso-space-4);
+  }
+
+  .zisso-mdx-arch__eyebrow {
+    font-family: var(--zisso-font-mono);
+    font-size: var(--zisso-text-xs);
+    font-weight: var(--zisso-weight-semibold);
+    letter-spacing: var(--zisso-tracking-wide);
+    color: var(--zisso-color-muted);
+  }
+
+  .zisso-mdx-arch__title {
+    margin: 0;
+    font-size: var(--zisso-text-base);
+    font-weight: var(--zisso-weight-semibold);
+    color: var(--zisso-color-ink);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-arch__sr-alt {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .zisso-mdx-arch__visual {
+    max-width: 100%;
+    overflow-x: auto;
+    padding: var(--zisso-space-4);
+    border: 1px solid var(--zisso-color-border);
+    border-radius: var(--zisso-radius-md);
+    background: var(--zisso-color-canvas);
+    margin-bottom: var(--zisso-space-4);
+  }
+
+  .zisso-mdx-arch__visual:last-child {
+    margin-bottom: 0;
+  }
+
+  .zisso-mdx-arch__visual :global(svg),
+  .zisso-mdx-arch__visual :global(img) {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin-inline: auto;
+  }
+
+  .zisso-mdx-arch__layers {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-2);
+  }
+
+  .zisso-mdx-arch__layer-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-2);
+  }
+
+  .zisso-mdx-arch__layer {
+    padding: var(--zisso-space-4);
+    border: 1px solid var(--zisso-color-border);
+    border-radius: var(--zisso-radius-md);
+    background: var(--zisso-color-surface-subtle);
+  }
+
+  .zisso-mdx-arch__layer-head {
+    margin-bottom: var(--zisso-space-3);
+  }
+
+  .zisso-mdx-arch__layer-name {
+    margin: 0;
+    font-size: var(--zisso-text-xs);
+    font-weight: var(--zisso-weight-semibold);
+    letter-spacing: 0.03em;
+    color: var(--zisso-color-ink);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-arch__layer-desc {
+    margin: 0.125rem 0 0;
+    font-size: var(--zisso-text-xs);
+    color: var(--zisso-color-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-arch__nodes {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr));
+    gap: var(--zisso-space-3);
+  }
+
+  .zisso-mdx-arch__node {
+    box-sizing: border-box;
+    min-width: 0;
+    padding: var(--zisso-space-3);
+    border: 1px solid var(--zisso-color-border-strong);
+    border-top-width: 2px;
+    border-radius: var(--zisso-radius-md);
+    background: var(--zisso-color-surface);
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .zisso-mdx-arch__node--client {
+    border-top-color: var(--zisso-color-primary);
+  }
+
+  .zisso-mdx-arch__node--ai {
+    border-top-color: var(--zisso-color-accent);
+  }
+
+  .zisso-mdx-arch__node--security {
+    border-top-color: var(--zisso-color-warning);
+  }
+
+  .zisso-mdx-arch__node--data {
+    border-top-color: var(--zisso-color-ink-secondary);
+  }
+
+  .zisso-mdx-arch__node--external {
+    border-top-color: var(--zisso-color-muted);
+    border-style: dashed;
+    border-top-style: solid;
+  }
+
+  .zisso-mdx-arch__node-kind {
+    font-family: var(--zisso-font-mono);
+    font-size: 0.6875rem;
+    font-weight: var(--zisso-weight-semibold);
+    letter-spacing: 0.04em;
+    color: var(--zisso-color-muted);
+    text-transform: uppercase;
+  }
+
+  .zisso-mdx-arch__node-label {
+    font-size: var(--zisso-text-sm);
+    font-weight: var(--zisso-weight-semibold);
+    color: var(--zisso-color-ink);
+    line-height: var(--zisso-leading-snug);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-arch__node-role {
+    font-size: var(--zisso-text-xs);
+    color: var(--zisso-color-muted);
+    line-height: var(--zisso-leading-snug);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-arch__connector {
+    text-align: center;
+    font-size: var(--zisso-text-sm);
+    color: var(--zisso-color-muted);
+    line-height: 1;
+  }
+
+  .zisso-mdx-arch__flows {
+    margin-top: var(--zisso-space-4);
+    padding-top: var(--zisso-space-3);
+    border-top: 1px solid var(--zisso-color-border);
+  }
+
+  .zisso-mdx-arch__flows-title {
+    margin: 0 0 var(--zisso-space-2);
+    font-size: var(--zisso-text-xs);
+    font-weight: var(--zisso-weight-semibold);
+    color: var(--zisso-color-muted);
+  }
+
+  .zisso-mdx-arch__flows-list {
+    margin: 0;
+    padding-left: var(--zisso-space-5);
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-1);
+    font-size: var(--zisso-text-xs);
+    color: var(--zisso-color-ink-secondary);
+  }
+
+  .zisso-mdx-arch__flow-item {
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-arch__flow-node {
+    font-family: var(--zisso-font-mono);
+    font-weight: var(--zisso-weight-semibold);
+    color: var(--zisso-color-ink);
+  }
+
+  .zisso-mdx-arch__flow-arrow {
+    margin-inline: 0.25rem;
+    color: var(--zisso-color-primary-text);
+  }
+
+  .zisso-mdx-arch__flow-label {
+    margin-left: 0.25rem;
+    color: var(--zisso-color-muted);
+  }
+
+  .zisso-mdx-arch__caption {
+    margin-top: var(--zisso-space-3);
+    font-size: var(--zisso-text-xs);
+    line-height: var(--zisso-leading-snug);
+    color: var(--zisso-color-muted);
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 479px) {
+    .zisso-mdx-arch {
+      padding: var(--zisso-space-4);
+    }
+
+    .zisso-mdx-arch__layer {
+      padding: var(--zisso-space-3);
+    }
+  }
+</style>

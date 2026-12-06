@@ -1,0 +1,194 @@
+---
+import StatusBadge from '@zissoai/ui/StatusBadge.astro';
+import type { StatusBadgeTone } from '@zissoai/ui';
+import type { TimelineItemStatus, TimelineProps } from './types';
+import { createStableId, formatDisplayDate } from './utils';
+
+type Props = TimelineProps;
+
+const { title, items } = Astro.props;
+
+const STATUS_META: Record<
+  TimelineItemStatus,
+  { readonly label: string; readonly tone: StatusBadgeTone }
+> = {
+  completed: { label: '完了', tone: 'accent' },
+  current: { label: '進行中', tone: 'primary' },
+  planned: { label: '予定', tone: 'neutral' },
+};
+
+const headingId = title ? createStableId('zisso-timeline', title) : undefined;
+---
+
+<section
+  class="zisso-mdx-timeline"
+  aria-labelledby={headingId}
+  aria-label={headingId ? undefined : 'タイムライン'}
+>
+  {title && (
+    <h3 id={headingId} class="zisso-mdx-timeline__title">
+      {title}
+    </h3>
+  )}
+
+  <ol class="zisso-mdx-timeline__list">
+    {items.map((item) => {
+      const displayDate = formatDisplayDate(item.date);
+      const statusMeta = item.status ? STATUS_META[item.status] : null;
+      return (
+        <li
+          class:list={[
+            'zisso-mdx-timeline__item',
+            item.status ? `zisso-mdx-timeline__item--${item.status}` : undefined,
+          ]}
+        >
+          <span class="zisso-mdx-timeline__marker" aria-hidden="true" />
+          <div class="zisso-mdx-timeline__content">
+            <div class="zisso-mdx-timeline__head">
+              {displayDate && (
+                <span class="zisso-mdx-timeline__date">
+                  {displayDate.iso ? (
+                    <time datetime={displayDate.iso}>{displayDate.label}</time>
+                  ) : (
+                    displayDate.label
+                  )}
+                </span>
+              )}
+              {statusMeta && <StatusBadge label={statusMeta.label} tone={statusMeta.tone} />}
+            </div>
+            <p class="zisso-mdx-timeline__item-title">{item.title}</p>
+            {item.description && <p class="zisso-mdx-timeline__item-desc">{item.description}</p>}
+            {item.meta && <p class="zisso-mdx-timeline__item-meta">{item.meta}</p>}
+          </div>
+        </li>
+      );
+    })}
+  </ol>
+</section>
+
+<style>
+  .zisso-mdx-timeline {
+    box-sizing: border-box;
+    max-width: 100%;
+    min-width: 0;
+    margin-block: var(--zisso-prose-block-margin);
+    padding: var(--zisso-space-5);
+    border: 1px solid var(--zisso-color-border);
+    border-radius: var(--zisso-radius-lg);
+    background: var(--zisso-color-surface);
+  }
+
+  .zisso-mdx-timeline__title {
+    margin: 0 0 var(--zisso-space-4);
+    font-size: var(--zisso-text-base);
+    font-weight: var(--zisso-weight-semibold);
+    color: var(--zisso-color-ink);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-timeline__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .zisso-mdx-timeline__item {
+    position: relative;
+    padding-left: var(--zisso-space-6);
+    padding-bottom: var(--zisso-space-5);
+    min-width: 0;
+  }
+
+  .zisso-mdx-timeline__item:last-child {
+    padding-bottom: 0;
+  }
+
+  .zisso-mdx-timeline__item::before {
+    content: '';
+    position: absolute;
+    left: 0.4375rem;
+    top: 0.5rem;
+    bottom: 0;
+    width: 2px;
+    background: var(--zisso-color-border-strong);
+  }
+
+  .zisso-mdx-timeline__item:last-child::before {
+    display: none;
+  }
+
+  .zisso-mdx-timeline__marker {
+    position: absolute;
+    left: 0.125rem;
+    top: 0.3125rem;
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: var(--zisso-radius-full);
+    border: 2px solid var(--zisso-color-primary);
+    background: var(--zisso-color-surface);
+    box-sizing: border-box;
+  }
+
+  .zisso-mdx-timeline__item--completed .zisso-mdx-timeline__marker {
+    border-color: var(--zisso-color-accent);
+    background: var(--zisso-color-accent);
+  }
+
+  .zisso-mdx-timeline__item--current .zisso-mdx-timeline__marker {
+    border-color: var(--zisso-color-primary);
+    background: var(--zisso-color-primary);
+  }
+
+  .zisso-mdx-timeline__item--planned .zisso-mdx-timeline__marker {
+    border-color: var(--zisso-color-muted);
+    background: var(--zisso-color-surface);
+  }
+
+  .zisso-mdx-timeline__content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-1);
+    min-width: 0;
+  }
+
+  .zisso-mdx-timeline__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--zisso-space-2);
+  }
+
+  .zisso-mdx-timeline__date {
+    font-family: var(--zisso-font-mono);
+    font-size: var(--zisso-text-xs);
+    font-weight: var(--zisso-weight-semibold);
+    color: var(--zisso-color-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .zisso-mdx-timeline__item-title {
+    margin: 0;
+    font-size: var(--zisso-text-sm);
+    font-weight: var(--zisso-weight-semibold);
+    line-height: var(--zisso-leading-snug);
+    color: var(--zisso-color-ink);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-timeline__item-desc {
+    margin: 0;
+    font-size: var(--zisso-text-sm);
+    line-height: var(--zisso-leading-normal);
+    color: var(--zisso-color-ink-secondary);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-timeline__item-meta {
+    margin: 0;
+    font-size: var(--zisso-text-xs);
+    color: var(--zisso-color-muted);
+    overflow-wrap: anywhere;
+  }
+</style>

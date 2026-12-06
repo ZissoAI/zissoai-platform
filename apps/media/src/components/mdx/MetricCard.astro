@@ -1,0 +1,194 @@
+---
+import StatusBadge from '@zissoai/ui/StatusBadge.astro';
+import type { MetricCardProps } from './types';
+import { formatDisplayDate, getMeasurementMeta } from './utils';
+
+type Props = MetricCardProps;
+
+const {
+  label,
+  value,
+  measurementType,
+  unit,
+  delta,
+  deltaTone = 'neutral',
+  baseline,
+  methodology,
+  measuredAt,
+  source,
+} = Astro.props;
+
+const measurementMeta = getMeasurementMeta(measurementType);
+const measuredDate = formatDisplayDate(measuredAt);
+const hasFooterMeta = Boolean(baseline || methodology || measuredDate || source);
+---
+
+<article class="zisso-mdx-metric" data-measurement-type={measurementType}>
+  <div class="zisso-mdx-metric__top">
+    <p class="zisso-mdx-metric__label">{label}</p>
+    <StatusBadge label={measurementMeta.label} tone={measurementMeta.tone} />
+  </div>
+
+  <div class="zisso-mdx-metric__value-row">
+    <p class="zisso-mdx-metric__value">
+      <span>{value}</span>
+      {unit && <span class="zisso-mdx-metric__unit">{unit}</span>}
+    </p>
+    {delta && (
+      <span class:list={['zisso-mdx-metric__delta', `zisso-mdx-metric__delta--${deltaTone}`]}>
+        {delta}
+      </span>
+    )}
+  </div>
+
+  {hasFooterMeta && (
+    <dl class="zisso-mdx-metric__meta">
+      {baseline && (
+        <div class="zisso-mdx-metric__meta-row">
+          <dt>基準</dt>
+          <dd>{baseline}</dd>
+        </div>
+      )}
+      {methodology && (
+        <div class="zisso-mdx-metric__meta-row">
+          <dt>算出・計測方法</dt>
+          <dd>{methodology}</dd>
+        </div>
+      )}
+      {measuredDate && (
+        <div class="zisso-mdx-metric__meta-row">
+          <dt>確認日</dt>
+          <dd>
+            {measuredDate.iso ? (
+              <time datetime={measuredDate.iso}>{measuredDate.label}</time>
+            ) : (
+              measuredDate.label
+            )}
+          </dd>
+        </div>
+      )}
+      {source && (
+        <div class="zisso-mdx-metric__meta-row">
+          <dt>出典</dt>
+          <dd>{source}</dd>
+        </div>
+      )}
+    </dl>
+  )}
+</article>
+
+<style>
+  .zisso-mdx-metric {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-3);
+    height: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: var(--zisso-space-4) var(--zisso-space-5);
+    border: 1px solid var(--zisso-color-border);
+    border-radius: var(--zisso-radius-lg);
+    background: var(--zisso-color-surface);
+  }
+
+  .zisso-mdx-metric__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--zisso-space-2);
+  }
+
+  .zisso-mdx-metric__label {
+    margin: 0;
+    font-size: var(--zisso-text-xs);
+    font-weight: var(--zisso-weight-semibold);
+    color: var(--zisso-color-muted);
+    line-height: var(--zisso-leading-snug);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-metric__value-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--zisso-space-2);
+    min-width: 0;
+  }
+
+  .zisso-mdx-metric__value {
+    margin: 0;
+    font-size: var(--zisso-text-2xl);
+    font-weight: var(--zisso-weight-bold);
+    line-height: var(--zisso-leading-tight);
+    letter-spacing: var(--zisso-tracking-tight);
+    color: var(--zisso-color-ink);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-metric__unit {
+    margin-left: 0.25rem;
+    font-size: var(--zisso-text-sm);
+    font-weight: var(--zisso-weight-medium);
+    color: var(--zisso-color-muted);
+  }
+
+  .zisso-mdx-metric__delta {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.125rem 0.4375rem;
+    border-radius: var(--zisso-radius-sm);
+    font-family: var(--zisso-font-mono);
+    font-size: var(--zisso-text-xs);
+    font-weight: var(--zisso-weight-semibold);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .zisso-mdx-metric__delta--positive {
+    background: var(--zisso-color-accent-subtle);
+    color: var(--zisso-color-accent-text);
+  }
+
+  .zisso-mdx-metric__delta--negative {
+    background: var(--zisso-color-danger-subtle);
+    color: var(--zisso-color-danger);
+  }
+
+  .zisso-mdx-metric__delta--neutral {
+    background: var(--zisso-color-surface-subtle);
+    color: var(--zisso-color-ink-secondary);
+  }
+
+  .zisso-mdx-metric__meta {
+    margin: auto 0 0;
+    padding-top: var(--zisso-space-3);
+    border-top: 1px solid var(--zisso-color-border);
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-1);
+    font-size: var(--zisso-text-xs);
+    line-height: var(--zisso-leading-snug);
+  }
+
+  .zisso-mdx-metric__meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem var(--zisso-space-2);
+    min-width: 0;
+  }
+
+  .zisso-mdx-metric__meta-row dt {
+    font-weight: var(--zisso-weight-semibold);
+    color: var(--zisso-color-muted);
+    flex-shrink: 0;
+  }
+
+  .zisso-mdx-metric__meta-row dd {
+    margin: 0;
+    color: var(--zisso-color-ink-secondary);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+</style>

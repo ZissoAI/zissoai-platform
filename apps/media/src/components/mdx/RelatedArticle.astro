@@ -1,0 +1,191 @@
+---
+import { ensureTrailingSlashPath } from '@zissoai/site-config';
+import RelatedContentCard from '@zissoai/ui/RelatedContentCard.astro';
+import StatusBadge from '@zissoai/ui/StatusBadge.astro';
+import type { RelatedArticleProps } from './types';
+import { formatDisplayDate, isExternalHref, toSafeHref } from './utils';
+
+type Props = RelatedArticleProps;
+
+const {
+  title,
+  description,
+  slug,
+  href,
+  categoryLabel,
+  publishedAt,
+  readingTimeMinutes,
+  locale = 'ja',
+} = Astro.props;
+
+const cleanSlug = slug?.replace(/^\/+|\/+$/g, '');
+const defaultArticleHref = cleanSlug
+  ? ensureTrailingSlashPath(
+      locale === 'en' ? `/en/articles/${cleanSlug}/` : `/articles/${cleanSlug}/`,
+    )
+  : '/articles/';
+const resolvedHref = toSafeHref(href) ?? defaultArticleHref;
+const external = isExternalHref(resolvedHref);
+const publishedDate = formatDisplayDate(publishedAt);
+const hasRichMeta = Boolean(
+  categoryLabel || publishedDate || typeof readingTimeMinutes === 'number',
+);
+---
+
+<div class="zisso-mdx-related-article">
+  {hasRichMeta ? (
+    <article class="zisso-mdx-article-ref">
+      <div class="zisso-mdx-article-ref__top">
+        <span class="zisso-mdx-article-ref__eyebrow">関連記事</span>
+        {categoryLabel && <StatusBadge label={categoryLabel} tone="primary" />}
+      </div>
+
+      <h3 class="zisso-mdx-article-ref__title">
+        <a
+          href={resolvedHref}
+          class="zisso-mdx-article-ref__link"
+          target={external ? '_blank' : undefined}
+          rel={external ? 'noopener noreferrer' : undefined}
+        >
+          <span>{title}</span>
+          {external && (
+            <span class="zisso-mdx-article-ref__ext" aria-hidden="true">
+              ↗
+            </span>
+          )}
+        </a>
+      </h3>
+
+      <p class="zisso-mdx-article-ref__desc">{description}</p>
+
+      {(publishedDate || typeof readingTimeMinutes === 'number') && (
+        <div class="zisso-mdx-article-ref__meta">
+          {publishedDate && (
+            <span>
+              {publishedDate.iso ? (
+                <time datetime={publishedDate.iso}>{publishedDate.label}</time>
+              ) : (
+                publishedDate.label
+              )}
+            </span>
+          )}
+          {publishedDate && typeof readingTimeMinutes === 'number' && (
+            <span aria-hidden="true">·</span>
+          )}
+          {typeof readingTimeMinutes === 'number' && <span>約{readingTimeMinutes}分</span>}
+        </div>
+      )}
+    </article>
+  ) : (
+    <RelatedContentCard
+      eyebrow="関連記事"
+      title={title}
+      description={description}
+      href={resolvedHref}
+      external={external}
+    />
+  )}
+</div>
+
+<style>
+  .zisso-mdx-related-article {
+    box-sizing: border-box;
+    max-width: 100%;
+    min-width: 0;
+    margin-block: var(--zisso-prose-block-margin);
+  }
+
+  .zisso-mdx-article-ref {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-2);
+    padding: var(--zisso-space-5);
+    border: 1px solid var(--zisso-color-border);
+    border-radius: var(--zisso-radius-lg);
+    background: var(--zisso-color-surface);
+    transition:
+      border-color var(--zisso-duration-fast) var(--zisso-ease-standard),
+      box-shadow var(--zisso-duration-fast) var(--zisso-ease-standard);
+  }
+
+  .zisso-mdx-article-ref:hover {
+    border-color: var(--zisso-color-border-strong);
+    box-shadow: var(--zisso-shadow-sm);
+  }
+
+  .zisso-mdx-article-ref__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--zisso-space-2);
+  }
+
+  .zisso-mdx-article-ref__eyebrow {
+    font-size: var(--zisso-text-xs);
+    font-weight: var(--zisso-weight-semibold);
+    letter-spacing: 0.03em;
+    color: var(--zisso-color-primary-text);
+  }
+
+  .zisso-mdx-article-ref__title {
+    margin: 0;
+    font-size: var(--zisso-text-base);
+    font-weight: var(--zisso-weight-semibold);
+    line-height: var(--zisso-leading-snug);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-article-ref__link {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--zisso-space-1);
+    color: var(--zisso-color-ink);
+    text-decoration: none;
+  }
+
+  .zisso-mdx-article-ref__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--zisso-radius-lg);
+  }
+
+  .zisso-mdx-article-ref__link:hover {
+    color: var(--zisso-color-primary-text);
+  }
+
+  .zisso-mdx-article-ref__link:focus-visible {
+    outline: var(--zisso-focus-ring-width) solid var(--zisso-color-focus);
+    outline-offset: var(--zisso-focus-ring-offset);
+    border-radius: var(--zisso-radius-sm);
+  }
+
+  .zisso-mdx-article-ref__ext {
+    font-size: var(--zisso-text-xs);
+    color: var(--zisso-color-muted);
+    flex-shrink: 0;
+  }
+
+  .zisso-mdx-article-ref__desc {
+    margin: 0;
+    font-size: var(--zisso-text-sm);
+    line-height: var(--zisso-leading-normal);
+    color: var(--zisso-color-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-article-ref__meta {
+    margin-top: var(--zisso-space-1);
+    padding-top: var(--zisso-space-2);
+    border-top: 1px solid var(--zisso-color-border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--zisso-space-2);
+    font-size: var(--zisso-text-xs);
+    color: var(--zisso-color-muted);
+    font-variant-numeric: tabular-nums;
+  }
+</style>

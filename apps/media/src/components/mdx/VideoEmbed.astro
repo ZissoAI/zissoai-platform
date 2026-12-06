@@ -1,0 +1,354 @@
+---
+import type { VideoEmbedProps, VideoProvider } from './types';
+import { toSafeExternalUrl, toSafeHref, toSafeHttpsUrl } from './utils';
+
+type Props = VideoEmbedProps;
+
+const {
+  title,
+  provider = 'youtube',
+  videoId,
+  embedUrl,
+  externalUrl,
+  posterSrc,
+  posterAlt,
+  caption,
+  duration,
+  privacyNotice = '再生ボタンをクリックすると外部動画プレーヤーが読み込まれます。クリックするまで外部サービスへの通信は発生しません。',
+} = Astro.props;
+
+function resolveEmbedTarget(
+  prov: VideoProvider,
+  id?: string,
+  customUrl?: string,
+): { readonly embed: string | null; readonly external: string | null; readonly label: string } {
+  const cleanId = id?.trim() ?? '';
+
+  if (prov === 'youtube' && /^[a-zA-Z0-9_-]{6,20}$/.test(cleanId)) {
+    return {
+      embed: `https://www.youtube-nocookie.com/embed/${cleanId}?rel=0`,
+      external: `https://www.youtube.com/watch?v=${cleanId}`,
+      label: 'YouTube (Privacy-Enhanced)',
+    };
+  }
+
+  if (prov === 'vimeo' && /^\d{4,16}$/.test(cleanId)) {
+    return {
+      embed: `https://player.vimeo.com/video/${cleanId}?dnt=1`,
+      external: `https://vimeo.com/${cleanId}`,
+      label: 'Vimeo (Do Not Track)',
+    };
+  }
+
+  const safeCustom = toSafeHttpsUrl(customUrl);
+  return {
+    embed: safeCustom,
+    external: safeCustom,
+    label: prov === 'youtube' ? 'YouTube' : prov === 'vimeo' ? 'Vimeo' : '外部動画',
+  };
+}
+
+const resolved = resolveEmbedTarget(provider, videoId, embedUrl);
+const safeExternal = toSafeExternalUrl(externalUrl) ?? resolved.external;
+const safePoster = toSafeHref(posterSrc);
+---
+
+<figure
+  class="zisso-mdx-video"
+  data-zisso-video-embed
+  data-embed-url={resolved.embed ?? ''}
+  data-embed-title={title}
+>
+  <div class="zisso-mdx-video__stage" data-zisso-video-stage>
+    {safePoster && (
+      <img
+        src={safePoster}
+        alt={posterAlt ?? `${title} のプレビュー画像`}
+        width="1280"
+        height="720"
+        loading="lazy"
+        decoding="async"
+        class="zisso-mdx-video__poster"
+      />
+    )}
+
+    <div class="zisso-mdx-video__facade">
+      <div class="zisso-mdx-video__badges">
+        <span class="zisso-mdx-video__provider">{resolved.label}</span>
+        {duration && <span class="zisso-mdx-video__duration">{duration}</span>}
+      </div>
+
+      <p class="zisso-mdx-video__title">{title}</p>
+
+      <div class="zisso-mdx-video__actions">
+        {resolved.embed ? (
+          <button
+            type="button"
+            class="zisso-mdx-video__play"
+            data-zisso-video-trigger
+            aria-label={`${title} を読み込んで再生する`}
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <polygon points="6 3 20 12 6 21 6 3" />
+            </svg>
+            <span>動画を読み込んで再生</span>
+          </button>
+        ) : (
+          <p class="zisso-mdx-video__unavailable">埋め込みURLが未設定または無効です。</p>
+        )}
+
+        {safeExternal && (
+          <a
+            href={safeExternal}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="zisso-mdx-video__external"
+          >
+            <span>外部サイトで開く</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        )}
+      </div>
+
+      <p class="zisso-mdx-video__privacy">{privacyNotice}</p>
+    </div>
+  </div>
+
+  <span class="zisso-mdx-video__sr-status" role="status" aria-live="polite" data-zisso-video-live />
+
+  {caption && <figcaption class="zisso-mdx-video__caption">{caption}</figcaption>}
+</figure>
+
+<script>
+  function isAllowedEmbedUrl(raw: string): boolean {
+    try {
+      const parsed = new URL(raw);
+      return parsed.protocol === 'https:';
+    } catch {
+      return false;
+    }
+  }
+
+  function initVideoEmbeds(): void {
+    const embeds = document.querySelectorAll<HTMLElement>('[data-zisso-video-embed]');
+    embeds.forEach((embed) => {
+      if (embed.dataset.zissoVideoBound === 'true') return;
+      embed.dataset.zissoVideoBound = 'true';
+
+      const trigger = embed.querySelector<HTMLButtonElement>('[data-zisso-video-trigger]');
+      const stage = embed.querySelector<HTMLElement>('[data-zisso-video-stage]');
+      const liveEl = embed.querySelector<HTMLElement>('[data-zisso-video-live]');
+      const url = embed.dataset.embedUrl ?? '';
+      const title = embed.dataset.embedTitle ?? '埋め込み動画';
+
+      if (!trigger || !stage || !url) return;
+
+      trigger.addEventListener('click', () => {
+        if (!isAllowedEmbedUrl(url)) return;
+
+        const iframe = document.createElement('iframe');
+        iframe.src = url;
+        iframe.title = title;
+        iframe.className = 'zisso-mdx-video__iframe';
+        iframe.loading = 'eager';
+        iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+        iframe.allow =
+          'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+        iframe.allowFullscreen = true;
+
+        stage.dataset.loaded = 'true';
+        stage.replaceChildren(iframe);
+        if (liveEl) {
+          liveEl.textContent = `${title} の動画プレーヤーを読み込みました。`;
+        }
+      });
+    });
+  }
+
+  initVideoEmbeds();
+  document.addEventListener('astro:after-swap', initVideoEmbeds);
+</script>
+
+<style>
+  .zisso-mdx-video {
+    box-sizing: border-box;
+    max-width: 100%;
+    min-width: 0;
+    margin: var(--zisso-prose-block-margin) 0;
+  }
+
+  .zisso-mdx-video__stage {
+    position: relative;
+    width: 100%;
+    min-height: 15rem;
+    aspect-ratio: 16 / 9;
+    border: 1px solid var(--zisso-color-border);
+    border-radius: var(--zisso-radius-lg);
+    background: var(--zisso-color-surface-subtle);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .zisso-mdx-video__poster {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.22;
+  }
+
+  .zisso-mdx-video__facade {
+    position: relative;
+    z-index: 1;
+    box-sizing: border-box;
+    width: 100%;
+    padding: var(--zisso-space-5);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: var(--zisso-space-3);
+  }
+
+  .zisso-mdx-video__badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--zisso-space-2);
+  }
+
+  .zisso-mdx-video__provider,
+  .zisso-mdx-video__duration {
+    padding: 0.125rem 0.5rem;
+    border: 1px solid var(--zisso-color-border-strong);
+    border-radius: var(--zisso-radius-full);
+    background: var(--zisso-color-surface);
+    font-family: var(--zisso-font-mono);
+    font-size: var(--zisso-text-xs);
+    color: var(--zisso-color-ink-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .zisso-mdx-video__title {
+    margin: 0;
+    max-width: 36rem;
+    font-size: var(--zisso-text-base);
+    font-weight: var(--zisso-weight-semibold);
+    line-height: var(--zisso-leading-snug);
+    color: var(--zisso-color-ink);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-video__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--zisso-space-3);
+  }
+
+  .zisso-mdx-video__play {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--zisso-space-2);
+    min-height: 2.5rem;
+    padding: 0.5rem 1.125rem;
+    border: 1px solid var(--zisso-color-primary);
+    border-radius: var(--zisso-radius-md);
+    background: var(--zisso-color-primary);
+    color: var(--zisso-color-on-primary);
+    font-size: var(--zisso-text-sm);
+    font-weight: var(--zisso-weight-semibold);
+    cursor: pointer;
+    transition: background-color var(--zisso-duration-fast) var(--zisso-ease-standard);
+  }
+
+  .zisso-mdx-video__play:hover {
+    background: var(--zisso-color-primary-hover);
+  }
+
+  .zisso-mdx-video__external {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-height: 2.5rem;
+    padding: 0.5rem 0.875rem;
+    border: 1px solid var(--zisso-color-border-strong);
+    border-radius: var(--zisso-radius-md);
+    background: var(--zisso-color-surface);
+    color: var(--zisso-color-ink);
+    font-size: var(--zisso-text-xs);
+    font-weight: var(--zisso-weight-semibold);
+    text-decoration: none;
+  }
+
+  .zisso-mdx-video__external:hover {
+    border-color: var(--zisso-color-muted);
+    color: var(--zisso-color-primary-text);
+  }
+
+  .zisso-mdx-video__unavailable {
+    margin: 0;
+    font-size: var(--zisso-text-xs);
+    color: var(--zisso-color-warning);
+  }
+
+  .zisso-mdx-video__privacy {
+    margin: 0;
+    max-width: 34rem;
+    font-size: var(--zisso-text-xs);
+    line-height: var(--zisso-leading-snug);
+    color: var(--zisso-color-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-mdx-video__stage :global(.zisso-mdx-video__iframe) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  .zisso-mdx-video__sr-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .zisso-mdx-video__caption {
+    margin-top: var(--zisso-space-2);
+    font-size: var(--zisso-text-xs);
+    line-height: var(--zisso-leading-snug);
+    color: var(--zisso-color-muted);
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 479px) {
+    .zisso-mdx-video__stage {
+      aspect-ratio: auto;
+      min-height: 16rem;
+    }
+
+    .zisso-mdx-video__stage[data-loaded='true'] {
+      aspect-ratio: 16 / 9;
+      min-height: 0;
+    }
+
+    .zisso-mdx-video__facade {
+      padding: var(--zisso-space-4);
+    }
+  }
+</style>

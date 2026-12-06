@@ -1,0 +1,12 @@
+---
+import Callout from './Callout.astro';
+import type { WarningProps } from './types';
+
+type Props = WarningProps;
+
+const { title = '注意', severity = 'warning' } = Astro.props;
+---
+
+<Callout variant={severity} title={title}>
+  <slot />
+</Callout>
