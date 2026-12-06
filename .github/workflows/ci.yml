@@ -1,0 +1,132 @@
+# ZissoAI Platform CI Workflow (MASTER_SPEC 23.2, 23.4)
+#
+# Covers all 16 required verification checks:
+#  1. pnpm install (--frozen-lockfile)
+#  2. TypeScript typecheck (pnpm check)
+#  3. Astro check (pnpm check)
+#  4. ESLint (pnpm lint)
+#  5. Prettier (pnpm format:check)
+#  6. Unit tests (pnpm test)
+#  7. Content schema validation (pnpm validate:content)
+#  8. Secret & header/workspace security audit (pnpm audit:security)
+#  9. Dependency vulnerability audit (pnpm audit --audit-level=high)
+# 10. Media production build + Pagefind + CSP SHA-256 (pnpm build:media)
+# 11. Handbook production build + Pagefind + CSP SHA-256 (pnpm build:handbook)
+# 12. Internal link check (pnpm validate:links)
+# 13. Draft leakage sentinel & publication boundary check (pnpm validate:publication)
+# 14. Pagefind search verification (validate:publication + test:e2e)
+# 15. Playwright E2E suite (pnpm test:e2e)
+# 16. Accessibility check via axe-core (pnpm test:e2e)
+#
+# Monorepo Path-Awareness Note (MASTER_SPEC 23.4):
+# Changes under `packages/**`, `scripts/**`, `package.json`, `pnpm-lock.yaml`,
+# `pnpm-workspace.yaml`, or `tsconfig*.json` affect BOTH `@zissoai/media` and
+# `@zissoai/handbook`. Both apps are always built and verified on PRs and `main`
+# so cross-site contracts (`content-manifest.json`, shared UI, CSP headers) never drift.
+#
+# Security Boundary (MASTER_SPEC 19.4):
+# Production deployment (`wrangler deploy`) is intentionally excluded from CI.
+# Production releases require explicit human operator approval and execution.
+
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CI: true
+
+jobs:
+  quality-and-security:
+    name: Static Checks, Unit Tests & Security Audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm (from packageManager)
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js (from .nvmrc — Node 26)
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'pnpm'
+
+      - name: Install dependencies (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+
+      - name: TypeScript & Astro Check
+        run: pnpm check
+
+      - name: ESLint
+        run: pnpm lint
+
+      - name: Prettier format check
+        run: pnpm format:check
+
+      - name: Unit tests (Vitest)
+        run: pnpm test
+
+      - name: Content schema validation
+        run: pnpm validate:content
+
+      - name: Repository secret, header & workspace audit
+        run: pnpm audit:security
+
+      - name: Dependency vulnerability audit (high+)
+        run: pnpm audit --audit-level=high
+
+  build-verify-e2e:
+    name: Build, Publication Boundary, Pagefind, E2E & Accessibility
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm (from packageManager)
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js (from .nvmrc — Node 26)
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'pnpm'
+
+      - name: Install dependencies (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+
+      # Path-aware build steps: Media and Handbook build independently and share
+      # packages/* + scripts/generate-content-manifest.ts + scripts/generate-csp-headers.ts.
+      - name: Build ZissoAI Media (Astro + Pagefind + CSP SHA-256)
+        run: pnpm build:media
+
+      - name: Build ZissoAI Handbook (Starlight + Pagefind + CSP SHA-256)
+        run: pnpm build:handbook
+
+      - name: Internal link check
+        run: pnpm validate:links
+
+      - name: Draft leakage sentinel & publication boundary check
+        run: pnpm validate:publication
+
+      - name: Install Playwright Chromium browser
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Run Playwright E2E, Pagefind search & axe-core accessibility checks
+        run: pnpm test:e2e

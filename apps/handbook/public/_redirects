@@ -1,0 +1,6 @@
+# ZissoAI Handbook Redirect Table (Cloudflare Workers Static Assets / Pages compatible)
+# Format: <source-path> <destination-path-or-url> [status-code]
+# Trailing-slash policy: canonical routes always end with `/` (ADR-0003, Astro `trailingSlash: 'always'`).
+# Add verified Handbook document rename/move rules here to preserve permanent citations (MASTER_SPEC 15.5).
+# Example (disabled):
+# /old-section/old-doc/ /new-section/new-doc/ 301
