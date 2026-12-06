@@ -1,0 +1,31 @@
+// Cloudflare Workers with Static Assets configuration for ZissoAI Handbook (ADR-0003)
+// Build command: pnpm build:handbook
+// Output directory: ./dist (Starlight static output + Pagefind index + generated SHA-256 CSP _headers)
+// Production deployment requires explicit human operator approval (MASTER_SPEC 19.4, 23.4).
+{
+  "$schema": "https://developers.cloudflare.com/workers/wrangler/configuration/schema.json",
+  "name": "zissoai-handbook",
+  "compatibility_date": "2026-12-06",
+  "workers_dev": false,
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+    "html_handling": "force-trailing-slash"
+  },
+  "observability": {
+    "enabled": true
+  },
+  // Custom domain (handbook.zissoai.com) is attached in Cloudflare Dashboard after domain ownership
+  // and DNS zone hosting on Cloudflare are confirmed by the human operator.
+  "env": {
+    "preview": {
+      "name": "zissoai-handbook-preview",
+      "workers_dev": true,
+      "assets": {
+        "directory": "./dist",
+        "not_found_handling": "404-page",
+        "html_handling": "force-trailing-slash"
+      }
+    }
+  }
+}

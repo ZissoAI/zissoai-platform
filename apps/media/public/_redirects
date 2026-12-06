@@ -1,0 +1,6 @@
+# ZissoAI Media Redirect Table (Cloudflare Workers Static Assets / Pages compatible)
+# Format: <source-path> <destination-path-or-url> [status-code]
+# Trailing-slash policy: canonical routes always end with `/` (ADR-0003, Astro `trailingSlash: 'always'`).
+# Add verified legacy-site migration rules here once existing URL inventory is confirmed (MASTER_SPEC 15.5).
+# Example (disabled):
+# /legacy-blog/:slug /articles/:slug/ 301

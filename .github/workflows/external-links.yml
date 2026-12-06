@@ -1,0 +1,138 @@
+# Weekly External Link Health Check (MASTER_SPEC 23.2)
+#
+# Policy:
+# - Runs on a weekly schedule (and manual dispatch) rather than blocking pull requests,
+#   preventing transient third-party network outages or rate limits from causing false
+#   positives on PR merges.
+# - Retries each unique external URL with exponential backoff before reporting a failure.
+
+name: External Link Check
+
+on:
+  schedule:
+    # Every Monday at 02:00 UTC (11:00 JST)
+    - cron: '0 2 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: external-links-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check-external-links:
+    name: Verify External Links (Retry & Non-Blocking PR Policy)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm (from packageManager)
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js (from .nvmrc — Node 26)
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'pnpm'
+
+      - name: Install dependencies (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+
+      - name: Build Media and Handbook static outputs
+        run: pnpm build
+
+      - name: Check external links with retries
+        run: |
+          node --input-type=module <<'EOF'
+          import { existsSync, readdirSync, readFileSync } from 'node:fs';
+          import { resolve } from 'node:path';
+
+          const roots = ['apps/media/dist', 'apps/handbook/dist'];
+          const urlSet = new Set();
+          const skipHosts = new Set(['zissoai.com', 'handbook.zissoai.com', 'localhost', '127.0.0.1']);
+
+          function walkHtml(dir) {
+            if (!existsSync(dir)) return [];
+            const out = [];
+            for (const entry of readdirSync(dir, { withFileTypes: true })) {
+              const full = resolve(dir, entry.name);
+              if (entry.isDirectory()) out.push(...walkHtml(full));
+              else if (entry.isFile() && entry.name.endsWith('.html')) out.push(full);
+            }
+            return out;
+          }
+
+          for (const relRoot of roots) {
+            for (const htmlFile of walkHtml(resolve(relRoot))) {
+              const html = readFileSync(htmlFile, 'utf-8');
+              for (const match of html.matchAll(/href="(https?:\/\/[^"#]+)"/gi)) {
+                const rawUrl = match[1];
+                try {
+                  const parsed = new URL(rawUrl);
+                  if (!skipHosts.has(parsed.hostname)) {
+                    urlSet.add(parsed.toString());
+                  }
+                } catch {
+                  // Ignore malformed hrefs (caught by internal link checks)
+                }
+              }
+            }
+          }
+
+          const urls = Array.from(urlSet).sort();
+          console.log(`[external-links] Discovered ${urls.length} unique external URL(s).`);
+
+          async function checkWithRetry(url, maxAttempts = 3) {
+            let lastError = 'Unknown error';
+            for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+              try {
+                let res = await fetch(url, {
+                  method: 'HEAD',
+                  redirect: 'follow',
+                  signal: AbortSignal.timeout(10_000),
+                  headers: { 'user-agent': 'ZissoAI-LinkChecker/1.0' },
+                });
+                if (res.status === 405 || res.status === 403 || res.status === 501) {
+                  res = await fetch(url, {
+                    method: 'GET',
+                    redirect: 'follow',
+                    signal: AbortSignal.timeout(10_000),
+                    headers: { 'user-agent': 'ZissoAI-LinkChecker/1.0' },
+                  });
+                }
+                if (res.ok) return { ok: true, status: res.status };
+                lastError = `HTTP ${res.status}`;
+              } catch (err) {
+                lastError = err instanceof Error ? err.message : String(err);
+              }
+
+              if (attempt < maxAttempts) {
+                const backoffMs = 1000 * 2 ** (attempt - 1);
+                await new Promise((r) => setTimeout(r, backoffMs));
+              }
+            }
+            return { ok: false, error: lastError };
+          }
+
+          const failures = [];
+          for (const url of urls) {
+            const result = await checkWithRetry(url);
+            if (result.ok) {
+              console.log(`  OK (${result.status}): ${url}`);
+            } else {
+              console.error(`  FAIL (${result.error}): ${url}`);
+              failures.push({ url, error: result.error });
+            }
+          }
+
+          if (failures.length > 0) {
+            console.error(`[external-links] ${failures.length} external URL(s) failed after retries.`);
+            process.exit(1);
+          }
+
+          console.log('[external-links] All external URLs verified.');
+          EOF
