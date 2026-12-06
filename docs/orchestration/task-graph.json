@@ -91,8 +91,8 @@
         "ls docs/architecture/*.md docs/decisions/ADR-*.md"
       ],
       "riskLevel": "MEDIUM",
-      "status": "REVIEW",
-      "evidence": "Updated 2026-12-06 to resolve Carbon Verifier findings F-01..F-10 and S-01.",
+      "status": "VERIFIED",
+      "evidence": "Updated 2026-12-06; independently verified by @verifier (gemini-4-carbon-high, board #4).",
       "blockers": []
     },
     {
@@ -138,8 +138,8 @@
         "python3 -m json.tool docs/orchestration/task-graph.json > /dev/null"
       ],
       "riskLevel": "LOW",
-      "status": "REVIEW",
-      "evidence": "Updated 2026-12-06 with @integrator tasks (T3-INT, T4-INT1, T4-INT2), split T3-01a/T3-01b, and ownership fixes.",
+      "status": "VERIFIED",
+      "evidence": "Updated 2026-12-06; independently verified by @verifier (gemini-4-carbon-high, board #4).",
       "blockers": []
     },
     {
@@ -175,8 +175,8 @@
         "test -s docs/orchestration/verification-report.md"
       ],
       "riskLevel": "HIGH",
-      "status": "IN_PROGRESS",
-      "evidence": "Round 1 completed (board #2, CHANGES_REQUESTED F-01..F-12); fixes applied and submitted for Round 2 re-verification.",
+      "status": "VERIFIED",
+      "evidence": "Round 2 VERIFIED by @verifier (gemini-4-carbon-high, board #4, 2026-12-06) with 0 CRITICAL, 0 HIGH, 0 MEDIUM; N-01 aligned.",
       "blockers": []
     },
     {
@@ -575,7 +575,7 @@
       ],
       "forbiddenPaths": [
         "apps/handbook/src/components/CrossSiteSearchLink.astro",
-        "apps/handbook/src/content/docs/00-getting-started/",
+        "apps/handbook/src/content/docs/*/**",
         "apps/media/",
         "packages/",
         "package.json"

@@ -6,9 +6,9 @@
 | Task ID | Phase | Gate | Agent | Verified Model ID | Status | Dependencies | Blockers |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `T0-01` | Phase 0 | Gate 0 | `@architect` | `gemini-4-neon-high` | `DONE` | — | None |
-| `T0-02` | Phase 0 | Gate 0 | `@architect` | `gemini-4-neon-high` | `REVIEW` | `T0-01` | Pending `T0-04` Round 2 |
-| `T0-03` | Phase 0 | Gate 0 | `@architect` | `gemini-4-neon-high` | `REVIEW` | `T0-02` | Pending `T0-04` Round 2 |
-| `T0-04` | Phase 0 | Gate 0 | `@verifier` | `gemini-4-carbon-high` | `IN_PROGRESS` | `T0-02`, `T0-03` | Re-verifying `F-01`–`F-12` fixes |
+| `T0-02` | Phase 0 | Gate 0 | `@architect` | `gemini-4-neon-high` | `VERIFIED` | `T0-01` | None (Verified `board #4`) |
+| `T0-03` | Phase 0 | Gate 0 | `@architect` | `gemini-4-neon-high` | `VERIFIED` | `T0-02` | None (Verified `board #4`) |
+| `T0-04` | Phase 0 | Gate 0 | `@verifier` | `gemini-4-carbon-high` | `VERIFIED` | `T0-02`, `T0-03` | None (`[VERIFIED]` `board #4`) |
 | `T1-01` | Phase 1 | Gate 1 | `@foundation` | `gemini-4-neon-high` | `BLOCKED` | `T0-04` | Gate 0 human approval; Node.js & pnpm not in PATH |
 | `T1-02` | Phase 1 | Gate 1 | `@foundation` | `gemini-4-neon-high` | `BACKLOG` | `T1-01` | `T1-01` |
 | `T1-03` | Phase 1 | Gate 1 | `@foundation` | `gemini-4-neon-high` | `BACKLOG` | `T1-02` | `T1-02` |
