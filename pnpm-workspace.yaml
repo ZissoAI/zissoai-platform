@@ -2,5 +2,8 @@ packages:
   - "apps/*"
   - "packages/*"
 
+storeDir: /tmp/zissoai-pnpm-store
+packageImportMethod: copy
+
 allowBuilds:
   esbuild: true

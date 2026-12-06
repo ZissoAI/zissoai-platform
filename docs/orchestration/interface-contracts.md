@@ -17,8 +17,11 @@ All workspace packages export raw `.ts` / `.astro` / `.css` source files directl
 - Entrypoints:
   - `.` → `ZISSO_TOKEN_NAMES`
   - `./tokens.css` → Canonical `--zisso-*` CSS Custom Properties (light & dark themes, WCAG AA foregrounds, spacing, radii, typography, motion, z-index)
-  - `./tailwind-theme.css` → Tailwind v4 `@theme` semantic color & font mappings
+  - `./tailwind-theme.css` → Tailwind v4 `@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *, .dark, .dark *));` + `@theme` semantic color & font mappings
   - `./starlight-bridge.css` → Starlight `--sl-*` custom property mappings
+- **Theme Persistence & Attribute Contract (`G2-02`)**:
+  - `apps/media`: sets `data-theme="light" | "dark"` on `<html>` and persists user choice in `localStorage['zisso-theme']` (falling back to `prefers-color-scheme`). Both `--zisso-*` tokens and Tailwind `dark:*` utilities react to `data-theme="dark"`.
+  - `apps/handbook`: uses Starlight's native `data-theme="light" | "dark"` and `localStorage['starlight-theme']` synced with `@astrojs/starlight-tailwind`.
 
 ### `@zissoai/content-schema` (`packages/content-schema/src/index.ts`)
 - Regexes: `ID_REGEX` (`^[a-z0-9-]+$`), `DOC_ID_REGEX` (`^[a-z0-9/-]+$`)
@@ -32,14 +35,26 @@ All workspace packages export raw `.ts` / `.astro` / `.css` source files directl
 - Manifest API: `EMPTY_CONTENT_MANIFEST`, `readContentManifest(workspaceRoot?)` (reads `.cache/content-manifest.json`), `getRelatedHandbookDocs`, `getRelatedArticlesForDoc`
 
 ### `@zissoai/ui` (`packages/ui/`)
-- Types (`.`): `BrandWordmarkProps`, `SkipLinkProps`, `StatusBadgeTone`, `StatusBadgeProps`, `ButtonLinkProps`, `RelatedContentCardProps`
-- Pure Astro Components:
-  - `@zissoai/ui/BrandWordmark.astro`
-  - `@zissoai/ui/SkipLink.astro`
-  - `@zissoai/ui/StatusBadge.astro`
-  - `@zissoai/ui/ButtonLink.astro`
-  - `@zissoai/ui/RelatedContentCard.astro`
-  - `@zissoai/ui/ThemeToggle.astro`
+- **Frozen Types (`.`, `packages/ui/src/types.ts`) (`G2-01`)**:
+  - Phase 1 implemented: `BrandWordmarkProps`, `SkipLinkProps`, `StatusBadgeTone`, `StatusBadgeProps`, `ButtonLinkProps`, `RelatedContentCardProps`, `ThemeToggleProps`
+  - Step 3 (`T2-01`) frozen target contracts: `SiteHeaderProps`, `MobileNavDrawerProps`, `FooterLinkGroup`, `SiteFooterProps`, `ArticleCardProps`, `ProjectCardProps`, `BreadcrumbItem`, `BreadcrumbsProps`, `PaginationProps`, `CrossSiteBannerProps`
+- **Pure Astro Component Subpath Exports**:
+  - Phase 1 implemented:
+    - `@zissoai/ui/BrandWordmark.astro`
+    - `@zissoai/ui/SkipLink.astro`
+    - `@zissoai/ui/StatusBadge.astro`
+    - `@zissoai/ui/ButtonLink.astro`
+    - `@zissoai/ui/RelatedContentCard.astro`
+    - `@zissoai/ui/ThemeToggle.astro`
+  - Step 3 (`T2-01` `@design-system`) reserved subpaths (exact names frozen for `@media` & `@handbook` consumers):
+    - `@zissoai/ui/SiteHeader.astro`
+    - `@zissoai/ui/MobileNavDrawer.astro`
+    - `@zissoai/ui/SiteFooter.astro`
+    - `@zissoai/ui/ArticleCard.astro`
+    - `@zissoai/ui/ProjectCard.astro`
+    - `@zissoai/ui/Breadcrumbs.astro`
+    - `@zissoai/ui/Pagination.astro`
+    - `@zissoai/ui/CrossSiteBanner.astro`
 
 ---
 

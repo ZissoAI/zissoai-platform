@@ -13,24 +13,23 @@
 
 ## Repository & Environment Snapshot
 - **Project Root**: `/Users/naoki/.gemini/antigravity/scratch/zissoai-platform`
-- **Git Branch**: `main` (initialized locally; no remote configured; no commits pushed)
-- **Active IDE Workspace**: Not yet set by user (recommended: `/Users/naoki/.gemini/antigravity/scratch/zissoai-platform`)
-- **Current Coordinator Session Model**: `gemini-4-neon-high` (`Gemini 4 Neon (High)`) — **Note**: `ORCHESTRATION.md` specifies `gemini-4-carbon-high` for Chief Architect / Coordinator / Verifier. In Phase 0, independent design review is delegated to `@verifier` on verified `gemini-4-carbon-high`. Human confirmation is requested on switching coordinator model to `gemini-4-carbon-high` before Step 2/3.
+- **Git Branch**: `main` (local commits tracked; no remote configured; no commits pushed)
+- **Runtime (Verified 2026-12-06)**: Node.js `v26.14.0` (Active LTS) & `pnpm 12.26.0` operational inside sandbox; shared sandbox-accessible pnpm store configured at `/tmp/zissoai-pnpm-store` (`packageImportMethod: copy`) so `swarm(workspace="share")` workers can run `pnpm install --frozen-lockfile --offline` without network.
+- **Current Coordinator Session Model**: `gemini-4-neon-high` (`Gemini 4 Neon (High)`), delegating all independent Gate audits (`T0-04`, `T1-04`, `T3-02`, `T9-02`) to `@verifier` on `gemini-4-carbon-high`.
 
 ## Verified Antigravity Capabilities (2026-12-06)
 - **Swarm Tool**: Verified operational via `swarm(action="status")` and `swarm(action="models", all=true)`.
 - **Verified Model IDs (Carbon & Neon Only Policy)**:
-  - `gemini-4-carbon-high` (`Gemini 4 Carbon (High)`) — 100% quota
-  - `gemini-4-carbon-medium` (`Gemini 4 Carbon (Medium)`) — 100% quota
-  - `gemini-4-carbon-low` (`Gemini 4 Carbon (Low)`) — 100% quota
-  - `gemini-4-neon-high` (`Gemini 4 Neon (High)`) — 100% quota
-  - `gemini-4-neon-medium` (`Gemini 4 Neon (Medium)`) — 100% quota
-  - `gemini-4-neon-low` (`Gemini 4 Neon (Low)`) — 100% quota
-  - `gemini-4-neon-xhigh` (`Gemini 4 Neon (XHigh)`) — 100% quota *(maps prompt's provisional "Extra" to official `xhigh`)*
+  - `gemini-4-carbon-high` (`Gemini 4 Carbon (High)`)
+  - `gemini-4-carbon-medium` (`Gemini 4 Carbon (Medium)`)
+  - `gemini-4-carbon-low` (`Gemini 4 Carbon (Low)`)
+  - `gemini-4-neon-high` (`Gemini 4 Neon (High)`)
+  - `gemini-4-neon-medium` (`Gemini 4 Neon (Medium)`)
+  - `gemini-4-neon-low` (`Gemini 4 Neon (Low)`)
+  - `gemini-4-neon-xhigh` (`Gemini 4 Neon (XHigh)`) *(maps prompt's provisional "Extra" to official `xhigh`)*
 - **Note on `/swarm` Slash Command**: Not executed blindly; native `swarm` tool API is verified and used directly.
-- **Note on `.agents/workflows/`**: Verified deprecated in Antigravity (`migrate-workflows/SKILL.md`); replaced by `.agents/skills/<name>/SKILL.md` (`ADR-0005`).
+- **Note on `.agents/workflows/`**: Verified deprecated in Antigravity (`migrate-workflows/SKILL.md`); replaced by 16 canonical `.agents/skills/<name>/SKILL.md` (`ADR-0005`).
 
-## Critical Blockers Preventing Immediate Phase 1 Start
-1. **Runtime Missing**: `node`, `npm`, and `pnpm` are not installed or not accessible in the sandbox shell `$PATH` (`git 2.54.0`, `brew`, `python3`, `uv` are available).
-2. **Gate 0 Human Approval**: Required before starting Phase 1 implementation (`STEP 1` / `ORCHESTRATION.md` Section 5).
-3. **Coordinator Model Choice**: Confirm whether to switch coordinator session to `gemini-4-carbon-high` for Steps 2–5.
+## Current Blockers
+- **Phase 1**: None (runtime `R-01` resolved `2026-12-06`). Pending Gate 1/2 `@verifier` Round 2 sign-off.
+- **Production Launch (Post-Gate 6)**: Domain ownership confirmation, Cloudflare credentials, and explicit human production approval.

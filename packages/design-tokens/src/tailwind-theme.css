@@ -1,3 +1,5 @@
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *, .dark, .dark *));
+
 @theme {
   --color-canvas: var(--zisso-color-canvas);
   --color-surface: var(--zisso-color-surface);

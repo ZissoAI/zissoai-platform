@@ -1,7 +1,7 @@
 ---
-interface Props {
-  readonly label?: string;
-}
+import type { ThemeToggleProps } from './types';
+
+type Props = ThemeToggleProps;
 
 const { label = 'テーマ切り替え' } = Astro.props;
 ---
