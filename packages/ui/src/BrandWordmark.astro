@@ -6,9 +6,14 @@ type Props = BrandWordmarkProps;
 const { href = '/', suffix } = Astro.props;
 ---
 
-<a href={href} class="zisso-wordmark" aria-label={suffix ? `ZissoAI ${suffix}` : 'ZissoAI'}>
+<a href={href} class="zisso-wordmark">
   <span class="zisso-wordmark__name">ZissoAI</span>
-  {suffix && <span class="zisso-wordmark__suffix">{suffix}</span>}
+  {suffix && (
+    <>
+      {' '}
+      <span class="zisso-wordmark__suffix">{suffix}</span>
+    </>
+  )}
 </a>
 
 <style>

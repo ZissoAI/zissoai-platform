@@ -85,6 +85,7 @@ const footerGroups: FooterLinkGroup[] = [
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <SeoHead {...seoProps} />
     <script is:inline>
       (function initZissoTheme() {
@@ -157,10 +158,6 @@ const footerGroups: FooterLinkGroup[] = [
         const buttons = document.querySelectorAll<HTMLButtonElement>('[data-zisso-theme-toggle]');
         buttons.forEach((button) => {
           button.setAttribute('aria-pressed', isDark ? 'true' : 'false');
-          button.setAttribute(
-            'aria-label',
-            isDark ? 'ライトモードへ切り替え' : 'ダークモードへ切り替え',
-          );
           const labelEl = button.querySelector<HTMLElement>('[data-zisso-theme-label]');
           if (labelEl) {
             labelEl.textContent = isDark ? 'Light' : 'Dark';

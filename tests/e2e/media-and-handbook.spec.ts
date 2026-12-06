@@ -65,7 +65,14 @@ async function attachTelemetry(
 
   page.on('console', (msg) => {
     if (msg.type() === 'error') {
-      consoleErrors.push(msg.text());
+      const text = msg.text();
+      if (
+        options?.allow404Path &&
+        text.includes('Failed to load resource: the server responded with a status of 404')
+      ) {
+        return;
+      }
+      consoleErrors.push(text);
     }
   });
 
@@ -334,11 +341,15 @@ test.describe('Japanese Pagefind search and draft sentinel exclusion (MASTER_SPE
         .toBeGreaterThanOrEqual(1);
     }
 
-    // Negative sentinel assertion: unpublished drafts must NEVER appear in Pagefind results
-    await searchInput.fill(DRAFT_SENTINEL_QUERY);
-    await submitBtn.click();
-    await expect(statusEl).toContainText('見つかりませんでした');
-    await expect(resultItems).toHaveCount(0);
+    // Negative sentinel assertion: unpublished drafts must NEVER appear in Pagefind results.
+    // Use quoted exact phrase (avoiding Pagefind underscore split on "ZISSO" -> "ZissoAI")
+    // plus unique sentinel sub-token "SENTINEL".
+    for (const negativeQuery of [`"${DRAFT_SENTINEL_QUERY}"`, 'SENTINEL']) {
+      await searchInput.fill(negativeQuery);
+      await submitBtn.click();
+      await expect(statusEl).toContainText('見つかりませんでした');
+      await expect(resultItems).toHaveCount(0);
+    }
 
     await assertCleanTelemetry(telemetry, 'Japanese Pagefind search');
   });

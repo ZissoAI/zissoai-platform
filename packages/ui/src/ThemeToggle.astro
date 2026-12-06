@@ -6,7 +6,7 @@ type Props = ThemeToggleProps;
 const { label = 'テーマ切り替え' } = Astro.props;
 ---
 
-<button type="button" class="zisso-theme-toggle" data-zisso-theme-toggle aria-label={label}>
+<button type="button" class="zisso-theme-toggle" data-zisso-theme-toggle>
   <span class="zisso-theme-toggle__icon zisso-theme-toggle__icon--moon" aria-hidden="true">
     <svg
       width="16"
@@ -43,9 +43,11 @@ const { label = 'テーマ切り替え' } = Astro.props;
       <path d="m19.07 4.93-1.41 1.41"></path>
     </svg>
   </span>
+  <span class="zisso-theme-toggle__sr">{label}（</span>
   <span class="zisso-theme-toggle__text" data-zisso-theme-label>
     Theme
   </span>
+  <span class="zisso-theme-toggle__sr">）</span>
 </button>
 
 <style>
@@ -101,6 +103,7 @@ const { label = 'テーマ切り替え' } = Astro.props;
     display: inline-flex;
   }
 
+  .zisso-theme-toggle__sr,
   .zisso-theme-toggle__text {
     position: absolute;
     width: 1px;
