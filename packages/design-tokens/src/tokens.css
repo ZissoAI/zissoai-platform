@@ -3,6 +3,9 @@
   --zisso-color-canvas: #f8fafc;
   --zisso-color-surface: #ffffff;
   --zisso-color-surface-subtle: #f1f5f9;
+  --zisso-color-surface-hover: #f8fafc;
+  --zisso-color-backdrop: rgb(15 23 42 / 0.48);
+
   --zisso-color-ink: #111827;
   --zisso-color-ink-secondary: #334155;
   /* Adjusted from provisional #64748B to #475569 for >= 4.5:1 WCAG AA on #F8FAFC/#FFFFFF */
@@ -11,6 +14,8 @@
   --zisso-color-border-strong: #cbd5e1;
 
   --zisso-color-primary: #2563eb;
+  --zisso-color-primary-hover: #1d4ed8;
+  --zisso-color-on-primary: #ffffff;
   --zisso-color-primary-text: #1d4ed8;
   --zisso-color-primary-subtle: #eff6ff;
 
@@ -42,10 +47,19 @@
   --zisso-text-4xl: 2.25rem;
   --zisso-text-5xl: 3rem;
 
+  --zisso-weight-normal: 400;
+  --zisso-weight-medium: 500;
+  --zisso-weight-semibold: 600;
+  --zisso-weight-bold: 700;
+
   --zisso-leading-tight: 1.25;
   --zisso-leading-snug: 1.45;
   --zisso-leading-normal: 1.75;
   --zisso-leading-relaxed: 1.85;
+
+  --zisso-tracking-tight: -0.025em;
+  --zisso-tracking-normal: 0em;
+  --zisso-tracking-wide: 0.06em;
 
   /* Spacing (4px base grid) */
   --zisso-space-1: 0.25rem;
@@ -61,11 +75,24 @@
   --zisso-space-20: 5rem;
   --zisso-space-24: 6rem;
 
+  /* Prose & Editorial Reading Rhythm */
+  --zisso-prose-measure: 47.5rem; /* 760px (within 720-840px target) */
+  --zisso-prose-gap: 1.5rem;
+  --zisso-prose-heading-top: 2.5rem;
+  --zisso-prose-heading-bottom: 0.75rem;
+  --zisso-prose-list-indent: 1.5rem;
+  --zisso-prose-block-margin: 1.75rem;
+
   /* Layout */
   --zisso-max-width: 90rem; /* 1440px */
   --zisso-article-width: 47.5rem; /* 760px (within 720-840px target) */
+  --zisso-header-height: 4rem; /* 64px */
 
-  /* Radii & Shadows */
+  /* Borders, Focus, Radii & Shadows */
+  --zisso-border-width: 1px;
+  --zisso-focus-ring-width: 2px;
+  --zisso-focus-ring-offset: 2px;
+
   --zisso-radius-sm: 0.25rem;
   --zisso-radius-md: 0.5rem;
   --zisso-radius-lg: 0.75rem;
@@ -91,6 +118,9 @@
   --zisso-color-canvas: #0b1120;
   --zisso-color-surface: #111827;
   --zisso-color-surface-subtle: #1e293b;
+  --zisso-color-surface-hover: #1e293b;
+  --zisso-color-backdrop: rgb(2 6 23 / 0.72);
+
   --zisso-color-ink: #f8fafc;
   --zisso-color-ink-secondary: #cbd5e1;
   --zisso-color-muted: #94a3b8;
@@ -98,6 +128,9 @@
   --zisso-color-border-strong: #334155;
 
   --zisso-color-primary: #60a5fa;
+  --zisso-color-primary-hover: #93c5fd;
+  /* #0B1120 on #60A5FA achieves 7.5:1 WCAG AAA contrast */
+  --zisso-color-on-primary: #0b1120;
   --zisso-color-primary-text: #93c5fd;
   --zisso-color-primary-subtle: #172554;
 
@@ -113,6 +146,24 @@
 
   --zisso-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.35);
   --zisso-shadow-md: 0 6px 20px rgb(0 0 0 / 0.45);
+}
+
+@layer base {
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: var(--zisso-focus-ring-width) solid var(--zisso-color-focus);
+    outline-offset: var(--zisso-focus-ring-offset);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

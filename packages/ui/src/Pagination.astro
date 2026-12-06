@@ -1,0 +1,142 @@
+---
+import type { PaginationProps } from './types';
+
+type Props = PaginationProps;
+
+const { currentPage, totalPages, prevHref, nextHref } = Astro.props;
+---
+
+{totalPages > 1 && (
+  <nav class="zisso-pagination" aria-label="ページネーション">
+    <div class="zisso-pagination__slot">
+      {prevHref ? (
+        <a href={prevHref} rel="prev" class="zisso-pagination__btn">
+          <span aria-hidden="true">←</span>
+          <span>前のページ</span>
+        </a>
+      ) : (
+        <span class="zisso-pagination__btn zisso-pagination__btn--disabled" aria-disabled="true">
+          <span aria-hidden="true">←</span>
+          <span>前のページ</span>
+        </span>
+      )}
+    </div>
+
+    <p class="zisso-pagination__status" aria-current="page">
+      <span class="zisso-pagination__current">{currentPage}</span>
+      <span class="zisso-pagination__sep" aria-hidden="true">
+        /
+      </span>
+      <span class="zisso-pagination__total">{totalPages}</span>
+      <span class="zisso-pagination__sr-only">ページ目（全{totalPages}ページ）</span>
+    </p>
+
+    <div class="zisso-pagination__slot zisso-pagination__slot--end">
+      {nextHref ? (
+        <a href={nextHref} rel="next" class="zisso-pagination__btn">
+          <span>次のページ</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      ) : (
+        <span class="zisso-pagination__btn zisso-pagination__btn--disabled" aria-disabled="true">
+          <span>次のページ</span>
+          <span aria-hidden="true">→</span>
+        </span>
+      )}
+    </div>
+  </nav>
+)}
+
+<style>
+  .zisso-pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--zisso-space-3);
+    padding-top: var(--zisso-space-8);
+    margin-top: var(--zisso-space-8);
+    border-top: 1px solid var(--zisso-color-border);
+  }
+
+  .zisso-pagination__slot {
+    display: flex;
+    align-items: center;
+  }
+
+  .zisso-pagination__slot--end {
+    justify-content: flex-end;
+  }
+
+  .zisso-pagination__btn {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--zisso-space-2);
+    min-height: 2.75rem;
+    padding: var(--zisso-space-2) var(--zisso-space-4);
+    border: 1px solid var(--zisso-color-border-strong);
+    border-radius: var(--zisso-radius-md);
+    background: var(--zisso-color-surface);
+    color: var(--zisso-color-ink);
+    font-size: var(--zisso-text-sm);
+    font-weight: var(--zisso-weight-semibold);
+    line-height: 1.25;
+    text-decoration: none;
+    transition:
+      background-color var(--zisso-duration-fast) var(--zisso-ease-standard),
+      border-color var(--zisso-duration-fast) var(--zisso-ease-standard),
+      color var(--zisso-duration-fast) var(--zisso-ease-standard);
+  }
+
+  a.zisso-pagination__btn:hover {
+    background: var(--zisso-color-surface-subtle);
+    border-color: var(--zisso-color-muted);
+    color: var(--zisso-color-primary-text);
+  }
+
+  a.zisso-pagination__btn:focus-visible {
+    outline: var(--zisso-focus-ring-width) solid var(--zisso-color-focus);
+    outline-offset: var(--zisso-focus-ring-offset);
+  }
+
+  .zisso-pagination__btn--disabled {
+    border-color: var(--zisso-color-border);
+    background: var(--zisso-color-surface-subtle);
+    color: var(--zisso-color-muted);
+    opacity: 0.65;
+    cursor: default;
+  }
+
+  .zisso-pagination__status {
+    margin: 0;
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--zisso-space-1);
+    font-size: var(--zisso-text-sm);
+    color: var(--zisso-color-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .zisso-pagination__current {
+    font-weight: var(--zisso-weight-semibold);
+    color: var(--zisso-color-ink);
+  }
+
+  .zisso-pagination__sep {
+    color: var(--zisso-color-border-strong);
+  }
+
+  .zisso-pagination__sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+</style>

@@ -18,19 +18,31 @@ const { href = '/', suffix } = Astro.props;
     gap: var(--zisso-space-2);
     text-decoration: none;
     color: var(--zisso-color-ink);
-    font-weight: 700;
-    letter-spacing: -0.02em;
+    font-weight: var(--zisso-weight-bold);
+    letter-spacing: var(--zisso-tracking-tight);
+    border-radius: var(--zisso-radius-sm);
+    transition: color var(--zisso-duration-fast) var(--zisso-ease-standard);
+  }
+
+  .zisso-wordmark:hover .zisso-wordmark__name {
+    color: var(--zisso-color-primary-text);
+  }
+
+  .zisso-wordmark:focus-visible {
+    outline: var(--zisso-focus-ring-width) solid var(--zisso-color-focus);
+    outline-offset: var(--zisso-focus-ring-offset);
   }
 
   .zisso-wordmark__name {
     font-size: var(--zisso-text-xl);
+    line-height: 1.2;
   }
 
   .zisso-wordmark__suffix {
     font-size: var(--zisso-text-xs);
-    font-weight: 600;
+    font-weight: var(--zisso-weight-semibold);
     text-transform: uppercase;
-    letter-spacing: 0.06em;
+    letter-spacing: var(--zisso-tracking-wide);
     color: var(--zisso-color-accent-text);
   }
 </style>

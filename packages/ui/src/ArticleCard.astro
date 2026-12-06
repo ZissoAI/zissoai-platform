@@ -1,0 +1,172 @@
+---
+import StatusBadge from './StatusBadge.astro';
+import type { ArticleCardProps } from './types';
+
+type Props = ArticleCardProps;
+
+const {
+  title,
+  description,
+  href,
+  categoryLabel,
+  publishedAtLabel,
+  readingTimeMinutes,
+  implementationLevelLabel,
+  coverSrc,
+  coverAlt,
+} = Astro.props;
+---
+
+<article class="zisso-article-card">
+  {coverSrc && (
+    <div class="zisso-article-card__media">
+      <img
+        src={coverSrc}
+        alt={coverAlt ?? ''}
+        width="1200"
+        height="675"
+        loading="lazy"
+        decoding="async"
+        class="zisso-article-card__img"
+      />
+    </div>
+  )}
+
+  <div class="zisso-article-card__body">
+    <div class="zisso-article-card__badges">
+      <StatusBadge label={categoryLabel} tone="primary" />
+      {implementationLevelLabel && <StatusBadge label={implementationLevelLabel} tone="accent" />}
+    </div>
+
+    <h3 class="zisso-article-card__title">
+      <a href={href} class="zisso-article-card__link">
+        {title}
+      </a>
+    </h3>
+
+    <p class="zisso-article-card__desc">{description}</p>
+
+    <div class="zisso-article-card__meta">
+      <span class="zisso-article-card__date">{publishedAtLabel}</span>
+      <span class="zisso-article-card__sep" aria-hidden="true">
+        ·
+      </span>
+      <span class="zisso-article-card__reading-time">約{readingTimeMinutes}分</span>
+    </div>
+  </div>
+</article>
+
+<style>
+  .zisso-article-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-width: 0;
+    border: 1px solid var(--zisso-color-border);
+    border-radius: var(--zisso-radius-lg);
+    background: var(--zisso-color-surface);
+    overflow: hidden;
+    transition:
+      border-color var(--zisso-duration-fast) var(--zisso-ease-standard),
+      box-shadow var(--zisso-duration-fast) var(--zisso-ease-standard);
+  }
+
+  .zisso-article-card:hover {
+    border-color: var(--zisso-color-border-strong);
+    box-shadow: var(--zisso-shadow-sm);
+  }
+
+  .zisso-article-card__media {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: var(--zisso-color-surface-subtle);
+    border-bottom: 1px solid var(--zisso-color-border);
+    overflow: hidden;
+  }
+
+  .zisso-article-card__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .zisso-article-card__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--zisso-space-3);
+    padding: var(--zisso-space-5);
+    min-width: 0;
+  }
+
+  .zisso-article-card__badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--zisso-space-2);
+  }
+
+  .zisso-article-card__title {
+    margin: 0;
+    font-size: var(--zisso-text-lg);
+    font-weight: var(--zisso-weight-semibold);
+    line-height: var(--zisso-leading-snug);
+    letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
+    line-break: strict;
+  }
+
+  .zisso-article-card__link {
+    color: var(--zisso-color-ink);
+    text-decoration: none;
+    transition: color var(--zisso-duration-fast) var(--zisso-ease-standard);
+  }
+
+  .zisso-article-card__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .zisso-article-card:hover .zisso-article-card__link,
+  .zisso-article-card__link:hover {
+    color: var(--zisso-color-primary-text);
+  }
+
+  .zisso-article-card__link:focus-visible {
+    outline: var(--zisso-focus-ring-width) solid var(--zisso-color-focus);
+    outline-offset: var(--zisso-focus-ring-offset);
+    border-radius: var(--zisso-radius-sm);
+  }
+
+  .zisso-article-card__desc {
+    margin: 0;
+    font-size: var(--zisso-text-sm);
+    color: var(--zisso-color-muted);
+    line-height: var(--zisso-leading-normal);
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .zisso-article-card__meta {
+    margin-top: auto;
+    padding-top: var(--zisso-space-3);
+    border-top: 1px solid var(--zisso-color-border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--zisso-space-2);
+    font-size: var(--zisso-text-xs);
+    color: var(--zisso-color-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .zisso-article-card__sep {
+    color: var(--zisso-color-border-strong);
+  }
+</style>

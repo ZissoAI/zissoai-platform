@@ -7,6 +7,42 @@ const { label = 'テーマ切り替え' } = Astro.props;
 ---
 
 <button type="button" class="zisso-theme-toggle" data-zisso-theme-toggle aria-label={label}>
+  <span class="zisso-theme-toggle__icon zisso-theme-toggle__icon--moon" aria-hidden="true">
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+    </svg>
+  </span>
+  <span class="zisso-theme-toggle__icon zisso-theme-toggle__icon--sun" aria-hidden="true">
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <circle cx="12" cy="12" r="4"></circle>
+      <path d="M12 2v2"></path>
+      <path d="M12 20v2"></path>
+      <path d="m4.93 4.93 1.41 1.41"></path>
+      <path d="m17.66 17.66 1.41 1.41"></path>
+      <path d="M2 12h2"></path>
+      <path d="M20 12h2"></path>
+      <path d="m6.34 17.66-1.41 1.41"></path>
+      <path d="m19.07 4.93-1.41 1.41"></path>
+    </svg>
+  </span>
   <span class="zisso-theme-toggle__text" data-zisso-theme-label>
     Theme
   </span>
@@ -16,18 +52,79 @@ const { label = 'テーマ切り替え' } = Astro.props;
   .zisso-theme-toggle {
     display: inline-flex;
     align-items: center;
-    padding: var(--zisso-space-1) var(--zisso-space-3);
+    justify-content: center;
+    gap: var(--zisso-space-2);
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+    padding: 0 var(--zisso-space-2);
     border: 1px solid var(--zisso-color-border-strong);
     border-radius: var(--zisso-radius-md);
     background: var(--zisso-color-surface);
     color: var(--zisso-color-ink);
     font-size: var(--zisso-text-xs);
-    font-weight: 600;
+    font-weight: var(--zisso-weight-semibold);
+    line-height: 1;
     cursor: pointer;
+    transition:
+      background-color var(--zisso-duration-fast) var(--zisso-ease-standard),
+      border-color var(--zisso-duration-fast) var(--zisso-ease-standard);
+  }
+
+  .zisso-theme-toggle:hover {
+    background: var(--zisso-color-surface-subtle);
+    border-color: var(--zisso-color-muted);
   }
 
   .zisso-theme-toggle:focus-visible {
-    outline: 2px solid var(--zisso-color-focus);
-    outline-offset: 2px;
+    outline: var(--zisso-focus-ring-width) solid var(--zisso-color-focus);
+    outline-offset: var(--zisso-focus-ring-offset);
+  }
+
+  .zisso-theme-toggle__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .zisso-theme-toggle__icon--sun {
+    display: none;
+  }
+
+  :global(:root[data-theme='dark']) .zisso-theme-toggle__icon--moon,
+  :global(.dark) .zisso-theme-toggle__icon--moon {
+    display: none;
+  }
+
+  :global(:root[data-theme='dark']) .zisso-theme-toggle__icon--sun,
+  :global(.dark) .zisso-theme-toggle__icon--sun {
+    display: inline-flex;
+  }
+
+  .zisso-theme-toggle__text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  @media (min-width: 480px) {
+    .zisso-theme-toggle {
+      padding: 0 var(--zisso-space-3);
+    }
+
+    .zisso-theme-toggle__text {
+      position: static;
+      width: auto;
+      height: auto;
+      margin: 0;
+      overflow: visible;
+      clip: auto;
+    }
   }
 </style>

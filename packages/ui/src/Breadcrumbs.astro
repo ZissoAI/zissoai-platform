@@ -1,0 +1,100 @@
+---
+import type { BreadcrumbsProps } from './types';
+
+type Props = BreadcrumbsProps;
+
+const { items } = Astro.props;
+---
+
+{items.length > 0 && (
+  <nav class="zisso-breadcrumbs" aria-label="パンくずリスト">
+    <ol class="zisso-breadcrumbs__list">
+      {items.map((item, index) => {
+        const isLast = index === items.length - 1;
+        return (
+          <li class="zisso-breadcrumbs__item">
+            {!isLast && item.href ? (
+              <a href={item.href} class="zisso-breadcrumbs__link">
+                {item.label}
+              </a>
+            ) : isLast ? (
+              <span class="zisso-breadcrumbs__current" aria-current="page">
+                {item.label}
+              </span>
+            ) : (
+              <span class="zisso-breadcrumbs__text">{item.label}</span>
+            )}
+            {!isLast && (
+              <span class="zisso-breadcrumbs__sep" aria-hidden="true">
+                /
+              </span>
+            )}
+          </li>
+        );
+      })}
+    </ol>
+  </nav>
+)}
+
+<style>
+  .zisso-breadcrumbs {
+    margin-bottom: var(--zisso-space-4);
+  }
+
+  .zisso-breadcrumbs__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    row-gap: var(--zisso-space-1);
+    column-gap: var(--zisso-space-2);
+    font-size: var(--zisso-text-xs);
+    line-height: 1.6;
+    color: var(--zisso-color-muted);
+  }
+
+  .zisso-breadcrumbs__item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--zisso-space-2);
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .zisso-breadcrumbs__link {
+    color: var(--zisso-color-muted);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    border-radius: var(--zisso-radius-sm);
+    transition: color var(--zisso-duration-fast) var(--zisso-ease-standard);
+  }
+
+  .zisso-breadcrumbs__link:hover {
+    color: var(--zisso-color-primary-text);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .zisso-breadcrumbs__link:focus-visible {
+    outline: var(--zisso-focus-ring-width) solid var(--zisso-color-focus);
+    outline-offset: var(--zisso-focus-ring-offset);
+  }
+
+  .zisso-breadcrumbs__current {
+    color: var(--zisso-color-ink);
+    font-weight: var(--zisso-weight-medium);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-breadcrumbs__text {
+    color: var(--zisso-color-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-breadcrumbs__sep {
+    color: var(--zisso-color-border-strong);
+    user-select: none;
+  }
+</style>

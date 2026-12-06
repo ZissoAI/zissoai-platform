@@ -12,22 +12,26 @@ const { targetId = 'main-content', label = '本文へスキップ' } = Astro.pro
 
 <style>
   .zisso-skip-link {
-    position: absolute;
-    left: -9999px;
-    top: var(--zisso-space-2);
+    position: fixed;
+    left: var(--zisso-space-3);
+    top: var(--zisso-space-3);
     z-index: var(--zisso-z-skip);
     padding: var(--zisso-space-2) var(--zisso-space-4);
     background: var(--zisso-color-primary);
-    color: #ffffff;
+    color: var(--zisso-color-on-primary);
     border-radius: var(--zisso-radius-md);
     font-size: var(--zisso-text-sm);
-    font-weight: 600;
+    font-weight: var(--zisso-weight-semibold);
     text-decoration: none;
+    box-shadow: var(--zisso-shadow-md);
+    transform: translateY(-200%);
+    transition: transform var(--zisso-duration-fast) var(--zisso-ease-standard);
   }
 
-  .zisso-skip-link:focus {
-    left: var(--zisso-space-2);
-    outline: 2px solid var(--zisso-color-focus);
-    outline-offset: 2px;
+  .zisso-skip-link:focus,
+  .zisso-skip-link:focus-visible {
+    transform: translateY(0);
+    outline: var(--zisso-focus-ring-width) solid var(--zisso-color-focus);
+    outline-offset: var(--zisso-focus-ring-offset);
   }
 </style>
