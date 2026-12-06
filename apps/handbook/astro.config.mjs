@@ -7,6 +7,14 @@ import tailwindcss from '@tailwindcss/vite';
 import { getHandbookOrigin } from '@zissoai/site-config';
 
 const docsRoot = resolve(import.meta.dirname, 'src/content/docs');
+const overlayDirEnv = env.CONTENT_FIXTURE_OVERLAY_DIR;
+if (overlayDirEnv && env.ZISSO_TEST_OVERLAY !== '1') {
+  throw new Error('CONTENT_FIXTURE_OVERLAY_DIR is forbidden unless ZISSO_TEST_OVERLAY=1');
+}
+const overlayHandbookRoot =
+  env.ZISSO_TEST_OVERLAY === '1' && overlayDirEnv
+    ? resolve(import.meta.dirname, '../..', overlayDirEnv, 'handbook')
+    : null;
 
 /**
  * Canonical 18-section Handbook IA order (docs/architecture/information-architecture.md Sec 3.1).
@@ -81,12 +89,15 @@ function hasPublishableDocs(dirPath) {
   return false;
 }
 
-const activeSidebar = HANDBOOK_SIDEBAR_SECTIONS.filter((section) =>
-  hasPublishableDocs(resolve(docsRoot, section.directory)),
+const activeSidebar = HANDBOOK_SIDEBAR_SECTIONS.filter(
+  (section) =>
+    hasPublishableDocs(resolve(docsRoot, section.directory)) ||
+    (overlayHandbookRoot !== null &&
+      hasPublishableDocs(resolve(overlayHandbookRoot, section.directory))),
 ).map((section) => ({
   label: section.label,
   translations: { en: section.labelEn },
-  autogenerate: { directory: section.directory },
+  items: [{ autogenerate: { directory: section.directory } }],
 }));
 
 const locales = {
