@@ -1,0 +1,381 @@
+---
+import type { MobileNavDrawerProps } from './types';
+
+type Props = MobileNavDrawerProps;
+
+const {
+  id = 'zisso-mobile-nav-drawer',
+  navItems,
+  currentPath,
+  searchHref = '/search/',
+} = Astro.props;
+
+function normalizePath(path: string): string {
+  if (!path || path === '/') return '/';
+  return path.replace(/\/+$/, '');
+}
+
+function isNavItemActive(itemHref: string, external?: boolean): boolean {
+  if (external || /^https?:\/\//i.test(itemHref)) return false;
+  const current = normalizePath(currentPath);
+  const target = normalizePath(itemHref);
+  if (target === '/') return current === '/';
+  return current === target || current.startsWith(`${target}/`);
+}
+---
+
+<dialog id={id} class="zisso-drawer" aria-labelledby={`${id}-title`} data-zisso-mobile-drawer>
+  <div class="zisso-drawer__panel">
+    <div class="zisso-drawer__header">
+      <h2 id={`${id}-title`} class="zisso-drawer__title">
+        メニュー
+      </h2>
+      <button
+        type="button"
+        class="zisso-drawer__close"
+        data-zisso-drawer-close
+        aria-label="メニューを閉じる"
+      >
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M18 6 6 18"></path>
+          <path d="m6 6 12 12"></path>
+        </svg>
+      </button>
+    </div>
+
+    <div class="zisso-drawer__body">
+      {searchHref && (
+        <a href={searchHref} class="zisso-drawer__search" data-zisso-drawer-link>
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <span>サイト内を検索</span>
+        </a>
+      )}
+
+      <nav class="zisso-drawer__nav" aria-label="モバイルナビゲーション">
+        <ul class="zisso-drawer__list">
+          {navItems.map((item) => {
+            const active = isNavItemActive(item.href, item.external);
+            return (
+              <li>
+                <a
+                  href={item.href}
+                  class:list={['zisso-drawer__link', { 'is-active': active }]}
+                  aria-current={active ? 'page' : undefined}
+                  target={item.external ? '_blank' : undefined}
+                  rel={item.external ? 'noopener noreferrer' : undefined}
+                  data-zisso-drawer-link
+                >
+                  <span class="zisso-drawer__link-head">
+                    <span class="zisso-drawer__link-label">{item.labelJa}</span>
+                    {item.external && (
+                      <span class="zisso-drawer__ext" aria-hidden="true">
+                        ↗
+                      </span>
+                    )}
+                  </span>
+                  {item.descriptionJa && (
+                    <span class="zisso-drawer__link-desc">{item.descriptionJa}</span>
+                  )}
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  function initMobileNavDrawers(): void {
+    const dialogs = document.querySelectorAll<HTMLDialogElement>('[data-zisso-mobile-drawer]');
+    const desktopQuery = window.matchMedia('(min-width: 1024px)');
+
+    dialogs.forEach((dialog) => {
+      if (dialog.dataset.zissoDrawerBound === 'true') return;
+      dialog.dataset.zissoDrawerBound = 'true';
+
+      const dialogId = dialog.id;
+      const triggers = dialogId
+        ? Array.from(
+            document.querySelectorAll<HTMLButtonElement>(
+              `[data-zisso-mobile-menu-trigger][aria-controls="${CSS.escape(dialogId)}"]`,
+            ),
+          )
+        : [];
+      let lastTrigger: HTMLButtonElement | null = null;
+
+      const setExpanded = (expanded: boolean): void => {
+        triggers.forEach((btn) => {
+          btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+        });
+      };
+
+      const openDrawer = (trigger: HTMLButtonElement): void => {
+        if (dialog.open) return;
+        lastTrigger = trigger;
+        dialog.showModal();
+        setExpanded(true);
+        const closeBtn = dialog.querySelector<HTMLButtonElement>('[data-zisso-drawer-close]');
+        closeBtn?.focus();
+      };
+
+      triggers.forEach((trigger) => {
+        trigger.addEventListener('click', () => {
+          if (dialog.open) {
+            dialog.close();
+          } else {
+            openDrawer(trigger);
+          }
+        });
+      });
+
+      const closeButtons = dialog.querySelectorAll<HTMLButtonElement>('[data-zisso-drawer-close]');
+      closeButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          dialog.close();
+        });
+      });
+
+      dialog.addEventListener('click', (event) => {
+        if (event.target === dialog) {
+          dialog.close();
+        }
+      });
+
+      const drawerLinks = dialog.querySelectorAll<HTMLAnchorElement>('[data-zisso-drawer-link]');
+      drawerLinks.forEach((link) => {
+        link.addEventListener('click', () => {
+          if (dialog.open) {
+            dialog.close();
+          }
+        });
+      });
+
+      dialog.addEventListener('close', () => {
+        setExpanded(false);
+        if (lastTrigger && lastTrigger.isConnected) {
+          lastTrigger.focus();
+        }
+      });
+
+      desktopQuery.addEventListener('change', (event) => {
+        if (event.matches && dialog.open) {
+          dialog.close();
+        }
+      });
+    });
+  }
+
+  initMobileNavDrawers();
+  document.addEventListener('astro:after-swap', initMobileNavDrawers);
+</script>
+
+<style>
+  .zisso-drawer {
+    box-sizing: border-box;
+    width: min(100vw, 22rem);
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0 0 0 auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--zisso-color-ink);
+    overflow: hidden;
+  }
+
+  .zisso-drawer[open] {
+    display: flex;
+  }
+
+  .zisso-drawer::backdrop {
+    background: var(--zisso-color-backdrop);
+  }
+
+  .zisso-drawer__panel {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    background: var(--zisso-color-surface);
+    border-left: 1px solid var(--zisso-color-border);
+    box-shadow: var(--zisso-shadow-md);
+    overflow-x: hidden;
+  }
+
+  .zisso-drawer__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--zisso-space-3);
+    min-height: var(--zisso-header-height);
+    padding: var(--zisso-space-3) var(--zisso-space-4);
+    border-bottom: 1px solid var(--zisso-color-border);
+  }
+
+  .zisso-drawer__title {
+    margin: 0;
+    font-size: var(--zisso-text-sm);
+    font-weight: var(--zisso-weight-semibold);
+    letter-spacing: 0.04em;
+    color: var(--zisso-color-muted);
+  }
+
+  .zisso-drawer__close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0;
+    border: 1px solid var(--zisso-color-border);
+    border-radius: var(--zisso-radius-md);
+    background: var(--zisso-color-surface);
+    color: var(--zisso-color-ink);
+    cursor: pointer;
+    transition:
+      background-color var(--zisso-duration-fast) var(--zisso-ease-standard),
+      border-color var(--zisso-duration-fast) var(--zisso-ease-standard);
+  }
+
+  .zisso-drawer__close:hover {
+    background: var(--zisso-color-surface-subtle);
+    border-color: var(--zisso-color-border-strong);
+  }
+
+  .zisso-drawer__close:focus-visible {
+    outline: var(--zisso-focus-ring-width) solid var(--zisso-color-focus);
+    outline-offset: var(--zisso-focus-ring-offset);
+  }
+
+  .zisso-drawer__body {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: var(--zisso-space-4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-4);
+  }
+
+  .zisso-drawer__search {
+    display: flex;
+    align-items: center;
+    gap: var(--zisso-space-2);
+    min-height: 2.75rem;
+    padding: var(--zisso-space-2) var(--zisso-space-3);
+    border: 1px solid var(--zisso-color-border-strong);
+    border-radius: var(--zisso-radius-md);
+    background: var(--zisso-color-surface-subtle);
+    color: var(--zisso-color-ink);
+    font-size: var(--zisso-text-sm);
+    font-weight: var(--zisso-weight-medium);
+    text-decoration: none;
+    transition:
+      border-color var(--zisso-duration-fast) var(--zisso-ease-standard),
+      color var(--zisso-duration-fast) var(--zisso-ease-standard);
+  }
+
+  .zisso-drawer__search:hover {
+    border-color: var(--zisso-color-primary);
+    color: var(--zisso-color-primary-text);
+  }
+
+  .zisso-drawer__search:focus-visible {
+    outline: var(--zisso-focus-ring-width) solid var(--zisso-color-focus);
+    outline-offset: var(--zisso-focus-ring-offset);
+  }
+
+  .zisso-drawer__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-1);
+  }
+
+  .zisso-drawer__link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    padding: var(--zisso-space-3);
+    border-radius: var(--zisso-radius-md);
+    border: 1px solid transparent;
+    text-decoration: none;
+    color: var(--zisso-color-ink);
+    overflow-wrap: anywhere;
+    transition:
+      background-color var(--zisso-duration-fast) var(--zisso-ease-standard),
+      border-color var(--zisso-duration-fast) var(--zisso-ease-standard),
+      color var(--zisso-duration-fast) var(--zisso-ease-standard);
+  }
+
+  .zisso-drawer__link:hover {
+    background: var(--zisso-color-surface-subtle);
+  }
+
+  .zisso-drawer__link.is-active {
+    background: var(--zisso-color-primary-subtle);
+    border-color: color-mix(in srgb, var(--zisso-color-primary) 28%, transparent);
+    color: var(--zisso-color-primary-text);
+  }
+
+  .zisso-drawer__link:focus-visible {
+    outline: var(--zisso-focus-ring-width) solid var(--zisso-color-focus);
+    outline-offset: var(--zisso-focus-ring-offset);
+  }
+
+  .zisso-drawer__link-head {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--zisso-space-1);
+  }
+
+  .zisso-drawer__link-label {
+    font-size: var(--zisso-text-base);
+    font-weight: var(--zisso-weight-semibold);
+    line-height: 1.35;
+  }
+
+  .zisso-drawer__ext {
+    font-size: var(--zisso-text-xs);
+    color: var(--zisso-color-muted);
+  }
+
+  .zisso-drawer__link-desc {
+    font-size: var(--zisso-text-xs);
+    color: var(--zisso-color-muted);
+    line-height: 1.5;
+  }
+
+  .zisso-drawer__link.is-active .zisso-drawer__link-desc {
+    color: var(--zisso-color-ink-secondary);
+  }
+</style>

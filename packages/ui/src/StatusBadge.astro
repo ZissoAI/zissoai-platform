@@ -12,12 +12,15 @@ const { label, tone = 'neutral' } = Astro.props;
   .zisso-badge {
     display: inline-flex;
     align-items: center;
-    padding: 0.125rem 0.5rem;
+    max-width: 100%;
+    padding: 0.125rem 0.5625rem;
     border-radius: var(--zisso-radius-full);
     font-size: var(--zisso-text-xs);
-    font-weight: 600;
-    line-height: 1.4;
+    font-weight: var(--zisso-weight-semibold);
+    line-height: 1.45;
+    letter-spacing: 0.01em;
     border: 1px solid transparent;
+    white-space: nowrap;
   }
 
   .zisso-badge--neutral {
@@ -29,20 +32,24 @@ const { label, tone = 'neutral' } = Astro.props;
   .zisso-badge--primary {
     background: var(--zisso-color-primary-subtle);
     color: var(--zisso-color-primary-text);
+    border-color: color-mix(in srgb, var(--zisso-color-primary) 24%, transparent);
   }
 
   .zisso-badge--accent {
     background: var(--zisso-color-accent-subtle);
     color: var(--zisso-color-accent-text);
+    border-color: color-mix(in srgb, var(--zisso-color-accent) 26%, transparent);
   }
 
   .zisso-badge--warning {
     background: var(--zisso-color-warning-subtle);
     color: var(--zisso-color-warning);
+    border-color: color-mix(in srgb, var(--zisso-color-warning) 28%, transparent);
   }
 
   .zisso-badge--danger {
     background: var(--zisso-color-danger-subtle);
     color: var(--zisso-color-danger);
+    border-color: color-mix(in srgb, var(--zisso-color-danger) 28%, transparent);
   }
 </style>

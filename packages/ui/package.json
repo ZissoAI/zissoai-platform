@@ -10,7 +10,15 @@
     "./StatusBadge.astro": "./src/StatusBadge.astro",
     "./ButtonLink.astro": "./src/ButtonLink.astro",
     "./RelatedContentCard.astro": "./src/RelatedContentCard.astro",
-    "./ThemeToggle.astro": "./src/ThemeToggle.astro"
+    "./ThemeToggle.astro": "./src/ThemeToggle.astro",
+    "./SiteHeader.astro": "./src/SiteHeader.astro",
+    "./MobileNavDrawer.astro": "./src/MobileNavDrawer.astro",
+    "./SiteFooter.astro": "./src/SiteFooter.astro",
+    "./ArticleCard.astro": "./src/ArticleCard.astro",
+    "./ProjectCard.astro": "./src/ProjectCard.astro",
+    "./Breadcrumbs.astro": "./src/Breadcrumbs.astro",
+    "./Pagination.astro": "./src/Pagination.astro",
+    "./CrossSiteBanner.astro": "./src/CrossSiteBanner.astro"
   },
   "dependencies": {
     "@zissoai/design-tokens": "workspace:*",

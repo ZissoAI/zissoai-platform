@@ -1,0 +1,85 @@
+---
+import ButtonLink from './ButtonLink.astro';
+import type { CrossSiteBannerProps } from './types';
+
+type Props = CrossSiteBannerProps;
+
+const { eyebrow, title, description, ctaLabel, ctaHref, external = false } = Astro.props;
+---
+
+<aside class="zisso-cross-banner" aria-label={eyebrow}>
+  <div class="zisso-cross-banner__content">
+    <p class="zisso-cross-banner__eyebrow">{eyebrow}</p>
+    <h2 class="zisso-cross-banner__title">{title}</h2>
+    <p class="zisso-cross-banner__desc">{description}</p>
+  </div>
+  <div class="zisso-cross-banner__action">
+    <ButtonLink href={ctaHref} variant="primary" external={external}>
+      <span>{ctaLabel}</span>
+      <span aria-hidden="true">{external ? '↗' : '→'}</span>
+    </ButtonLink>
+  </div>
+</aside>
+
+<style>
+  .zisso-cross-banner {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--zisso-space-6);
+    padding: clamp(1.25rem, 3vw, 2rem);
+    border: 1px solid var(--zisso-color-border-strong);
+    border-left: 3px solid var(--zisso-color-accent);
+    border-radius: var(--zisso-radius-lg);
+    background: var(--zisso-color-surface);
+  }
+
+  .zisso-cross-banner__content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-2);
+    min-width: 0;
+    max-width: 44rem;
+  }
+
+  .zisso-cross-banner__eyebrow {
+    margin: 0;
+    font-size: var(--zisso-text-xs);
+    font-weight: var(--zisso-weight-semibold);
+    letter-spacing: var(--zisso-tracking-wide);
+    text-transform: uppercase;
+    color: var(--zisso-color-accent-text);
+  }
+
+  .zisso-cross-banner__title {
+    margin: 0;
+    font-size: clamp(1.25rem, 2.2vw, 1.5rem);
+    font-weight: var(--zisso-weight-bold);
+    line-height: var(--zisso-leading-snug);
+    letter-spacing: var(--zisso-tracking-tight);
+    color: var(--zisso-color-ink);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-cross-banner__desc {
+    margin: 0;
+    font-size: var(--zisso-text-sm);
+    color: var(--zisso-color-ink-secondary);
+    line-height: var(--zisso-leading-normal);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-cross-banner__action {
+    flex-shrink: 0;
+  }
+
+  @media (min-width: 768px) {
+    .zisso-cross-banner {
+      flex-direction: row;
+      align-items: center;
+      gap: var(--zisso-space-8);
+    }
+  }
+</style>

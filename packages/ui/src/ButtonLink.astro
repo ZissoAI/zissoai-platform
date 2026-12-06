@@ -21,20 +21,28 @@ const { href, variant = 'primary', external = false } = Astro.props;
     align-items: center;
     justify-content: center;
     gap: var(--zisso-space-2);
+    min-height: 2.5rem;
     padding: var(--zisso-space-2) var(--zisso-space-4);
     border-radius: var(--zisso-radius-md);
     font-size: var(--zisso-text-sm);
-    font-weight: 600;
+    font-weight: var(--zisso-weight-semibold);
+    line-height: 1.25;
     text-decoration: none;
     border: 1px solid transparent;
+    cursor: pointer;
     transition:
       background-color var(--zisso-duration-fast) var(--zisso-ease-standard),
-      border-color var(--zisso-duration-fast) var(--zisso-ease-standard);
+      border-color var(--zisso-duration-fast) var(--zisso-ease-standard),
+      color var(--zisso-duration-fast) var(--zisso-ease-standard);
   }
 
   .zisso-btn--primary {
     background: var(--zisso-color-primary);
-    color: #ffffff;
+    color: var(--zisso-color-on-primary);
+  }
+
+  .zisso-btn--primary:hover {
+    background: var(--zisso-color-primary-hover);
   }
 
   .zisso-btn--secondary {
@@ -43,13 +51,22 @@ const { href, variant = 'primary', external = false } = Astro.props;
     border-color: var(--zisso-color-border-strong);
   }
 
+  .zisso-btn--secondary:hover {
+    background: var(--zisso-color-surface-subtle);
+    border-color: var(--zisso-color-muted);
+  }
+
   .zisso-btn--ghost {
     background: transparent;
     color: var(--zisso-color-primary-text);
   }
 
+  .zisso-btn--ghost:hover {
+    background: var(--zisso-color-primary-subtle);
+  }
+
   .zisso-btn:focus-visible {
-    outline: 2px solid var(--zisso-color-focus);
-    outline-offset: 2px;
+    outline: var(--zisso-focus-ring-width) solid var(--zisso-color-focus);
+    outline-offset: var(--zisso-focus-ring-offset);
   }
 </style>

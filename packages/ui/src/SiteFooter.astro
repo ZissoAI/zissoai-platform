@@ -1,0 +1,207 @@
+---
+import { SITE_CONFIG } from '@zissoai/site-config';
+import BrandWordmark from './BrandWordmark.astro';
+import type { SiteFooterProps } from './types';
+
+type Props = SiteFooterProps;
+
+const { groups, provisionalNotice } = Astro.props;
+const notice =
+  provisionalNotice === undefined ? SITE_CONFIG.provisionalNoticeJa : provisionalNotice;
+const currentYear = new Date().getUTCFullYear();
+---
+
+<footer class="zisso-footer">
+  <div class="zisso-footer__inner">
+    <div class="zisso-footer__top">
+      <div class="zisso-footer__brand-col">
+        <BrandWordmark href="/" />
+        <p class="zisso-footer__tagline">{SITE_CONFIG.brandMessages.mainJa}</p>
+        <p class="zisso-footer__tagline-en" lang="en">
+          {SITE_CONFIG.brandMessages.mainEn}
+        </p>
+      </div>
+
+      {groups.length > 0 && (
+        <div class="zisso-footer__groups">
+          {groups.map((group) => (
+            <div class="zisso-footer__group">
+              <h2 class="zisso-footer__group-title">{group.title}</h2>
+              <ul class="zisso-footer__link-list">
+                {group.links.map((link) => (
+                  <li>
+                    <a
+                      href={link.href}
+                      class="zisso-footer__link"
+                      target={link.external ? '_blank' : undefined}
+                      rel={link.external ? 'noopener noreferrer' : undefined}
+                    >
+                      <span>{link.label}</span>
+                      {link.external && (
+                        <span class="zisso-footer__ext" aria-hidden="true">
+                          ↗
+                        </span>
+                      )}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+
+    <div class="zisso-footer__bottom">
+      <p class="zisso-footer__copyright">
+        © {currentYear} {SITE_CONFIG.brandName}
+      </p>
+      {notice && <p class="zisso-footer__notice">{notice}</p>}
+    </div>
+  </div>
+</footer>
+
+<style>
+  .zisso-footer {
+    margin-top: auto;
+    border-top: 1px solid var(--zisso-color-border);
+    background: var(--zisso-color-surface);
+    color: var(--zisso-color-ink-secondary);
+  }
+
+  .zisso-footer__inner {
+    box-sizing: border-box;
+    max-width: var(--zisso-max-width);
+    margin-inline: auto;
+    padding: var(--zisso-space-12) clamp(1rem, 3vw, 1.5rem) var(--zisso-space-8);
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-10);
+  }
+
+  .zisso-footer__top {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--zisso-space-10);
+  }
+
+  .zisso-footer__brand-col {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--zisso-space-3);
+    max-width: 24rem;
+  }
+
+  .zisso-footer__tagline {
+    margin: 0;
+    font-size: var(--zisso-text-sm);
+    font-weight: var(--zisso-weight-medium);
+    color: var(--zisso-color-ink);
+    line-height: var(--zisso-leading-snug);
+  }
+
+  .zisso-footer__tagline-en {
+    margin: 0;
+    font-size: var(--zisso-text-xs);
+    color: var(--zisso-color-muted);
+    line-height: 1.5;
+  }
+
+  .zisso-footer__groups {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    gap: var(--zisso-space-8) var(--zisso-space-6);
+  }
+
+  .zisso-footer__group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-3);
+    min-width: 0;
+  }
+
+  .zisso-footer__group-title {
+    margin: 0;
+    font-size: var(--zisso-text-xs);
+    font-weight: var(--zisso-weight-semibold);
+    letter-spacing: var(--zisso-tracking-wide);
+    text-transform: uppercase;
+    color: var(--zisso-color-muted);
+  }
+
+  .zisso-footer__link-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-2);
+  }
+
+  .zisso-footer__link {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.25rem;
+    font-size: var(--zisso-text-sm);
+    line-height: 1.5;
+    color: var(--zisso-color-ink-secondary);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    border-radius: var(--zisso-radius-sm);
+    transition: color var(--zisso-duration-fast) var(--zisso-ease-standard);
+  }
+
+  .zisso-footer__link:hover {
+    color: var(--zisso-color-primary-text);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .zisso-footer__link:focus-visible {
+    outline: var(--zisso-focus-ring-width) solid var(--zisso-color-focus);
+    outline-offset: var(--zisso-focus-ring-offset);
+  }
+
+  .zisso-footer__ext {
+    font-size: var(--zisso-text-xs);
+    color: var(--zisso-color-muted);
+    flex-shrink: 0;
+  }
+
+  .zisso-footer__bottom {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-2);
+    padding-top: var(--zisso-space-6);
+    border-top: 1px solid var(--zisso-color-border);
+  }
+
+  .zisso-footer__copyright {
+    margin: 0;
+    font-size: var(--zisso-text-xs);
+    color: var(--zisso-color-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .zisso-footer__notice {
+    margin: 0;
+    font-size: var(--zisso-text-xs);
+    color: var(--zisso-color-muted);
+    line-height: 1.6;
+  }
+
+  @media (min-width: 1024px) {
+    .zisso-footer__top {
+      grid-template-columns: minmax(16rem, 22rem) 1fr;
+      gap: var(--zisso-space-12);
+    }
+
+    .zisso-footer__bottom {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--zisso-space-6);
+    }
+  }
+</style>

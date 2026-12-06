@@ -4,12 +4,15 @@
   --color-canvas: var(--zisso-color-canvas);
   --color-surface: var(--zisso-color-surface);
   --color-surface-subtle: var(--zisso-color-surface-subtle);
+  --color-surface-hover: var(--zisso-color-surface-hover);
   --color-ink: var(--zisso-color-ink);
   --color-ink-secondary: var(--zisso-color-ink-secondary);
   --color-muted: var(--zisso-color-muted);
   --color-border: var(--zisso-color-border);
   --color-border-strong: var(--zisso-color-border-strong);
   --color-primary: var(--zisso-color-primary);
+  --color-primary-hover: var(--zisso-color-primary-hover);
+  --color-on-primary: var(--zisso-color-on-primary);
   --color-primary-text: var(--zisso-color-primary-text);
   --color-primary-subtle: var(--zisso-color-primary-subtle);
   --color-accent: var(--zisso-color-accent);
@@ -19,6 +22,7 @@
   --color-warning-subtle: var(--zisso-color-warning-subtle);
   --color-danger: var(--zisso-color-danger);
   --color-danger-subtle: var(--zisso-color-danger-subtle);
+  --color-focus: var(--zisso-color-focus);
 
   --font-sans: var(--zisso-font-sans);
   --font-mono: var(--zisso-font-mono);
