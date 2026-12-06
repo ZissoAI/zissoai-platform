@@ -317,8 +317,8 @@
       ],
       "verificationCommands": ["pnpm check", "pnpm lint"],
       "riskLevel": "MEDIUM",
-      "status": "READY",
-      "evidence": "",
+      "status": "REVIEW",
+      "evidence": "Committed 64443c5 on feat/t2-01-design-system and merged d2ac5c5 onto main; 19 files strictly within packages/design-tokens & packages/ui; 0 React; check/lint/format/test/build passed.",
       "blockers": []
     },
     {
@@ -368,8 +368,8 @@
       ],
       "verificationCommands": ["pnpm validate:content", "pnpm check"],
       "riskLevel": "HIGH",
-      "status": "READY",
-      "evidence": "",
+      "status": "REVIEW",
+      "evidence": "Committed 99660dc on feat/t5-01-content-architecture and merged 50419b4 onto main; 79 files; 0 npm deps added; validate:content & overlay sentinel checks passed.",
       "blockers": []
     },
     {
@@ -418,9 +418,9 @@
       ],
       "verificationCommands": ["pnpm check", "pnpm build:media"],
       "riskLevel": "MEDIUM",
-      "status": "BACKLOG",
-      "evidence": "",
-      "blockers": ["Depends on T1-04, T2-01"]
+      "status": "REVIEW",
+      "evidence": "Committed a72257f on feat/t3-01a-media and merged 0c108c7 onto main; 32 files; standard (24p) & overlay (43p) builds passed with 0 sentinel leaks.",
+      "blockers": []
     },
     {
       "taskId": "T3-01b",
@@ -452,9 +452,9 @@
       ],
       "verificationCommands": ["pnpm check", "pnpm lint"],
       "riskLevel": "MEDIUM",
-      "status": "BACKLOG",
-      "evidence": "",
-      "blockers": ["Depends on T1-04, T2-01"]
+      "status": "REVIEW",
+      "evidence": "Committed 3795ca3 on feat/t3-01b-media-mdx and merged 9913332 onto main; 27 files (all 24 components + types/utils/index); 0 React; check/lint/format/build passed.",
+      "blockers": []
     },
     {
       "taskId": "T4-01",
@@ -495,9 +495,9 @@
       ],
       "verificationCommands": ["pnpm check", "pnpm build:handbook"],
       "riskLevel": "MEDIUM",
-      "status": "BACKLOG",
-      "evidence": "",
-      "blockers": ["Depends on T1-04, T2-01"]
+      "status": "REVIEW",
+      "evidence": "Committed 0436979 on feat/t4-01-handbook and merged 6224c92 + integration fixes 0c9cb99/1190921; 16 files; std (2p) & overlay (5p) builds + backlinks verified.",
+      "blockers": []
     },
     {
       "taskId": "T3-INT",
@@ -527,9 +527,9 @@
       ],
       "verificationCommands": ["pnpm check", "pnpm lint", "pnpm validate:content", "pnpm build"],
       "riskLevel": "HIGH",
-      "status": "BACKLOG",
-      "evidence": "",
-      "blockers": ["Depends on T2-01, T5-01, T3-01a, T3-01b, T4-01"]
+      "status": "DONE",
+      "evidence": "All 5 branches merged with 0 conflicts (HEAD 1190921); full root suite, std & overlay builds, bidirectional HTML links, 0 sentinel leaks, and Browser QA (1440px/390px, light/dark, 0 console/net errors) passed.",
+      "blockers": []
     },
     {
       "taskId": "T3-02",
@@ -550,9 +550,11 @@
       ],
       "verificationCommands": ["pnpm check", "pnpm lint", "pnpm validate:content", "pnpm build"],
       "riskLevel": "HIGH",
-      "status": "BACKLOG",
-      "evidence": "",
-      "blockers": ["Depends on T3-INT"]
+      "status": "BLOCKED",
+      "evidence": "Dispatched on board #24; @verifier (gemini-4-carbon-high) hit 429 RESOURCE_EXHAUSTED (resets 2026-12-06T18:12:35Z). Awaiting user decision (wait for reset vs authorized model switch).",
+      "blockers": [
+        "gemini-4-carbon-high quota exhausted (429 RESOURCE_EXHAUSTED, resets 2026-12-07 03:12:35 JST)"
+      ]
     },
     {
       "taskId": "T6-01",
