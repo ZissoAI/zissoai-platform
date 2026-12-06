@@ -1,0 +1,31 @@
+{
+  "id": "aibou",
+  "slug": "aibou",
+  "name": "AIbou",
+  "summary": "個人の知識・記憶・経験・目標をプライバシー優先で活用するローカルAIアシスタント構想。",
+  "problem": "クラウド前提の汎用AIサービスでは、個人のメモ・生活記録・思考履歴を安全かつ長期的に預けて活用することにプライバシーと主権の課題がある。",
+  "targetUsers": [
+    "個人の知識管理（Obsidian等）を実践する学習者・開発者",
+    "プライバシーを重視してパーソナルAIを活用したい個人"
+  ],
+  "topics": ["local-ai", "llm", "privacy", "ai-agents"],
+  "lifecycleStatus": "concept",
+  "visibility": "published",
+  "repositoryUrl": null,
+  "demoUrl": null,
+  "relatedArticles": [],
+  "handbookRefs": [],
+  "roadmap": [
+    "ローカルLLM・Embedding・RAGを組み合わせた最小構成の要件整理",
+    "データ分類および端末内保存ポリシーの策定",
+    "個人利用向けプロトタイプの検証計画策定"
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-06",
+      "note": "構想（Concept）としてプロジェクト情報を登録（公開リポジトリ・リリースは未着手）"
+    }
+  ],
+  "implementationLevel": "life",
+  "language": "ja"
+}

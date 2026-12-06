@@ -1,0 +1,8 @@
+{
+  "id": "pwa",
+  "slug": "pwa",
+  "labelJa": "PWA",
+  "labelEn": "PWA",
+  "descriptionJa": "Service Worker・Web App Manifest・オフライン対応を活用しアプリストア不要で届けるProgressive Web Apps。",
+  "descriptionEn": "Offline-capable Progressive Web Apps leveraging Service Workers and web manifests for low-friction distribution."
+}

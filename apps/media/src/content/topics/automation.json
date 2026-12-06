@@ -1,0 +1,8 @@
+{
+  "id": "automation",
+  "slug": "automation",
+  "labelJa": "自動化",
+  "labelEn": "Automation",
+  "descriptionJa": "CI/CD・検証パイプライン・業務ワークフローを安全かつ再現可能に自動化する設計手法。",
+  "descriptionEn": "Reproducible automation for CI/CD, verification pipelines, and everyday operational workflows."
+}

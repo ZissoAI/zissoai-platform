@@ -1,0 +1,8 @@
+{
+  "id": "web-development",
+  "slug": "web-development",
+  "labelJa": "Web開発",
+  "labelEn": "Web Development",
+  "descriptionJa": "Astro・TypeScript・Web標準を軸とした高速・堅牢でアクセシブルなWebアプリケーション開発。",
+  "descriptionEn": "Fast, resilient, and accessible web application development grounded in web standards, Astro, and TypeScript."
+}

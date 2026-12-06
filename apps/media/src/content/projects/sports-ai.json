@@ -1,0 +1,32 @@
+{
+  "id": "sports-ai",
+  "slug": "sports-ai",
+  "name": "Sports AI",
+  "summary": "地域スポーツやトレーニング現場の具体的な課題を、Web・PWA・AIコーディング等の実践的な技術実装で解決する取り組み。",
+  "problem": "地域スポーツクラブや指導者・選手は、専用アプリの導入障壁、オフライン環境での利用制約、現場ごとの細かな練習メニュー対応に課題を抱えている。",
+  "targetUsers": [
+    "地域スポーツクラブの指導者・コーチ",
+    "部活動・クラブの選手および保護者",
+    "トレーニング現場の運用担当者"
+  ],
+  "topics": ["sports-ai", "web-development", "pwa", "ai-coding"],
+  "lifecycleStatus": "prototype",
+  "visibility": "published",
+  "repositoryUrl": "https://github.com/ZissoAI/shinagawa-marines-workout",
+  "demoUrl": "https://workout-timer.shinagawamarines.com/",
+  "relatedArticles": [],
+  "handbookRefs": [],
+  "roadmap": [
+    "オフライン対応ワークアウトタイマー（PWA）の継続検証と現場フィードバック収集",
+    "トレーニング記録・指導支援における安全かつ低コストなAI活用パターンの検証",
+    "他種目・他地域クラブへ再利用可能な実装知識のハンドブック化"
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-06",
+      "note": "品川マリンズ向けワークアウトタイマー（PWA）リポジトリおよび公開URLを確認のうえプロジェクト情報を登録（開発工数・利用統計は未計測）"
+    }
+  ],
+  "implementationLevel": "society",
+  "language": "ja"
+}

@@ -1,0 +1,8 @@
+{
+  "id": "local-ai",
+  "slug": "local-ai",
+  "labelJa": "ローカルAI",
+  "labelEn": "Local AI",
+  "descriptionJa": "端末内やプライベート環境で動作するローカルLLM・エッジ推論によるプライバシー重視のAI実装。",
+  "descriptionEn": "Privacy-first AI implementation using on-device and self-hosted local language models and edge inference."
+}

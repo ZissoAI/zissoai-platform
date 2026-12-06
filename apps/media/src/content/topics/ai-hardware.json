@@ -1,0 +1,8 @@
+{
+  "id": "ai-hardware",
+  "slug": "ai-hardware",
+  "labelJa": "AIハードウェア",
+  "labelEn": "AI Hardware",
+  "descriptionJa": "ローカル推論マシン、NPU、エッジデバイスなどAI実装を支えるハードウェア選定と検証。",
+  "descriptionEn": "Evaluation and selection of local inference machines, NPUs, and edge devices supporting AI deployment."
+}

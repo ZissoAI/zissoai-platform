@@ -1,0 +1,8 @@
+{
+  "id": "science",
+  "slug": "science",
+  "labelJa": "科学・研究",
+  "labelEn": "Science",
+  "descriptionJa": "再現性・一次情報検証・データ分析を重視する科学研究および技術検証領域。",
+  "descriptionEn": "Reproducible scientific workflows, primary evidence verification, and technical experimentation."
+}

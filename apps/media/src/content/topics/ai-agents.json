@@ -1,0 +1,8 @@
+{
+  "id": "ai-agents",
+  "slug": "ai-agents",
+  "labelJa": "AIエージェント",
+  "labelEn": "AI Agents",
+  "descriptionJa": "自律的・半自律的にツールや外部システムを操作して課題解決を進めるAIエージェントの設計と実装。",
+  "descriptionEn": "Design and implementation of AI agents that plan, invoke tools, and solve tasks with human oversight."
+}

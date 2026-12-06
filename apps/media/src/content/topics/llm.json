@@ -1,0 +1,8 @@
+{
+  "id": "llm",
+  "slug": "llm",
+  "labelJa": "大規模言語モデル（LLM）",
+  "labelEn": "LLM",
+  "descriptionJa": "大規模言語モデルの特性評価、モデル選定、プロンプト設計、システム組み込みに関する実践知見。",
+  "descriptionEn": "Evaluation, model selection, prompt architecture, and system integration of large language models."
+}

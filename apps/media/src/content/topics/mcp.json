@@ -1,0 +1,8 @@
+{
+  "id": "mcp",
+  "slug": "mcp",
+  "labelJa": "MCP（Model Context Protocol）",
+  "labelEn": "MCP",
+  "descriptionJa": "AIモデルと外部ツール・データソースを安全に接続するModel Context Protocolの設計・運用・権限管理。",
+  "descriptionEn": "Architecture, governance, and secure tool permissions for Model Context Protocol integrations."
+}
