@@ -5,3 +5,34 @@
 @import 'tailwindcss/utilities.css' layer(utilities);
 @import '@zissoai/design-tokens/tokens.css';
 @import '@zissoai/design-tokens/starlight-bridge.css';
+
+@layer components {
+  /* Keep splash Hero typography & vertical spacing calm and editorial */
+  :root[data-has-hero] .hero {
+    padding-block: clamp(2rem, 5vw, 4.5rem);
+  }
+
+  :root[data-has-hero] .hero h1 {
+    letter-spacing: var(--zisso-tracking-tight);
+  }
+
+  /* Vertical rhythm for the Handbook landing gateway */
+  .zisso-landing-stack {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(2.5rem, 5vw, 4rem);
+    margin-top: var(--zisso-space-2);
+  }
+
+  /* Prevent horizontal overflow on narrow mobile viewports (390px) */
+  .sl-markdown-content table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .sl-markdown-content pre {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}

@@ -1,0 +1,178 @@
+---
+import type {
+  ManifestArticle,
+  ManifestHandbookDoc,
+  ManifestProject,
+} from '@zissoai/content-schema';
+import { ensureTrailingSlashPath, resolveMediaUrl } from '@zissoai/site-config';
+import {
+  formatJapaneseDate,
+  getRelatedArticlesForDoc,
+  getRelatedHandbookDocs,
+  readContentManifest,
+} from '@zissoai/shared-utils';
+import RelatedContentCard from '@zissoai/ui/RelatedContentCard.astro';
+import {
+  CONTENT_TYPE_LABELS,
+  HANDBOOK_DOC_TYPE_LABELS,
+  PROJECT_LIFECYCLE_LABELS,
+  normalizeDocId,
+} from './handbook-meta';
+
+const { entry } = Astro.locals.starlightRoute;
+const { data } = entry;
+
+const candidateDocIds = Array.from(
+  new Set(
+    [data.docId, normalizeDocId(entry.id), entry.id].filter((id): id is string => Boolean(id)),
+  ),
+);
+
+const manifest = readContentManifest();
+
+// Bidirectional resolution: articles referencing this doc via `handbookRefs` OR explicitly listed in `relatedArticles`
+const articleMap = new Map<string, ManifestArticle>();
+for (const docId of candidateDocIds) {
+  for (const article of getRelatedArticlesForDoc(manifest, docId)) {
+    articleMap.set(article.id, article);
+  }
+}
+if (data.relatedArticles.length > 0) {
+  const explicitArticleIds = new Set(data.relatedArticles);
+  for (const article of manifest.articles) {
+    if (explicitArticleIds.has(article.id)) {
+      articleMap.set(article.id, article);
+    }
+  }
+}
+const relatedArticles = Array.from(articleMap.values());
+
+// Related projects via explicit `relatedProjects` or bidirectional `project.handbookRefs`
+const candidateDocIdSet = new Set(candidateDocIds);
+const explicitProjectIds = new Set(data.relatedProjects);
+const relatedProjects: ManifestProject[] = manifest.projects.filter(
+  (project) =>
+    explicitProjectIds.has(project.id) ||
+    project.handbookRefs.some((ref) => candidateDocIdSet.has(ref)),
+);
+
+// Related handbook documents resolved strictly against published manifest entries
+const relatedDocs: ManifestHandbookDoc[] =
+  data.relatedDocuments.length > 0
+    ? getRelatedHandbookDocs(manifest, data.relatedDocuments).filter(
+        (doc) => !candidateDocIdSet.has(doc.id),
+      )
+    : [];
+
+const hasAnyRelated =
+  relatedArticles.length > 0 || relatedProjects.length > 0 || relatedDocs.length > 0;
+---
+
+{hasAnyRelated && (
+  <aside class="zisso-related-section" aria-label="関連コンテンツ">
+    {relatedArticles.length > 0 && (
+      <div class="zisso-related-block">
+        <div class="zisso-related-block__header">
+          <h2 class="zisso-related-block__title">関連するオウンドメディア記事</h2>
+          <p class="zisso-related-block__lead">
+            このドキュメントの原則・標準と紐づく公開済みの実装事例や技術記事です。
+          </p>
+        </div>
+        <div class="zisso-related-grid">
+          {relatedArticles.map((article) => (
+            <RelatedContentCard
+              title={article.title}
+              description={article.description}
+              href={resolveMediaUrl(article.url)}
+              eyebrow={`${CONTENT_TYPE_LABELS[article.type]} · ${formatJapaneseDate(article.publishedAt)}`}
+              external={true}
+            />
+          ))}
+        </div>
+      </div>
+    )}
+
+    {relatedProjects.length > 0 && (
+      <div class="zisso-related-block">
+        <div class="zisso-related-block__header">
+          <h2 class="zisso-related-block__title">関連プロジェクト</h2>
+        </div>
+        <div class="zisso-related-grid">
+          {relatedProjects.map((project) => (
+            <RelatedContentCard
+              title={project.name}
+              description={project.summary}
+              href={resolveMediaUrl(project.url)}
+              eyebrow={`Project · ${PROJECT_LIFECYCLE_LABELS[project.lifecycleStatus]}`}
+              external={true}
+            />
+          ))}
+        </div>
+      </div>
+    )}
+
+    {relatedDocs.length > 0 && (
+      <div class="zisso-related-block">
+        <div class="zisso-related-block__header">
+          <h2 class="zisso-related-block__title">関連ハンドブック文書</h2>
+        </div>
+        <div class="zisso-related-grid">
+          {relatedDocs.map((doc) => (
+            <RelatedContentCard
+              title={doc.title}
+              description={doc.description}
+              href={ensureTrailingSlashPath(doc.url)}
+              eyebrow={HANDBOOK_DOC_TYPE_LABELS[doc.documentType]}
+              external={false}
+            />
+          ))}
+        </div>
+      </div>
+    )}
+  </aside>
+)}
+
+<style>
+  .zisso-related-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-8);
+    margin-top: var(--zisso-space-12);
+    padding-top: var(--zisso-space-8);
+    border-top: 1px solid var(--zisso-color-border);
+  }
+
+  .zisso-related-block {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-4);
+  }
+
+  .zisso-related-block__header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-1);
+  }
+
+  .zisso-related-block__title {
+    margin: 0;
+    font-size: var(--zisso-text-lg);
+    font-weight: var(--zisso-weight-semibold);
+    line-height: var(--zisso-leading-snug);
+    letter-spacing: var(--zisso-tracking-tight);
+    color: var(--zisso-color-ink);
+  }
+
+  .zisso-related-block__lead {
+    margin: 0;
+    font-size: var(--zisso-text-sm);
+    color: var(--zisso-color-muted);
+    line-height: var(--zisso-leading-normal);
+  }
+
+  .zisso-related-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: var(--zisso-space-4);
+  }
+</style>

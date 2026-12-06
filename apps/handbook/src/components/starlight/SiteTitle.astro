@@ -1,0 +1,24 @@
+---
+import BrandWordmark from '@zissoai/ui/BrandWordmark.astro';
+
+const { siteTitleHref } = Astro.locals.starlightRoute;
+---
+
+<div class="zisso-site-title">
+  <BrandWordmark href={siteTitleHref} suffix="Handbook" />
+</div>
+
+<style>
+  @layer starlight.components {
+    .zisso-site-title {
+      display: flex;
+      align-items: center;
+      min-width: 0;
+    }
+
+    .zisso-site-title :global(.zisso-wordmark) {
+      white-space: nowrap;
+      overflow: hidden;
+    }
+  }
+</style>

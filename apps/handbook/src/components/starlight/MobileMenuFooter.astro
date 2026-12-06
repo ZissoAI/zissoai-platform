@@ -1,0 +1,50 @@
+---
+import DefaultMobileMenuFooter from '@astrojs/starlight/components/MobileMenuFooter.astro';
+import { resolveMediaUrl } from '@zissoai/site-config';
+import CrossSiteSearchLink from '../CrossSiteSearchLink.astro';
+
+const mediaHomeHref = resolveMediaUrl('/');
+---
+
+<div class="zisso-mobile-cross-links">
+  <a href={mediaHomeHref} class="zisso-mobile-cross-link" target="_blank" rel="noopener noreferrer">
+    <span>ZissoAI Owned Media へ移動</span>
+    <span aria-hidden="true">↗</span>
+  </a>
+  <div class="zisso-mobile-search-wrap">
+    <CrossSiteSearchLink />
+  </div>
+</div>
+<DefaultMobileMenuFooter />
+
+<style>
+  .zisso-mobile-cross-links {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-2);
+    padding: var(--zisso-space-3) 0;
+    border-top: 1px solid var(--zisso-color-border);
+  }
+
+  .zisso-mobile-cross-link,
+  .zisso-mobile-search-wrap :global(.zisso-cross-site-search) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--zisso-space-2);
+    padding: var(--zisso-space-2) var(--zisso-space-3);
+    border-radius: var(--zisso-radius-md);
+    border: 1px solid var(--zisso-color-border);
+    background: var(--zisso-color-surface-subtle);
+    color: var(--zisso-color-ink);
+    font-size: var(--zisso-text-sm);
+    font-weight: var(--zisso-weight-medium);
+    text-decoration: none;
+  }
+
+  .zisso-mobile-cross-link:hover,
+  .zisso-mobile-search-wrap :global(.zisso-cross-site-search):hover {
+    color: var(--zisso-color-primary-text);
+    border-color: var(--zisso-color-border-strong);
+  }
+</style>

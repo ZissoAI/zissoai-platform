@@ -1,0 +1,148 @@
+---
+import LanguageSelect from '@astrojs/starlight/components/LanguageSelect.astro';
+import Search from '@astrojs/starlight/components/Search.astro';
+import SocialIcons from '@astrojs/starlight/components/SocialIcons.astro';
+import ThemeSelect from '@astrojs/starlight/components/ThemeSelect.astro';
+import { resolveMediaUrl } from '@zissoai/site-config';
+import CrossSiteSearchLink from '../CrossSiteSearchLink.astro';
+import SiteTitle from './SiteTitle.astro';
+
+const { hasSidebar } = Astro.locals.starlightRoute;
+const mediaHomeHref = resolveMediaUrl('/');
+---
+
+<div class="header">
+  <div class="title-wrapper sl-flex">
+    <SiteTitle />
+  </div>
+  <div class="sl-flex print:hidden search-slot">
+    <Search />
+  </div>
+  <div
+    class:list={[
+      'print:hidden right-group',
+      hasSidebar ? 'sl-hidden md:sl-flex' : 'sl-flex right-group--splash',
+    ]}
+  >
+    <nav class="sl-hidden md:sl-flex zisso-header-nav" aria-label="サイト間ナビゲーション">
+      <CrossSiteSearchLink />
+      <a
+        href={mediaHomeHref}
+        class="zisso-header-media-link"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <span>Owned Media</span>
+        <span aria-hidden="true">↗</span>
+      </a>
+    </nav>
+    <div class="sl-hidden md:sl-flex social-icons">
+      <SocialIcons />
+    </div>
+    <ThemeSelect />
+    <div class="sl-hidden md:sl-flex">
+      <LanguageSelect />
+    </div>
+  </div>
+</div>
+
+<style>
+  @layer starlight.core {
+    .header {
+      display: flex;
+      gap: var(--sl-nav-gap);
+      justify-content: space-between;
+      align-items: center;
+      height: 100%;
+    }
+
+    .title-wrapper {
+      overflow: clip;
+      padding: 0.25rem;
+      margin: -0.25rem;
+      min-width: 0;
+    }
+
+    .search-slot {
+      align-items: center;
+      min-width: 0;
+    }
+
+    .right-group,
+    .social-icons,
+    .zisso-header-nav {
+      gap: 0.875rem;
+      align-items: center;
+    }
+
+    .right-group--splash {
+      flex-shrink: 0;
+    }
+
+    .social-icons:empty {
+      display: none;
+    }
+
+    .zisso-header-nav {
+      padding-inline-end: 0.875rem;
+      border-inline-end: 1px solid var(--sl-color-hairline);
+    }
+
+    .zisso-header-nav :global(.zisso-cross-site-search),
+    .zisso-header-media-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      font-size: var(--zisso-text-xs);
+      font-weight: var(--zisso-weight-medium);
+      line-height: 1.25;
+      color: var(--zisso-color-ink-secondary);
+      text-decoration: none;
+      white-space: nowrap;
+      padding: 0.375rem 0.625rem;
+      border-radius: var(--zisso-radius-md);
+      border: 1px solid var(--zisso-color-border);
+      background: var(--zisso-color-surface-subtle);
+      transition:
+        color var(--zisso-duration-fast) var(--zisso-ease-standard),
+        border-color var(--zisso-duration-fast) var(--zisso-ease-standard),
+        background-color var(--zisso-duration-fast) var(--zisso-ease-standard);
+    }
+
+    .zisso-header-nav :global(.zisso-cross-site-search):hover,
+    .zisso-header-media-link:hover {
+      color: var(--zisso-color-primary-text);
+      border-color: var(--zisso-color-border-strong);
+      background: var(--zisso-color-surface);
+    }
+
+    @media (min-width: 50rem) {
+      :global(:root[data-has-sidebar]) {
+        --__sidebar-pad: calc(2 * var(--sl-nav-pad-x));
+      }
+      :global(:root:not([data-has-toc])) {
+        --__toc-width: 0rem;
+      }
+      .header {
+        --__sidebar-width: max(0rem, var(--sl-content-inline-start, 0rem) - var(--sl-nav-pad-x));
+        --__main-column-fr: calc(
+          (
+              100% + var(--__sidebar-pad, 0rem) - var(--__toc-width, var(--sl-sidebar-width)) -
+                (2 * var(--__toc-width, var(--sl-nav-pad-x))) -
+                var(--sl-content-inline-start, 0rem) - var(--sl-content-width)
+            ) /
+            2
+        );
+        display: grid;
+        grid-template-columns:
+          minmax(
+            calc(var(--__sidebar-width) + max(0rem, var(--__main-column-fr) - var(--sl-nav-gap))),
+            auto
+          )
+          1fr
+          auto;
+        align-content: center;
+      }
+    }
+  }
+</style>
