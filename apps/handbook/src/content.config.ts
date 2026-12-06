@@ -22,6 +22,7 @@ function createOverlayAwareDocsLoader(): Loader {
         const handbookOverlayDir = resolve(process.cwd(), '../..', overlayDir, 'handbook');
         if (existsSync(handbookOverlayDir)) {
           const baseEntries = new Map(context.store.entries());
+          context.store.clear();
           const overlayGlob = glob({
             pattern: '**/*.{md,mdx}',
             base: handbookOverlayDir,

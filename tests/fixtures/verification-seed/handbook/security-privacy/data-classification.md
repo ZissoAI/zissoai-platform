@@ -19,8 +19,9 @@ relatedProjects:
 dataClassification: public
 ---
 
-> [!NOTE]
-> これは `ZISSO_TEST_OVERLAY=1` 実行時のみ使用される **検証用合成ハンドブック文書（Verification Seed）** です。
+:::note
+これは `ZISSO_TEST_OVERLAY=1` 実行時のみ使用される **検証用合成ハンドブック文書（Verification Seed）** です。
+:::
 
 ## セキュリティとローカルAIのデータ分類
 
