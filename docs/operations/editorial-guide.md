@@ -8,7 +8,7 @@ ZissoAI オウンドメディア（`apps/media`）における記事および AI
 
 | 種別 | テンプレート | 配置先 | 必須初期状態 |
 | :--- | :--- | :--- | :--- |
-| 通常記事（`insight` / `research` / `interview` / `essay` / `guide`） | [templates/article.md](../../templates/article.md) | `apps/media/src/content/articles/<slug>.md` (or `.mdx`) | `status: draft`, `publishedAt: null`, `reviewStatus: unreviewed` |
+| 通常記事（`insight` / `research` / `interview` / `opinion` / `tutorial`） | [templates/article.md](../../templates/article.md) | `apps/media/src/content/articles/<slug>.md` (or `.mdx`) | `status: draft`, `publishedAt: null`, `reviewStatus: unreviewed` |
 | AI 実装事例（`type: case-study`） | [templates/case-study.md](../../templates/case-study.md) | `apps/media/src/content/articles/<slug>.md` (or `.mdx`) | `status: draft`, `publishedAt: null`, `reviewStatus: unreviewed` |
 | プロダクトページ | [templates/project.json](../../templates/project.json) | `apps/media/src/content/projects/<id>.json` | `visibility: draft` |
 

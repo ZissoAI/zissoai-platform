@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.1.0",
   "project": "zissoai-platform",
-  "updatedAt": "2026-12-07T07:31:30+09:00",
+  "updatedAt": "2026-12-07T08:13:00+09:00",
   "policy": {
     "allowedModelFamilies": ["gemini-4-carbon", "gemini-4-neon"],
     "maxConcurrentImplementationWorkers": 4,
@@ -577,8 +577,8 @@
       ],
       "verificationCommands": ["ls AGENTS.md .agents/rules/*.md .agents/skills/*/SKILL.md"],
       "riskLevel": "MEDIUM",
-      "status": "READY",
-      "evidence": "",
+      "status": "VERIFIED",
+      "evidence": "Committed d97fc8a on feat/t6-01-agent-infrastructure and merged c521154 onto main; AGENTS.md (8.45 KB), 11 scoped rules, 16 canonical skills (0 deprecated workflows); verified by @verifier (board #43).",
       "blockers": []
     },
     {
@@ -630,8 +630,8 @@
       ],
       "verificationCommands": ["pnpm build", "pnpm validate:links"],
       "riskLevel": "HIGH",
-      "status": "READY",
-      "evidence": "",
+      "status": "VERIFIED",
+      "evidence": "Committed 511922e on feat/t7-01-seo-search and merged 5db2034 onto main; 11 JSON-LD blocks, 1,052 internal + 195 cross-site links, RSS/llms.txt/manifest/sitemap/robots.txt & lazy JA Pagefind UI verified by @verifier (board #43).",
       "blockers": []
     },
     {
@@ -687,8 +687,8 @@
       ],
       "verificationCommands": ["pnpm validate:publication", "pnpm audit:security"],
       "riskLevel": "HIGH",
-      "status": "READY",
-      "evidence": "",
+      "status": "VERIFIED",
+      "evidence": "Committed 169c2cf on feat/t7-02-devops and merged 40c4655 onto main; SHA-256 CSP (3 Media + 7 Handbook hashes), 0 sentinel leaks across decompressed Pagefind fragments & dist, CI 16 checks & security audit verified by @verifier (board #43).",
       "blockers": []
     },
     {
@@ -717,9 +717,9 @@
         "pnpm audit:security"
       ],
       "riskLevel": "HIGH",
-      "status": "BACKLOG",
-      "evidence": "",
-      "blockers": ["Depends on T6-01, T7-01, T7-02"]
+      "status": "VERIFIED",
+      "evidence": "Serially merged T6-01, T7-01, T7-02 with 0 conflicts + added ZissoAI SVG favicons (9d8fd05); full root suite verified by @verifier (board #43).",
+      "blockers": []
     },
     {
       "taskId": "T8-01",
@@ -741,9 +741,9 @@
       ],
       "verificationCommands": ["pnpm test", "pnpm test:e2e"],
       "riskLevel": "HIGH",
-      "status": "BACKLOG",
-      "evidence": "",
-      "blockers": ["Depends on T4-INT1"]
+      "status": "VERIFIED",
+      "evidence": "Committed bbb98b8 on feat/t8-01-qa and merged d877c16 onto main; 30/30 Vitest unit tests, 30/30 Playwright real-Chrome CSP/5-viewport/10-JA-search/axe-core E2E tests (step 621), and 1,000/5,000 scale benchmark verified by @verifier (board #43).",
+      "blockers": []
     },
     {
       "taskId": "T9-01",
@@ -773,9 +773,9 @@
       ],
       "verificationCommands": ["ls README.md CONTRIBUTING.md SECURITY.md docs/operations/*.md"],
       "riskLevel": "LOW",
-      "status": "BACKLOG",
-      "evidence": "",
-      "blockers": ["Depends on T4-INT1"]
+      "status": "VERIFIED",
+      "evidence": "Committed a6c8dd2 on feat/t9-01-documentation and merged 1ab5236 onto main; 43/43 links & 93/93 commands verified; G4-L01/G4-L02 polish applied; verified by @verifier (board #43).",
+      "blockers": []
     },
     {
       "taskId": "T4-INT2",
@@ -814,9 +814,9 @@
         "pnpm test:e2e"
       ],
       "riskLevel": "HIGH",
-      "status": "BACKLOG",
-      "evidence": "",
-      "blockers": ["Depends on T8-01, T9-01"]
+      "status": "VERIFIED",
+      "evidence": "Serially merged T8-01 & T9-01, resolved WCAG 2.5.3 label-name mismatches + favicon link + removed run-e2e-placeholder.ts (2d23af5); 30/30 Playwright E2E/a11y passed & Gate 4 [VERIFIED] by @verifier (board #43).",
+      "blockers": []
     },
     {
       "taskId": "T9-02",
@@ -853,9 +853,9 @@
         "pnpm test:e2e"
       ],
       "riskLevel": "HIGH",
-      "status": "BACKLOG",
+      "status": "READY",
       "evidence": "",
-      "blockers": ["Depends on T4-INT2"]
+      "blockers": []
     }
   ]
 }

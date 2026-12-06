@@ -61,3 +61,25 @@
 - `G3-L01`: Replace literal `> [!NOTE]` with Starlight `:::note ... :::` in `apps/handbook/src/content/docs/company/mission.md:26` and 3 overlay handbook seed files before Gate 5.
 - `G3-L02`: Clear store immediately after `baseEntries` snapshot in `apps/handbook/src/content.config.ts` to silence duplicate-slug warnings during overlay runs.
 - `G3-L03`: Cover all 5 widths (`390/768/1024/1440/1920`) + `/search/` in `T8-01` Playwright suite.
+
+
+## Gate 4: Operational Infrastructure Verification (`T6-01`, `T7-01`, `T7-02`, `T4-INT1`, `T8-01`, `T9-01`, `T4-INT2`) — 2026-12-07
+- **Independent Reviewer**: `@verifier` (`gemini-4-carbon-high`, `Gemini 4 Carbon (High)`, Swarm board `#43`)
+- **Audited Commit**: `2d23af5` on local `main`
+- **Verdict**: **`[VERIFIED]`** (0 `CRITICAL`, 0 `HIGH`, 0 `MEDIUM`, 3 non-blocking `LOW` notes)
+- **Commands Independently Executed & Passed**:
+  - `pnpm check` (Media 67 files / Handbook 16 files / packages: 0 errors, 0 warnings)
+  - `pnpm lint` & `pnpm format:check`
+  - `pnpm test` (**30/30** Vitest unit tests across 4 files)
+  - `pnpm validate:content` (`topics=20, fields=10, authors=1, projects=5 [pub=5], articles=6 [pub=0], handbookDocs=23 [pub=1]`)
+  - `pnpm build`, `pnpm build:media`, `pnpm build:handbook` (`generate:csp`: 3 SHA-256 script hashes in Media + 7 in Handbook, 0 `'unsafe-inline'`/`'unsafe-eval'` in `script-src`)
+  - `pnpm validate:links` (27 HTML files, 1,052 internal links, 195 cross-site links, 11 JSON-LD blocks, sitemaps, RSS, `llms.txt`, `content-manifest.json`, `robots.txt`, Pagefind assets: 0 errors)
+  - `pnpm validate:publication` (Standard 97 files / 18 decompressed Pagefind binaries + Overlay sentinel 132 files / 31 decompressed Pagefind binaries + Post-restore 97 files: **0 leakages**, 0 `.map` files)
+  - `pnpm audit:security` (297 workspace files: 0 secrets, 0 `.env`, HSTS `includeSubDomains`/`preload` disabled, `allowBuilds` allowlist verified)
+  - `scripts/generate-scale-fixtures.ts` verified cleanly in isolated `.tmp-scale-fixtures/` (Coordinator full benchmark: 1,000 articles + 5,000 docs in `246.87 ms`, manifest `191.22 ms`, peak RSS `166.5 MB`; Verifier smoke 100/200 in `15.33 ms`, cleaned cleanly)
+- **Real Chrome Playwright E2E + `axe-core` Evidence Audited (`steps/621/output.txt`, commit `2d23af5`)**:
+  - **30/30 passed (47.9s)** against real `dist/_headers` SHA-256 CSP headers (`0` CSP violations, `0` console/page/network errors, `0` overflow across `390/768/1024/1440/1920`, **12/12** `@axe-core/playwright` WCAG 2.2 AA light/dark tests with `0` critical/serious violations, **10/10** Japanese Pagefind queries `>= 1` hit, negative sentinel `0` hits, `globalTeardown` clean restore).
+- **LOW Polish Notes Disposition**:
+  - `G4-L01` (`docs/operations/editorial-guide.md:11` content types aligned to `opinion` / `tutorial`): **Resolved**.
+  - `G4-L02` (Future `<VideoEmbed />` CSP `frame-src` operational note added to `SECURITY.md`): **Resolved**.
+  - `G4-L03` (Gate 3 `G3-L01`/`G3-L02` carry-forward): Already resolved in commit `7d4c44b` (`:::note` & `context.store.clear()` confirmed on `main`).

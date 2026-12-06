@@ -1,14 +1,14 @@
 # ZissoAI Persistent Project State
 
-- **Last Updated**: 2026-12-07T07:31:00+09:00
-- **Current Phase**: Step 3 Complete (**Gate 3 `Core Applications Verified` — `[VERIFIED]`**) → Ready for Step 4 Operational Infrastructure Swarm
+- **Last Updated**: 2026-12-07T08:13:00+09:00
+- **Current Phase**: Step 4 Complete (**Gate 4 `Operational Infrastructure Verified` — `[VERIFIED]`**) → Ready for Step 5 Independent Audit & Release Candidate Handoff (`Gates 5–6`)
 - **Current Gate Status**:
   - **Gate 0 (Architecture Approved)**: `DONE`
   - **Gate 1 (Foundation Verified)**: `VERIFIED`
   - **Gate 2 (Interface Freeze)**: `VERIFIED` (`FROZEN`)
   - **Gate 3 (Core Applications Verified)**: `VERIFIED` (Carbon `@verifier` `gemini-4-carbon-high` `[VERIFIED]` board `#26`, commit `74cf4e8` / code `1190921`; 0 CRITICAL / 0 HIGH / 0 MEDIUM; 6 browser screenshots audited)
-  - **Gate 4 (Operational Infrastructure Verified)**: `READY` (Awaiting Step 4 Swarm launch)
-  - **Gate 5 (Independent Audit Passed)**: `BACKLOG`
+  - **Gate 4 (Operational Infrastructure Verified)**: `VERIFIED` (Carbon `@verifier` `gemini-4-carbon-high` `[VERIFIED]` board `#43`, commit `2d23af5`; 0 CRITICAL / 0 HIGH / 0 MEDIUM; 30/30 Vitest + 30/30 Playwright E2E/a11y/10-JA-search + 0 draft/sentinel leakages + 1,000/5,000 scale benchmark verified)
+  - **Gate 5 (Independent Audit Passed)**: `READY` (Awaiting Human confirmation to launch Step 5 `T9-02`)
   - **Gate 6 (Release Candidate)**: `BACKLOG`
 
 ## Repository & Environment Snapshot
@@ -31,5 +31,6 @@
 - **Note on `.agents/workflows/`**: Verified deprecated in Antigravity (`migrate-workflows/SKILL.md`); replaced by 16 canonical `.agents/skills/<name>/SKILL.md` (`ADR-0005`).
 
 ## Current Blockers
-- **Phase 1**: None (runtime `R-01` resolved `2026-12-06`). Pending Gate 1/2 `@verifier` Round 2 sign-off.
-- **Production Launch (Post-Gate 6)**: Domain ownership confirmation, Cloudflare credentials, and explicit human production approval.
+- **Step 4 / Gate 4**: None (independently `[VERIFIED]` `2026-12-07`, board `#43`).
+- **Step 5 / Gates 5–6**: Awaiting Human Product Owner confirmation to launch final independent Carbon audit (`T9-02`), Lighthouse lab measurement on local static preview, and Release Candidate handoff.
+- **Production Launch (Post-Gate 6)**: Domain ownership confirmation, Cloudflare credentials, security disclosure contact email setup, and explicit human production approval.

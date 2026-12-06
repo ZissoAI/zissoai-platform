@@ -46,6 +46,7 @@ ZissoAI Platform のセキュリティ境界、データ分類、HTTP セキュ�
   - `script-src 'self' 'wasm-unsafe-eval' 'sha256-...'` を採用します。
   - Starlight および抗 FOUC テーマ切替のインライン `<script>` は、`'unsafe-inline'` へ緩和せず、ビルド済み HTML から正確な SHA-256 ダイジェストを自動算出して注入します。
   - `'wasm-unsafe-eval'` は Pagefind の WebAssembly 検索実行のみを目的とし、`'unsafe-eval'` は許可しません。
+  - **動画埋め込み（`<VideoEmbed />`）の将来運用注記**: 現在の `default-src 'self'` では外部 iframe は既定でブロックされています。将来 `<VideoEmbed />` を含む MDX 記事を正式公開する際は、運営者の明示的承認を得たうえで `apps/media/public/_headers` に最小限の `frame-src 'self' https://www.youtube-nocookie.com https://player.vimeo.com;` を追加してください。
 - **HSTS に関する厳格ルール**:
   - `Strict-Transport-Security` における `includeSubDomains` および `preload` は、`zissoai.com` 配下のすべてのサブドメインを含めたドメイン所有者の明示的承認があるまで**有効化しません**。
 - **外部リンク**: `target="_blank"` を付与する外部リンクには `rel="noopener noreferrer"` を必須とします。

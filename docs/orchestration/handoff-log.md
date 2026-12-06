@@ -44,3 +44,19 @@
 ## Entry 005 — 2026-12-07 (Gate 3 `[VERIFIED]` Sign-off by Carbon `@verifier`)
 - **Summary**: Quota reset to 100%; `@verifier` (`gemini-4-carbon-high`) completed `T3-02` on board `#26` with **`[VERIFIED]`** (0 CRITICAL / 0 HIGH / 0 MEDIUM; 3 non-blocking LOW notes `G3-L01`..`G3-L03` tracked for Step 4/5). Finished Step 3 workers (`design-system`, `content-architecture`, `media`, `media-mdx`, `handbook`) retired cleanly after landing all branches on `main`.
 - **Next Immediate Action**: Await Human confirmation to launch **Step 4 Operational Infrastructure Swarm** (`@seo-search`, `@agent-infrastructure`, `@devops`, `@qa`, `@documentation`, `@integrator`, `@verifier`).
+
+
+## Entry 006 — 2026-12-07 (Step 4 Operational Infrastructure Swarm & Gate 4 `[VERIFIED]`)
+- **Author**: Coordinator (`gemini-4-neon-high`) + Independent `@verifier` (`gemini-4-carbon-high`, board `#43`)
+- **Completed & Merged on `main` (0 merge conflicts, all 5 temp worktrees cleaned, all Step 4 workers cleanly retired)**:
+  - **Wave 1 (`T4-INT1`, `9d8fd05`)**:
+    - `T6-01` (`@agent-infrastructure`, `d97fc8a` → `c521154`): `AGENTS.md` (8.45 KB), 11 scoped `.agents/rules/*.md`, 16 canonical `.agents/skills/*/SKILL.md` (`ADR-0005`, 0 deprecated workflows).
+    - `T7-01` (`@seo-search`, `511922e` → `5db2034`): `seo.ts`, `SeoHead.astro`, `route-seo.ts`, `rss.xml.ts`, `llms.txt.ts`, `content-manifest.json.ts`, `robots.txt` (both apps), lazy Japanese `/search/` Pagefind UI, `CrossSiteSearchLink.astro`, full `validate-links.ts`.
+    - `T7-02` (`@devops`, `169c2cf` → `40c4655`): Cloudflare `wrangler.jsonc`/`_headers`/`_redirects`, automated SHA-256 `generate-csp-headers.ts`, binary-decompressing `validate-publication.ts`, `audit-security.ts`, `.github/workflows/{ci,external-links}.yml`, `.github/ISSUE_TEMPLATE/*`.
+    - Added ZissoAI `favicon.svg` to both apps (`9d8fd05`).
+  - **Wave 2 (`T4-INT2`, `2d23af5`)**:
+    - `T8-01` (`@qa`, `bbb98b8` → `d877c16`): 30 Vitest unit tests, `playwright.config.ts`, `tests/e2e/*` (dual CSP static server, 5 viewports, light/dark, 10 Japanese Pagefind queries, sentinel check, `@axe-core/playwright` WCAG 2.2 AA), `scripts/generate-scale-fixtures.ts` (1,000/5,000 benchmark verified).
+    - `T9-01` (`@documentation`, `gemini-4-neon-medium`, `a6c8dd2` → `1ab5236`): `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `docs/operations/{editorial-guide,handbook-guide,ai-operations-guide,deployment-and-rollback,roadmap}.md`.
+    - `T4-INT2` (`2d23af5`): Resolved WCAG 2.5.3 `label-content-name-mismatch` on `.zisso-wordmark`, `.zisso-theme-toggle`, and Starlight `button[data-open-modal]`, added Media `<link rel="icon">`, removed obsolete `scripts/run-e2e-placeholder.ts` → **30/30 Playwright E2E + `axe-core` passed (47.9s)**.
+- **Gate 4 Sign-off**: `@verifier` (`gemini-4-carbon-high`) independently executed the full sandbox verification suite, audited the 30/30 Playwright log & security/SEO/harness/docs artifacts, and issued **`[VERIFIED]`** (board `#43`; 0 CRITICAL / 0 HIGH / 0 MEDIUM; `G4-L01` & `G4-L02` polish applied).
+- **Next Immediate Action**: Await Human Product Owner confirmation to launch **Step 5（独立監査と引き継ぎ / Gate 5 & Gate 6 Release Candidate）** (`T9-02` full independent Carbon adversarial audit + local Lighthouse lab measurement + Release Candidate handoff package).
