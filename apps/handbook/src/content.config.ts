@@ -11,6 +11,7 @@ function createOverlayAwareDocsLoader(): Loader {
   return {
     name: 'zissoai-starlight-docs-loader',
     async load(context) {
+      context.store.clear();
       await baseLoader.load(context);
 
       const overlayDir = process.env.CONTENT_FIXTURE_OVERLAY_DIR;
