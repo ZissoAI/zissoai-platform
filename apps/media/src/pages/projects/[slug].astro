@@ -1,0 +1,389 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleCard from '@zissoai/ui/ArticleCard.astro';
+import Breadcrumbs from '@zissoai/ui/Breadcrumbs.astro';
+import ButtonLink from '@zissoai/ui/ButtonLink.astro';
+import RelatedContentCard from '@zissoai/ui/RelatedContentCard.astro';
+import StatusBadge from '@zissoai/ui/StatusBadge.astro';
+import { SITE_CONFIG, resolveHandbookUrl } from '@zissoai/site-config';
+import {
+  formatJapaneseDate,
+  getRelatedHandbookDocs,
+  readContentManifest,
+} from '@zissoai/shared-utils';
+import {
+  getContentTypeLabelJa,
+  getHandbookStatusLabelJa,
+  getImplementationLevelLabelJa,
+  getProjectStatusLabelJa,
+  getPublishableArticles,
+  getPublishableProjects,
+  getTopicsWithCounts,
+  type MediaArticle,
+  type MediaProject,
+} from '../../lib/content';
+
+interface Props {
+  readonly project: MediaProject;
+  readonly relatedArticles: readonly MediaArticle[];
+}
+
+export async function getStaticPaths() {
+  const [projects, allArticles] = await Promise.all([
+    getPublishableProjects({ language: 'ja' }),
+    getPublishableArticles({ language: 'ja' }),
+  ]);
+
+  return projects.map((project) => {
+    const explicitArticleIds = new Set(project.data.relatedArticles);
+    const relatedArticles = allArticles.filter(
+      (article) =>
+        explicitArticleIds.has(article.id) || article.data.projectIds.includes(project.id),
+    );
+    return {
+      params: { slug: project.slug },
+      props: {
+        project,
+        relatedArticles,
+      },
+    };
+  });
+}
+
+const { project, relatedArticles } = Astro.props;
+const { data } = project;
+
+const topicsWithCounts = await getTopicsWithCounts();
+const topicMetaMap = new Map(topicsWithCounts.map((entry) => [entry.item.id, entry]));
+
+const manifest = readContentManifest();
+const relatedHandbookDocs = getRelatedHandbookDocs(manifest, data.handbookRefs);
+const statusLabel = getProjectStatusLabelJa(data.lifecycleStatus);
+const levelLabel = getImplementationLevelLabelJa(data.implementationLevel);
+---
+
+<BaseLayout
+  title={`${data.name} | Projects | ${SITE_CONFIG.brandName}`}
+  description={data.summary}
+  canonicalPath={project.href}
+  lang={data.language}
+>
+  <div class="zisso-container zisso-page-shell">
+    <div data-pagefind-ignore>
+      <Breadcrumbs
+        items={[
+          { label: 'ホーム', href: '/' },
+          { label: 'Projects', href: '/projects/' },
+          { label: data.name },
+        ]}
+      />
+    </div>
+
+    <article class="zisso-project-detail" data-pagefind-body>
+      <header class="zisso-project-detail__header">
+        <div class="zisso-project-detail__badges">
+          <StatusBadge label={statusLabel} tone="primary" />
+          <StatusBadge label={levelLabel} tone="accent" />
+        </div>
+        <h1 class="zisso-project-detail__title">{data.name}</h1>
+        <p class="zisso-project-detail__summary">{data.summary}</p>
+
+        <div class="zisso-project-detail__links">
+          {data.repositoryUrl && (
+            <ButtonLink href={data.repositoryUrl} variant="primary" external>
+              <span>リポジトリを見る</span>
+              <span aria-hidden="true">↗</span>
+            </ButtonLink>
+          )}
+          {data.demoUrl && (
+            <ButtonLink href={data.demoUrl} variant="secondary" external>
+              <span>公開デモを見る</span>
+              <span aria-hidden="true">↗</span>
+            </ButtonLink>
+          )}
+          {!data.repositoryUrl && !data.demoUrl && (
+            <p class="zisso-project-detail__no-links">
+              公開リポジトリおよびデモURLは現時点で未公開（{statusLabel}）です。
+            </p>
+          )}
+        </div>
+      </header>
+
+      <div class="zisso-project-detail__grid">
+        <section class="zisso-panel" aria-labelledby="problem-heading">
+          <p class="zisso-section-eyebrow">Problem</p>
+          <h2 id="problem-heading" class="zisso-project-detail__section-title">
+            解決する課題
+          </h2>
+          <p class="zisso-project-detail__text">{data.problem}</p>
+        </section>
+
+        <section class="zisso-panel" aria-labelledby="users-heading">
+          <p class="zisso-section-eyebrow">Target Users</p>
+          <h2 id="users-heading" class="zisso-project-detail__section-title">
+            想定ユーザー・対象現場
+          </h2>
+          <ul class="zisso-project-detail__list">
+            {data.targetUsers.map((user) => (
+              <li>{user}</li>
+            ))}
+          </ul>
+        </section>
+      </div>
+
+      <section class="zisso-project-detail__section" aria-labelledby="topics-heading">
+        <h2 id="topics-heading" class="zisso-project-detail__section-title">
+          関連技術トピック
+        </h2>
+        <ul class="zisso-chip-list">
+          {data.topics.map((topicId) => {
+            const entry = topicMetaMap.get(topicId);
+            const label = entry?.item.labelJa ?? topicId;
+            const hasDetailPage = Boolean(entry && entry.count >= 1);
+            return (
+              <li>
+                {hasDetailPage && entry ? (
+                  <a href={entry.href} class="zisso-chip">
+                    <span>{label}</span>
+                    <span class="zisso-chip__count">({entry.count})</span>
+                  </a>
+                ) : (
+                  <span class="zisso-chip">{label}</span>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      {data.roadmap.length > 0 && (
+        <section class="zisso-project-detail__section" aria-labelledby="roadmap-heading">
+          <h2 id="roadmap-heading" class="zisso-project-detail__section-title">
+            今後のロードマップ（構想・計画）
+          </h2>
+          <ol class="zisso-project-detail__roadmap">
+            {data.roadmap.map((step) => (
+              <li>{step}</li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      {data.changelog.length > 0 && (
+        <section class="zisso-project-detail__section" aria-labelledby="changelog-heading">
+          <h2 id="changelog-heading" class="zisso-project-detail__section-title">
+            更新履歴
+          </h2>
+          <dl class="zisso-project-detail__changelog">
+            {data.changelog.map((entry) => (
+              <div class="zisso-project-detail__changelog-row">
+                <dt>{entry.date}</dt>
+                <dd>{entry.note}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
+    </article>
+
+    {relatedArticles.length > 0 && (
+      <section
+        class="zisso-project-related"
+        aria-labelledby="project-articles-heading"
+        data-pagefind-ignore
+      >
+        <div class="zisso-section-header">
+          <div>
+            <p class="zisso-section-eyebrow">Related Articles</p>
+            <h2 id="project-articles-heading" class="zisso-section-title">
+              関連する公開記事
+            </h2>
+          </div>
+        </div>
+        <div class="zisso-card-grid zisso-card-grid--3">
+          {relatedArticles.map((article) => (
+            <ArticleCard
+              title={article.data.title}
+              description={article.data.description}
+              href={article.href}
+              categoryLabel={getContentTypeLabelJa(article.data.type)}
+              publishedAtLabel={formatJapaneseDate(article.data.publishedAt)}
+              readingTimeMinutes={article.readingTimeMinutes}
+              implementationLevelLabel={getImplementationLevelLabelJa(
+                article.data.implementationLevel,
+              )}
+              coverSrc={article.data.cover}
+              coverAlt={article.data.coverAlt}
+            />
+          ))}
+        </div>
+      </section>
+    )}
+
+    {relatedHandbookDocs.length > 0 && (
+      <section
+        class="zisso-project-related"
+        aria-labelledby="project-handbook-heading"
+        data-pagefind-ignore
+      >
+        <div class="zisso-section-header">
+          <div>
+            <p class="zisso-section-eyebrow">Open Handbook</p>
+            <h2 id="project-handbook-heading" class="zisso-section-title">
+              関連するハンドブック文書
+            </h2>
+          </div>
+        </div>
+        <div class="zisso-card-grid zisso-card-grid--3">
+          {relatedHandbookDocs.map((doc) => (
+            <RelatedContentCard
+              eyebrow={`Handbook · ${getHandbookStatusLabelJa(doc.status)}`}
+              title={doc.title}
+              description={doc.description || 'ZissoAI Open Handbookの関連文書です。'}
+              href={resolveHandbookUrl(doc.url)}
+              external
+            />
+          ))}
+        </div>
+      </section>
+    )}
+  </div>
+</BaseLayout>
+
+<style>
+  .zisso-project-detail__header {
+    max-width: 52rem;
+    padding-bottom: var(--zisso-space-8);
+    margin-bottom: var(--zisso-space-8);
+    border-bottom: 1px solid var(--zisso-color-border);
+  }
+
+  .zisso-project-detail__badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--zisso-space-2);
+    margin-bottom: var(--zisso-space-4);
+  }
+
+  .zisso-project-detail__title {
+    margin: 0 0 var(--zisso-space-3);
+    font-size: clamp(1.75rem, 3.4vw, 2.5rem);
+    font-weight: var(--zisso-weight-bold);
+    line-height: var(--zisso-leading-tight);
+    letter-spacing: var(--zisso-tracking-tight);
+    color: var(--zisso-color-ink);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-project-detail__summary {
+    margin: 0 0 var(--zisso-space-6);
+    font-size: var(--zisso-text-lg);
+    color: var(--zisso-color-ink-secondary);
+    line-height: var(--zisso-leading-normal);
+  }
+
+  .zisso-project-detail__links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--zisso-space-3);
+  }
+
+  .zisso-project-detail__no-links {
+    margin: 0;
+    padding: var(--zisso-space-3) var(--zisso-space-4);
+    border: 1px solid var(--zisso-color-border);
+    border-radius: var(--zisso-radius-md);
+    background: var(--zisso-color-surface-subtle);
+    font-size: var(--zisso-text-xs);
+    color: var(--zisso-color-muted);
+  }
+
+  .zisso-project-detail__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--zisso-space-6);
+    margin-bottom: var(--zisso-space-10);
+  }
+
+  @media (min-width: 768px) {
+    .zisso-project-detail__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .zisso-project-detail__section {
+    margin-top: var(--zisso-space-8);
+    padding-top: var(--zisso-space-6);
+    border-top: 1px solid var(--zisso-color-border);
+  }
+
+  .zisso-project-detail__section-title {
+    margin: 0 0 var(--zisso-space-4);
+    font-size: var(--zisso-text-lg);
+    font-weight: var(--zisso-weight-semibold);
+    color: var(--zisso-color-ink);
+  }
+
+  .zisso-project-detail__text {
+    margin: 0;
+    font-size: var(--zisso-text-sm);
+    color: var(--zisso-color-ink-secondary);
+    line-height: var(--zisso-leading-normal);
+  }
+
+  .zisso-project-detail__list,
+  .zisso-project-detail__roadmap {
+    margin: 0;
+    padding-left: var(--zisso-space-5);
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-2);
+    font-size: var(--zisso-text-sm);
+    color: var(--zisso-color-ink-secondary);
+    line-height: var(--zisso-leading-normal);
+  }
+
+  .zisso-project-detail__changelog {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-3);
+  }
+
+  .zisso-project-detail__changelog-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--zisso-space-1);
+    padding: var(--zisso-space-3) var(--zisso-space-4);
+    border: 1px solid var(--zisso-color-border);
+    border-radius: var(--zisso-radius-md);
+    background: var(--zisso-color-surface);
+    font-size: var(--zisso-text-sm);
+  }
+
+  @media (min-width: 640px) {
+    .zisso-project-detail__changelog-row {
+      grid-template-columns: 8.5rem 1fr;
+      gap: var(--zisso-space-4);
+    }
+  }
+
+  .zisso-project-detail__changelog-row dt {
+    font-family: var(--zisso-font-mono);
+    font-size: var(--zisso-text-xs);
+    font-weight: var(--zisso-weight-semibold);
+    color: var(--zisso-color-muted);
+  }
+
+  .zisso-project-detail__changelog-row dd {
+    margin: 0;
+    color: var(--zisso-color-ink-secondary);
+  }
+
+  .zisso-project-related {
+    margin-top: clamp(3rem, 6vw, 4.5rem);
+    padding-top: clamp(2rem, 4vw, 3rem);
+    border-top: 1px solid var(--zisso-color-border);
+  }
+</style>

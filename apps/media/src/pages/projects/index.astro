@@ -1,0 +1,161 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectCard from '@zissoai/ui/ProjectCard.astro';
+import StatusBadge from '@zissoai/ui/StatusBadge.astro';
+import PageHeader from '../../components/layout/PageHeader.astro';
+import EmptyStateNotice from '../../components/layout/EmptyStateNotice.astro';
+import { SITE_CONFIG } from '@zissoai/site-config';
+import {
+  getProjectStatusLabelJa,
+  getPublishableArticles,
+  getPublishableProjects,
+  getTopicMap,
+} from '../../lib/content';
+
+const [projects, articles, topicMap] = await Promise.all([
+  getPublishableProjects({ language: 'ja' }),
+  getPublishableArticles({ language: 'ja' }),
+  getTopicMap(),
+]);
+
+const topicLabelMap = new Map<string, string>();
+for (const [id, item] of topicMap.entries()) {
+  topicLabelMap.set(id, item.labelJa);
+}
+
+const projectArticleCounts = new Map<string, number>();
+for (const article of articles) {
+  for (const pid of article.data.projectIds) {
+    projectArticleCounts.set(pid, (projectArticleCounts.get(pid) ?? 0) + 1);
+  }
+}
+
+const lifecycleGuide = [
+  {
+    label: 'Concept（構想）',
+    desc: '課題設定と構想段階。未公開リポジトリや未実装機能は構想として明記します。',
+  },
+  {
+    label: 'Research（研究）',
+    desc: '技術調査・設計検証・プロトタイプ前段階の検証を進めています。',
+  },
+  {
+    label: 'Prototype（試作）',
+    desc: '動作確認可能な試作実装が存在し、現場・検証環境で評価を行っています。',
+  },
+  {
+    label: 'Alpha / Beta',
+    desc: '限定検証または一般検証向けに機能と品質を継続改善している段階です。',
+  },
+  {
+    label: 'Production（本番運用）',
+    desc: '継続的な運用・保守体制のもとで実利用されている段階です。',
+  },
+];
+---
+
+<BaseLayout
+  title={`Projects（プロジェクト一覧） | ${SITE_CONFIG.brandName}`}
+  description="ZissoAIが取り組むAI実装プロダクト・研究開発プロジェクト一覧。解決する課題と確認済みの開発ステータスを公開します。"
+  canonicalPath="/projects/"
+>
+  <div class="zisso-container zisso-page-shell">
+    <PageHeader
+      eyebrow="ZissoAI Projects"
+      title="Projects（プロジェクト一覧）"
+      description="構想段階のアイデアから現場検証中のプロトタイプまで、解決する課題・対象ユーザー・現在の確認済み開発段階を誇張せず公開します。"
+      breadcrumbs={[{ label: 'ホーム', href: '/' }, { label: 'Projects' }]}
+      countLabel={`公開プロジェクト ${projects.length}件`}
+    />
+
+    {projects.length > 0 ? (
+      <div class="zisso-card-grid zisso-card-grid--2">
+        {projects.map((project) => (
+          <ProjectCard
+            name={project.data.name}
+            summary={project.data.summary}
+            problem={project.data.problem}
+            href={project.href}
+            lifecycleStatusLabel={getProjectStatusLabelJa(project.data.lifecycleStatus)}
+            topics={project.data.topics.map((tid) => topicLabelMap.get(tid) ?? tid)}
+            relatedArticleCount={projectArticleCounts.get(project.id) ?? 0}
+          />
+        ))}
+      </div>
+    ) : (
+      <EmptyStateNotice
+        title="公開プロジェクト情報を整備中です"
+        description="プロジェクト定義が登録・公開され次第、各取り組みの概要・解決する課題・開発ステータスを表示します。"
+        showProjectsCta={false}
+      />
+    )}
+
+    <section class="zisso-lifecycle-guide" aria-labelledby="lifecycle-guide-heading">
+      <h2 id="lifecycle-guide-heading" class="zisso-lifecycle-guide__title">
+        開発ステータスの定義
+      </h2>
+      <p class="zisso-lifecycle-guide__lead">
+        ZissoAIでは、構想段階の取り組みを完成品のように見せる表現を避け、以下の確認済みステータス区分を統一して使用します。
+      </p>
+      <dl class="zisso-lifecycle-guide__list">
+        {lifecycleGuide.map((item) => (
+          <div class="zisso-lifecycle-guide__item">
+            <dt>
+              <StatusBadge label={item.label} tone="neutral" />
+            </dt>
+            <dd>{item.desc}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .zisso-lifecycle-guide {
+    margin-top: clamp(3rem, 6vw, 4.5rem);
+    padding: clamp(1.5rem, 3vw, 2rem);
+    border: 1px solid var(--zisso-color-border);
+    border-radius: var(--zisso-radius-lg);
+    background: var(--zisso-color-surface);
+  }
+
+  .zisso-lifecycle-guide__title {
+    margin: 0 0 var(--zisso-space-2);
+    font-size: var(--zisso-text-lg);
+    font-weight: var(--zisso-weight-semibold);
+    color: var(--zisso-color-ink);
+  }
+
+  .zisso-lifecycle-guide__lead {
+    margin: 0 0 var(--zisso-space-6);
+    font-size: var(--zisso-text-sm);
+    color: var(--zisso-color-ink-secondary);
+  }
+
+  .zisso-lifecycle-guide__list {
+    margin: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--zisso-space-4);
+  }
+
+  @media (min-width: 768px) {
+    .zisso-lifecycle-guide__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .zisso-lifecycle-guide__item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-2);
+  }
+
+  .zisso-lifecycle-guide__item dd {
+    margin: 0;
+    font-size: var(--zisso-text-xs);
+    color: var(--zisso-color-muted);
+    line-height: 1.6;
+  }
+</style>

@@ -1,18 +1,73 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ButtonLink from '@zissoai/ui/ButtonLink.astro';
+import StatusBadge from '@zissoai/ui/StatusBadge.astro';
+import { SITE_CONFIG, resolveHandbookUrl } from '@zissoai/site-config';
 ---
 
 <BaseLayout
-  title="ページが見つかりません | ZissoAI"
-  description="お探しのページは見つかりませんでした。"
+  title={`ページが見つかりません | ${SITE_CONFIG.brandName}`}
+  description="お探しのページは存在しないか、移動した可能性があります。"
+  canonicalPath="/404.html"
   noindex
 >
-  <section class="max-w-xl space-y-4">
-    <h1 class="text-3xl font-bold text-ink">404 — ページが見つかりません</h1>
-    <p class="text-ink-secondary">URLが変更されたか、ページが存在しません。</p>
-    <ButtonLink href="/" variant="secondary">
-      トップページへ戻る
-    </ButtonLink>
-  </section>
+  <div class="zisso-container zisso-page-shell" data-pagefind-ignore>
+    <section class="zisso-notfound" aria-labelledby="notfound-heading">
+      <StatusBadge label="404 Not Found" tone="warning" />
+      <h1 id="notfound-heading" class="zisso-notfound__title">
+        ページが見つかりません
+      </h1>
+      <p class="zisso-notfound__desc">
+        お探しのURLは存在しないか、移動または未公開の状態です。トップページや記事一覧、またはサイト内検索からお探しください。
+      </p>
+
+      <div class="zisso-notfound__actions">
+        <ButtonLink href="/" variant="primary">
+          <span>トップページへ戻る</span>
+          <span aria-hidden="true">→</span>
+        </ButtonLink>
+        <ButtonLink href="/articles/" variant="secondary">
+          記事一覧を見る
+        </ButtonLink>
+        <ButtonLink href="/search/" variant="secondary">
+          サイト内検索
+        </ButtonLink>
+        <ButtonLink href={resolveHandbookUrl('/')} variant="ghost" external>
+          <span>Open Handbook へ</span>
+          <span aria-hidden="true">↗</span>
+        </ButtonLink>
+      </div>
+    </section>
+  </div>
 </BaseLayout>
+
+<style>
+  .zisso-notfound {
+    max-width: 40rem;
+    padding: clamp(2rem, 4vw, 3rem);
+    border: 1px solid var(--zisso-color-border);
+    border-radius: var(--zisso-radius-lg);
+    background: var(--zisso-color-surface);
+  }
+
+  .zisso-notfound__title {
+    margin: var(--zisso-space-4) 0 var(--zisso-space-3);
+    font-size: clamp(1.5rem, 3vw, 2.25rem);
+    font-weight: var(--zisso-weight-bold);
+    line-height: var(--zisso-leading-tight);
+    color: var(--zisso-color-ink);
+  }
+
+  .zisso-notfound__desc {
+    margin: 0 0 var(--zisso-space-6);
+    font-size: var(--zisso-text-sm);
+    color: var(--zisso-color-ink-secondary);
+    line-height: var(--zisso-leading-normal);
+  }
+
+  .zisso-notfound__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--zisso-space-3);
+  }
+</style>

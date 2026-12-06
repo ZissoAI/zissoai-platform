@@ -1,0 +1,241 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CrossSiteBanner from '@zissoai/ui/CrossSiteBanner.astro';
+import StatusBadge from '@zissoai/ui/StatusBadge.astro';
+import PageHeader from '../../components/layout/PageHeader.astro';
+import { SITE_CONFIG, resolveHandbookUrl } from '@zissoai/site-config';
+
+const socialThemes = [
+  'AIによる詐欺・ディープフェイク・なりすまし対策',
+  '個人情報保護とローカルAIによるデータ保護',
+  'デジタルアイデンティティ・著作権・AI時代の個人の権利',
+  'AIエージェントの権限管理と安全な運用',
+  'AIへの過度な依存の回避と、人間の判断力・主体性の維持',
+];
+---
+
+<BaseLayout
+  title={`ZissoAIについて | ${SITE_CONFIG.brandName}`}
+  description="ZissoAIの理念、AI実装の3段階、10の価値観（提案中）、および公開ハンドブックとの関係について紹介します。"
+  canonicalPath="/about/"
+>
+  <div class="zisso-container zisso-page-shell" data-pagefind-body>
+    <PageHeader
+      eyebrow="About ZissoAI"
+      badgeLabel="Provisional · 暫定方針を含む"
+      badgeTone="warning"
+      title="ZissoAIについて"
+      description={`${SITE_CONFIG.brandMessages.mainJa}（${SITE_CONFIG.brandMessages.mainEn}）`}
+      breadcrumbs={[{ label: 'ホーム', href: '/' }, { label: 'ZissoAIについて' }]}
+    />
+
+    <div class="zisso-about-stack">
+      <section class="zisso-prose" aria-labelledby="mission-heading">
+        <h2 id="mission-heading">ブランドの定義と立ち位置</h2>
+        <p>
+          ZissoAIは、AIに関する最新ニュースやベンチマークを表面的に追いかけるだけでなく、
+          AIを人々の生活、仕事、教育、スポーツ、地域社会、産業、そして人類社会へ実際に「実装」することをテーマとしたメディアおよび事業体です。
+        </p>
+        <p>
+          オウンドメディアでは<strong>「何を作り、どんな課題を解決し、なぜそれが重要か」</strong>
+          を事例と一次情報に基づいて記録し、 公開ハンドブック（ZissoAI Handbook）では
+          <strong>「どのような原則・標準・手順でそれを再現し統治するか」</strong>
+          を体系化しています。
+        </p>
+
+        <h2 id="risks-heading">AIの便益と社会課題の両面を扱う</h2>
+        <p>
+          ZissoAIは技術への楽観一辺倒にも悲観一辺倒にもならず、以下の社会課題についても実践的かつ根拠ある情報発信を行います。
+        </p>
+        <ul>
+          {socialThemes.map((theme) => (
+            <li>{theme}</li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="about-stages-heading">
+        <h2 id="about-stages-heading" class="zisso-about-heading">
+          AI実装の3段階
+        </h2>
+        <ol class="zisso-about-grid">
+          {SITE_CONFIG.implementationStages.map((stage) => (
+            <li class="zisso-panel">
+              <p class="zisso-section-eyebrow">Level 0{stage.level}</p>
+              <h3 class="zisso-about-card-title">{stage.title}</h3>
+              <p class="zisso-about-card-sub">{stage.subtitleJa}</p>
+              <p class="zisso-about-card-desc">{stage.descriptionJa}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section aria-labelledby="values-heading">
+        <div class="zisso-about-heading-row">
+          <h2 id="values-heading" class="zisso-about-heading">
+            ZissoAIの価値観
+          </h2>
+          <StatusBadge label="提案中（承認前）" tone="warning" />
+        </div>
+        <p class="zisso-about-note">
+          以下の10項目は、正式な組織方針として承認されるまで提案状態（proposed）として管理しています。
+        </p>
+        <ul class="zisso-values-grid">
+          {SITE_CONFIG.values.map((value) => (
+            <li class="zisso-panel">
+              <div class="zisso-value-head">
+                <h3 class="zisso-about-card-title">{value.name}</h3>
+                <StatusBadge
+                  label={value.status === 'active' ? 'Active' : 'Proposed'}
+                  tone={value.status === 'active' ? 'accent' : 'neutral'}
+                />
+              </div>
+              <p class="zisso-about-card-desc">{value.summaryJa}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="governance-links-heading">
+        <h2 id="governance-links-heading" class="zisso-about-heading">
+          関連ガバナンス・ポリシー
+        </h2>
+        <ul class="zisso-chip-list">
+          <li>
+            <a href="/editorial-policy/" class="zisso-chip">
+              編集方針
+            </a>
+          </li>
+          <li>
+            <a href="/corrections/" class="zisso-chip">
+              訂正ポリシー
+            </a>
+          </li>
+          <li>
+            <a href="/privacy/" class="zisso-chip">
+              プライバシーポリシー
+            </a>
+          </li>
+          <li>
+            <a href="/terms/" class="zisso-chip">
+              利用規約
+            </a>
+          </li>
+          <li>
+            <a href="/contact/" class="zisso-chip">
+              お問い合わせ
+            </a>
+          </li>
+        </ul>
+      </section>
+
+      <div data-pagefind-ignore>
+        <CrossSiteBanner
+          eyebrow="Open Handbook"
+          title="理念・運用方針・技術標準の詳細は ZissoAI Handbook で公開しています"
+          description="組織の原則や意思決定記録（ADR）はすべて公開ハンドブックでバージョン管理されています。"
+          ctaLabel="Handbook を読む"
+          ctaHref={resolveHandbookUrl('/')}
+          external
+        />
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .zisso-about-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-12);
+  }
+
+  .zisso-about-heading-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--zisso-space-3);
+    margin-bottom: var(--zisso-space-3);
+  }
+
+  .zisso-about-heading {
+    margin: 0 0 var(--zisso-space-4);
+    font-size: var(--zisso-text-2xl);
+    font-weight: var(--zisso-weight-bold);
+    color: var(--zisso-color-ink);
+  }
+
+  .zisso-about-heading-row .zisso-about-heading {
+    margin-bottom: 0;
+  }
+
+  .zisso-about-note {
+    margin: 0 0 var(--zisso-space-6);
+    font-size: var(--zisso-text-sm);
+    color: var(--zisso-color-muted);
+  }
+
+  .zisso-about-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--zisso-space-6);
+  }
+
+  @media (min-width: 1024px) {
+    .zisso-about-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .zisso-values-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--zisso-space-4);
+  }
+
+  @media (min-width: 768px) {
+    .zisso-values-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .zisso-value-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--zisso-space-2);
+    margin-bottom: var(--zisso-space-2);
+  }
+
+  .zisso-about-card-title {
+    margin: 0 0 var(--zisso-space-1);
+    font-size: var(--zisso-text-base);
+    font-weight: var(--zisso-weight-semibold);
+    color: var(--zisso-color-ink);
+  }
+
+  .zisso-value-head .zisso-about-card-title {
+    margin-bottom: 0;
+  }
+
+  .zisso-about-card-sub {
+    margin: 0 0 var(--zisso-space-2);
+    font-size: var(--zisso-text-sm);
+    font-weight: var(--zisso-weight-medium);
+    color: var(--zisso-color-ink);
+  }
+
+  .zisso-about-card-desc {
+    margin: 0;
+    font-size: var(--zisso-text-sm);
+    color: var(--zisso-color-ink-secondary);
+    line-height: var(--zisso-leading-normal);
+  }
+</style>

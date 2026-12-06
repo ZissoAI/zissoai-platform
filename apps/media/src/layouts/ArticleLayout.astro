@@ -1,0 +1,1060 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumbs from '@zissoai/ui/Breadcrumbs.astro';
+import StatusBadge from '@zissoai/ui/StatusBadge.astro';
+import RelatedContentCard from '@zissoai/ui/RelatedContentCard.astro';
+import ProjectCard from '@zissoai/ui/ProjectCard.astro';
+import ArticleCard from '@zissoai/ui/ArticleCard.astro';
+import type { BreadcrumbItem } from '@zissoai/ui';
+import type { AuthorEntry, ManifestHandbookDoc } from '@zissoai/content-schema';
+import { SITE_CONFIG, resolveHandbookUrl, resolveMediaUrl } from '@zissoai/site-config';
+import { formatIsoDate, formatJapaneseDate } from '@zissoai/shared-utils';
+import {
+  getContentTypeLabelJa,
+  getEvidenceLevelLabelJa,
+  getHandbookStatusLabelJa,
+  getImplementationLevelLabelJa,
+  getProjectStatusLabelJa,
+  type ArticleHeading,
+  type MediaArticle,
+  type MediaProject,
+} from '../lib/content';
+
+export interface ArticleTaxonomyLink {
+  readonly id: string;
+  readonly label: string;
+  readonly href: string;
+}
+
+interface Props {
+  readonly article: MediaArticle;
+  readonly headings: readonly ArticleHeading[];
+  readonly authors: readonly AuthorEntry[];
+  readonly topics: readonly ArticleTaxonomyLink[];
+  readonly fields: readonly ArticleTaxonomyLink[];
+  readonly relatedHandbookDocs: readonly ManifestHandbookDoc[];
+  readonly relatedProjects: readonly MediaProject[];
+  readonly relatedArticles: readonly MediaArticle[];
+  readonly topicLabelMap: ReadonlyMap<string, string>;
+  readonly projectArticleCounts: ReadonlyMap<string, number>;
+}
+
+const {
+  article,
+  headings,
+  authors,
+  topics,
+  fields,
+  relatedHandbookDocs,
+  relatedProjects,
+  relatedArticles,
+  topicLabelMap,
+  projectArticleCounts,
+} = Astro.props;
+
+const { data } = article;
+const typeLabel = getContentTypeLabelJa(data.type);
+const levelLabel = getImplementationLevelLabelJa(data.implementationLevel);
+const evidenceLabel = data.evidenceLevel ? getEvidenceLevelLabelJa(data.evidenceLevel) : null;
+const publishedLabel = formatJapaneseDate(data.publishedAt);
+const publishedIso = formatIsoDate(data.publishedAt);
+const updatedLabel = data.updatedAt ? formatJapaneseDate(data.updatedAt) : null;
+const updatedIso = formatIsoDate(data.updatedAt);
+const reviewedLabel = data.reviewedAt ? formatJapaneseDate(data.reviewedAt) : null;
+const publishedYear = data.publishedAt ? String(data.publishedAt.getUTCFullYear()) : null;
+
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const canonicalUrl = data.canonicalOverride ?? resolveMediaUrl(article.href);
+
+const hubByType: Partial<Record<typeof data.type, { label: string; href: string }>> = {
+  insight: { label: 'Insights', href: '/insights/' },
+  opinion: { label: 'Insights', href: '/insights/' },
+  'case-study': { label: 'Implementation', href: '/implementation/' },
+  tutorial: { label: 'Tutorials', href: '/tutorials/' },
+  research: { label: 'Research', href: '/research/' },
+  experiment: { label: 'Experiments', href: '/experiments/' },
+  interview: { label: 'Interviews', href: '/interviews/' },
+};
+
+const parentHub = hubByType[data.type];
+const breadcrumbItems: BreadcrumbItem[] = [
+  { label: 'ホーム', href: '/' },
+  { label: '記事一覧', href: '/articles/' },
+  ...(parentHub ? [{ label: parentHub.label, href: parentHub.href }] : []),
+  { label: data.title },
+];
+
+const showUpdated = Boolean(updatedLabel && updatedLabel !== publishedLabel);
+---
+
+<BaseLayout
+  title={data.seoTitle ?? `${data.title} | ${SITE_CONFIG.brandName}`}
+  description={data.seoDescription ?? data.description}
+  canonicalPath={article.href}
+  ogType="article"
+  lang={data.language}
+>
+  <div class="zisso-container zisso-page-shell">
+    <div data-pagefind-ignore>
+      <Breadcrumbs items={breadcrumbItems} />
+    </div>
+
+    <article class="zisso-article" data-pagefind-body>
+      <!-- Hidden Pagefind filter tokens for Step 4 search facet parity -->
+      <div class="sr-only" aria-hidden="true">
+        <span data-pagefind-filter="コンテンツタイプ">{typeLabel}</span>
+        <span data-pagefind-filter="実装段階">{levelLabel}</span>
+        {publishedYear && <span data-pagefind-filter="公開年">{publishedYear}</span>}
+        {topics.map((topic) => (
+          <span data-pagefind-filter="技術トピック">{topic.label}</span>
+        ))}
+        {fields.map((field) => (
+          <span data-pagefind-filter="実装分野">{field.label}</span>
+        ))}
+        {relatedProjects.map((project) => (
+          <span data-pagefind-filter="プロジェクト">{project.data.name}</span>
+        ))}
+      </div>
+
+      <header class="zisso-article__header">
+        <div class="zisso-article__badges">
+          <StatusBadge label={typeLabel} tone="primary" />
+          <StatusBadge label={levelLabel} tone="accent" />
+          {evidenceLabel && <StatusBadge label={evidenceLabel} tone="neutral" />}
+        </div>
+
+        <h1 class="zisso-article__title">{data.title}</h1>
+        <p class="zisso-article__lead">{data.description}</p>
+
+        <dl class="zisso-article__meta">
+          <div class="zisso-article__meta-item">
+            <dt>著者</dt>
+            <dd>
+              {authors.map((author, idx) => (
+                <>
+                  {idx > 0 && <span aria-hidden="true">、</span>}
+                  <a href={`/authors/${author.slug}/`} class="zisso-article__meta-link">
+                    {author.name}
+                  </a>
+                </>
+              ))}
+            </dd>
+          </div>
+          <div class="zisso-article__meta-item">
+            <dt>公開日</dt>
+            <dd>
+              {publishedIso ? (
+                <time datetime={publishedIso}>{publishedLabel}</time>
+              ) : (
+                <span>{publishedLabel}</span>
+              )}
+            </dd>
+          </div>
+          {showUpdated && updatedLabel && (
+            <div class="zisso-article__meta-item">
+              <dt>最終更新</dt>
+              <dd>
+                {updatedIso ? (
+                  <time datetime={updatedIso}>{updatedLabel}</time>
+                ) : (
+                  <span>{updatedLabel}</span>
+                )}
+              </dd>
+            </div>
+          )}
+          <div class="zisso-article__meta-item">
+            <dt>読了目安</dt>
+            <dd>約{article.readingTimeMinutes}分</dd>
+          </div>
+          {reviewedLabel && (
+            <div class="zisso-article__meta-item">
+              <dt>内容レビュー</dt>
+              <dd>{reviewedLabel}</dd>
+            </div>
+          )}
+        </dl>
+
+        {data.cover && (
+          <figure class="zisso-article__cover">
+            <img
+              src={data.cover}
+              alt={data.coverAlt ?? ''}
+              width="1200"
+              height="675"
+              loading="eager"
+              decoding="async"
+              class="zisso-article__cover-img"
+            />
+            {(data.imageCredit || data.imageLicense) && (
+              <figcaption class="zisso-article__cover-caption">
+                {[data.imageCredit, data.imageLicense].filter(Boolean).join(' / ')}
+              </figcaption>
+            )}
+          </figure>
+        )}
+      </header>
+
+      <div class="zisso-article__grid">
+        <div class="zisso-article__content-col">
+          {tocHeadings.length > 0 && (
+            <details class="zisso-article__mobile-toc" data-pagefind-ignore>
+              <summary class="zisso-article__mobile-toc-summary">
+                目次（{tocHeadings.length}項目）
+              </summary>
+              <nav aria-label="記事内目次">
+                <ol class="zisso-toc-list">
+                  {tocHeadings.map((heading) => (
+                    <li
+                      class:list={[
+                        'zisso-toc-item',
+                        { 'zisso-toc-item--sub': heading.depth === 3 },
+                      ]}
+                    >
+                      <a href={`#${heading.slug}`} class="zisso-toc-link">
+                        {heading.text}
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </nav>
+            </details>
+          )}
+
+          <div class="zisso-prose">
+            <slot />
+          </div>
+
+          {data.correctionHistory.length > 0 && (
+            <section
+              class="zisso-article__box zisso-article__box--warning"
+              aria-labelledby="correction-history-heading"
+            >
+              <h2 id="correction-history-heading" class="zisso-article__box-title">
+                訂正履歴
+              </h2>
+              <ul class="zisso-article__correction-list">
+                {data.correctionHistory.map((entry) => (
+                  <li>
+                    <strong>{formatJapaneseDate(entry.date)}</strong>：{entry.summary}
+                    {entry.details && (
+                      <p class="zisso-article__correction-detail">{entry.details}</p>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          <section class="zisso-article__box" aria-labelledby="ai-disclosure-heading">
+            <div class="zisso-article__box-head">
+              <h2 id="ai-disclosure-heading" class="zisso-article__box-title">
+                AI利用に関する開示
+              </h2>
+              <StatusBadge
+                label={data.aiAssistance.used ? 'AI補助あり' : 'AI未使用'}
+                tone={data.aiAssistance.used ? 'primary' : 'neutral'}
+              />
+            </div>
+            <p class="zisso-article__box-text">{data.aiAssistance.description}</p>
+            <p class="zisso-article__box-note">
+              記事の最終責任は人間の編集者に帰属します。詳細は
+              <a href="/editorial-policy/">編集方針</a>をご確認ください。
+            </p>
+          </section>
+
+          {(data.methodology || data.conflictOfInterest) && (
+            <section class="zisso-article__box" aria-labelledby="governance-meta-heading">
+              <h2 id="governance-meta-heading" class="zisso-article__box-title">
+                検証方法・利益相反の開示
+              </h2>
+              {data.methodology && (
+                <p class="zisso-article__box-text">
+                  <strong>検証方法：</strong>
+                  {data.methodology}
+                </p>
+              )}
+              {data.conflictOfInterest && (
+                <p class="zisso-article__box-text">
+                  <strong>利益相反：</strong>
+                  {data.conflictOfInterest}
+                </p>
+              )}
+            </section>
+          )}
+
+          {data.sources.length > 0 && (
+            <section class="zisso-article__box" aria-labelledby="sources-heading">
+              <h2 id="sources-heading" class="zisso-article__box-title">
+                参考資料・一次情報
+              </h2>
+              <ol class="zisso-article__sources-list">
+                {data.sources.map((source) => (
+                  <li class="zisso-article__source-item">
+                    {source.url ? (
+                      <a
+                        href={source.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="zisso-article__source-link"
+                      >
+                        {source.title}
+                        <span aria-hidden="true"> ↗</span>
+                      </a>
+                    ) : (
+                      <span class="zisso-article__source-title">{source.title}</span>
+                    )}
+                    <div class="zisso-article__source-meta">
+                      {source.author && <span>著者・発行元: {source.author}</span>}
+                      {source.publishedAt && <span>公開日: {source.publishedAt}</span>}
+                      {source.verifiedAt && <span>確認日: {source.verifiedAt}</span>}
+                    </div>
+                    {source.notes && <p class="zisso-article__source-notes">{source.notes}</p>}
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
+
+          <div class="zisso-article__taxonomies" data-pagefind-ignore>
+            {topics.length > 0 && (
+              <div class="zisso-article__taxonomy-row">
+                <span class="zisso-article__taxonomy-label">技術トピック</span>
+                <ul class="zisso-chip-list">
+                  {topics.map((topic) => (
+                    <li>
+                      <a href={topic.href} class="zisso-chip">
+                        {topic.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {fields.length > 0 && (
+              <div class="zisso-article__taxonomy-row">
+                <span class="zisso-article__taxonomy-label">実装分野</span>
+                <ul class="zisso-chip-list">
+                  {fields.map((field) => (
+                    <li>
+                      <a href={field.href} class="zisso-chip">
+                        {field.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+
+          <section class="zisso-article__share" aria-label="この記事を共有" data-pagefind-ignore>
+            <div class="zisso-article__share-info">
+              <p class="zisso-article__share-label">この記事を共有</p>
+              <p class="zisso-article__share-url">{canonicalUrl}</p>
+            </div>
+            <div class="zisso-article__share-actions">
+              <button type="button" class="zisso-share-btn" data-zisso-copy-url={canonicalUrl}>
+                URLをコピー
+              </button>
+              <button
+                type="button"
+                class="zisso-share-btn zisso-share-btn--native"
+                data-zisso-web-share
+                data-share-title={data.title}
+                data-share-text={data.description}
+                data-share-url={canonicalUrl}
+                hidden
+              >
+                端末で共有
+              </button>
+              <span
+                class="zisso-share-status"
+                role="status"
+                aria-live="polite"
+                data-zisso-share-status
+              />
+            </div>
+          </section>
+
+          {authors.length > 0 && (
+            <section
+              class="zisso-article__authors"
+              aria-labelledby="author-profile-heading"
+              data-pagefind-ignore
+            >
+              <h2 id="author-profile-heading" class="zisso-article__box-title">
+                著者プロフィール
+              </h2>
+              <div class="zisso-article__author-list">
+                {authors.map((author) => (
+                  <div class="zisso-author-card">
+                    <div class="zisso-author-card__head">
+                      <a href={`/authors/${author.slug}/`} class="zisso-author-card__name">
+                        {author.name}
+                      </a>
+                      <StatusBadge label={author.role} tone="neutral" />
+                    </div>
+                    <p class="zisso-author-card__bio">{author.bio}</p>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
+
+        <aside class="zisso-article__sidebar" aria-label="記事ナビゲーション" data-pagefind-ignore>
+          <div class="zisso-article__sidebar-sticky">
+            {tocHeadings.length > 0 && (
+              <nav class="zisso-toc-card" aria-label="目次">
+                <p class="zisso-toc-card__title">目次</p>
+                <ol class="zisso-toc-list">
+                  {tocHeadings.map((heading) => (
+                    <li
+                      class:list={[
+                        'zisso-toc-item',
+                        { 'zisso-toc-item--sub': heading.depth === 3 },
+                      ]}
+                    >
+                      <a href={`#${heading.slug}`} class="zisso-toc-link">
+                        {heading.text}
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </nav>
+            )}
+
+            <div class="zisso-meta-sidebar-card">
+              <p class="zisso-toc-card__title">記事メタデータ</p>
+              <dl class="zisso-meta-sidebar-list">
+                <div>
+                  <dt>文書ID</dt>
+                  <dd>
+                    <code>{data.id}</code>
+                  </dd>
+                </div>
+                <div>
+                  <dt>実装段階</dt>
+                  <dd>{levelLabel}</dd>
+                </div>
+                {data.reviewer && (
+                  <div>
+                    <dt>レビュアー</dt>
+                    <dd>{data.reviewer}</dd>
+                  </div>
+                )}
+              </dl>
+              <p class="zisso-meta-sidebar-link-wrap">
+                <a href="/corrections/" class="zisso-meta-sidebar-link">
+                  誤記・訂正の報告方針 →
+                </a>
+              </p>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </article>
+
+    {relatedHandbookDocs.length > 0 && (
+      <section
+        class="zisso-article-related"
+        aria-labelledby="related-handbook-heading"
+        data-pagefind-ignore
+      >
+        <div class="zisso-section-header">
+          <div>
+            <p class="zisso-section-eyebrow">Open Handbook</p>
+            <h2 id="related-handbook-heading" class="zisso-section-title">
+              関連するハンドブック文書
+            </h2>
+          </div>
+        </div>
+        <div class="zisso-card-grid zisso-card-grid--3">
+          {relatedHandbookDocs.map((doc) => (
+            <RelatedContentCard
+              eyebrow={`Handbook · ${getHandbookStatusLabelJa(doc.status)}`}
+              title={doc.title}
+              description={doc.description || 'ZissoAI Open Handbookの関連文書です。'}
+              href={resolveHandbookUrl(doc.url)}
+              external
+            />
+          ))}
+        </div>
+      </section>
+    )}
+
+    {relatedProjects.length > 0 && (
+      <section
+        class="zisso-article-related"
+        aria-labelledby="related-projects-heading"
+        data-pagefind-ignore
+      >
+        <div class="zisso-section-header">
+          <div>
+            <p class="zisso-section-eyebrow">Projects</p>
+            <h2 id="related-projects-heading" class="zisso-section-title">
+              関連プロジェクト
+            </h2>
+          </div>
+        </div>
+        <div class="zisso-card-grid zisso-card-grid--2">
+          {relatedProjects.map((project) => (
+            <ProjectCard
+              name={project.data.name}
+              summary={project.data.summary}
+              problem={project.data.problem}
+              href={project.href}
+              lifecycleStatusLabel={getProjectStatusLabelJa(project.data.lifecycleStatus)}
+              topics={project.data.topics.map((tid) => topicLabelMap.get(tid) ?? tid)}
+              relatedArticleCount={projectArticleCounts.get(project.id) ?? 0}
+            />
+          ))}
+        </div>
+      </section>
+    )}
+
+    {relatedArticles.length > 0 && (
+      <section
+        class="zisso-article-related"
+        aria-labelledby="related-articles-heading"
+        data-pagefind-ignore
+      >
+        <div class="zisso-section-header">
+          <div>
+            <p class="zisso-section-eyebrow">Related Reading</p>
+            <h2 id="related-articles-heading" class="zisso-section-title">
+              関連記事
+            </h2>
+          </div>
+        </div>
+        <div class="zisso-card-grid zisso-card-grid--3">
+          {relatedArticles.map((related) => (
+            <ArticleCard
+              title={related.data.title}
+              description={related.data.description}
+              href={related.href}
+              categoryLabel={getContentTypeLabelJa(related.data.type)}
+              publishedAtLabel={formatJapaneseDate(related.data.publishedAt)}
+              readingTimeMinutes={related.readingTimeMinutes}
+              implementationLevelLabel={getImplementationLevelLabelJa(
+                related.data.implementationLevel,
+              )}
+              coverSrc={related.data.cover}
+              coverAlt={related.data.coverAlt}
+            />
+          ))}
+        </div>
+      </section>
+    )}
+  </div>
+
+  <script>
+    function initArticleShare(): void {
+      const statusEl = document.querySelector<HTMLElement>('[data-zisso-share-status]');
+      const copyBtn = document.querySelector<HTMLButtonElement>('[data-zisso-copy-url]');
+      const shareBtn = document.querySelector<HTMLButtonElement>('[data-zisso-web-share]');
+
+      if (copyBtn && copyBtn.dataset.bound !== 'true') {
+        copyBtn.dataset.bound = 'true';
+        copyBtn.addEventListener('click', async () => {
+          const url = copyBtn.dataset.zissoCopyUrl ?? window.location.href;
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              await navigator.clipboard.writeText(url);
+              if (statusEl) statusEl.textContent = 'URLをコピーしました。';
+            } else if (statusEl) {
+              statusEl.textContent = 'このブラウザでは自動コピーに対応していません。';
+            }
+          } catch {
+            if (statusEl)
+              statusEl.textContent = 'コピーに失敗しました。URLを手動で選択してください。';
+          }
+        });
+      }
+
+      if (shareBtn && typeof navigator.share === 'function') {
+        shareBtn.hidden = false;
+        if (shareBtn.dataset.bound !== 'true') {
+          shareBtn.dataset.bound = 'true';
+          shareBtn.addEventListener('click', async () => {
+            try {
+              await navigator.share({
+                title: shareBtn.dataset.shareTitle ?? document.title,
+                text: shareBtn.dataset.shareText ?? '',
+                url: shareBtn.dataset.shareUrl ?? window.location.href,
+              });
+            } catch {
+              // User cancelled share sheet; no error state required.
+            }
+          });
+        }
+      }
+    }
+
+    initArticleShare();
+    document.addEventListener('astro:after-swap', initArticleShare);
+  </script>
+</BaseLayout>
+
+<style>
+  .zisso-article__header {
+    max-width: var(--zisso-prose-measure);
+    margin-bottom: var(--zisso-space-10);
+  }
+
+  .zisso-article__badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--zisso-space-2);
+    margin-bottom: var(--zisso-space-4);
+  }
+
+  .zisso-article__title {
+    margin: 0 0 var(--zisso-space-4);
+    font-size: clamp(1.625rem, 3.2vw, 2.5rem);
+    font-weight: var(--zisso-weight-bold);
+    line-height: var(--zisso-leading-tight);
+    letter-spacing: var(--zisso-tracking-tight);
+    color: var(--zisso-color-ink);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-article__lead {
+    margin: 0 0 var(--zisso-space-6);
+    font-size: clamp(1rem, 1.5vw, 1.125rem);
+    line-height: var(--zisso-leading-normal);
+    color: var(--zisso-color-ink-secondary);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-article__meta {
+    margin: 0;
+    padding: var(--zisso-space-4) 0;
+    border-top: 1px solid var(--zisso-color-border);
+    border-bottom: 1px solid var(--zisso-color-border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--zisso-space-4) var(--zisso-space-6);
+    font-size: var(--zisso-text-xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .zisso-article__meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+  }
+
+  .zisso-article__meta-item dt {
+    color: var(--zisso-color-muted);
+    font-weight: var(--zisso-weight-medium);
+  }
+
+  .zisso-article__meta-item dd {
+    margin: 0;
+    color: var(--zisso-color-ink);
+    font-weight: var(--zisso-weight-semibold);
+  }
+
+  .zisso-article__meta-link {
+    color: var(--zisso-color-primary-text);
+    text-decoration: none;
+  }
+
+  .zisso-article__meta-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .zisso-article__cover {
+    margin: var(--zisso-space-6) 0 0;
+  }
+
+  .zisso-article__cover-img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: var(--zisso-radius-lg);
+    border: 1px solid var(--zisso-color-border);
+    background: var(--zisso-color-surface-subtle);
+  }
+
+  .zisso-article__cover-caption {
+    margin-top: var(--zisso-space-2);
+    font-size: var(--zisso-text-xs);
+    color: var(--zisso-color-muted);
+  }
+
+  .zisso-article__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--zisso-space-10);
+    align-items: start;
+  }
+
+  .zisso-article__content-col {
+    min-width: 0;
+    max-width: var(--zisso-prose-measure);
+    width: 100%;
+  }
+
+  .zisso-article__sidebar {
+    display: none;
+  }
+
+  @media (min-width: 1024px) {
+    .zisso-article__grid {
+      grid-template-columns: minmax(0, var(--zisso-prose-measure)) minmax(14rem, 18rem);
+      justify-content: space-between;
+      gap: var(--zisso-space-12);
+    }
+
+    .zisso-article__sidebar {
+      display: block;
+    }
+
+    .zisso-article__mobile-toc {
+      display: none;
+    }
+  }
+
+  .zisso-article__sidebar-sticky {
+    position: sticky;
+    top: calc(var(--zisso-header-height) + 1.5rem);
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-5);
+  }
+
+  .zisso-article__mobile-toc {
+    margin-bottom: var(--zisso-space-8);
+    padding: var(--zisso-space-4);
+    border: 1px solid var(--zisso-color-border);
+    border-radius: var(--zisso-radius-md);
+    background: var(--zisso-color-surface);
+  }
+
+  .zisso-article__mobile-toc-summary {
+    cursor: pointer;
+    font-size: var(--zisso-text-sm);
+    font-weight: var(--zisso-weight-semibold);
+    color: var(--zisso-color-ink);
+  }
+
+  .zisso-toc-card,
+  .zisso-meta-sidebar-card {
+    padding: var(--zisso-space-5);
+    border: 1px solid var(--zisso-color-border);
+    border-radius: var(--zisso-radius-lg);
+    background: var(--zisso-color-surface);
+  }
+
+  .zisso-toc-card__title {
+    margin: 0 0 var(--zisso-space-3);
+    font-size: var(--zisso-text-xs);
+    font-weight: var(--zisso-weight-semibold);
+    letter-spacing: var(--zisso-tracking-wide);
+    text-transform: uppercase;
+    color: var(--zisso-color-muted);
+  }
+
+  .zisso-toc-list {
+    list-style: none;
+    margin: var(--zisso-space-3) 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-2);
+  }
+
+  .zisso-toc-card .zisso-toc-list {
+    margin-top: 0;
+  }
+
+  .zisso-toc-item--sub {
+    padding-left: var(--zisso-space-3);
+  }
+
+  .zisso-toc-link {
+    display: block;
+    font-size: var(--zisso-text-xs);
+    line-height: 1.5;
+    color: var(--zisso-color-ink-secondary);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-toc-link:hover {
+    color: var(--zisso-color-primary-text);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .zisso-meta-sidebar-list {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-3);
+    font-size: var(--zisso-text-xs);
+  }
+
+  .zisso-meta-sidebar-list dt {
+    color: var(--zisso-color-muted);
+  }
+
+  .zisso-meta-sidebar-list dd {
+    margin: 0.125rem 0 0;
+    color: var(--zisso-color-ink);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-meta-sidebar-list code {
+    font-family: var(--zisso-font-mono);
+    font-size: 0.95em;
+  }
+
+  .zisso-meta-sidebar-link-wrap {
+    margin: var(--zisso-space-4) 0 0;
+    padding-top: var(--zisso-space-3);
+    border-top: 1px solid var(--zisso-color-border);
+  }
+
+  .zisso-meta-sidebar-link {
+    font-size: var(--zisso-text-xs);
+    font-weight: var(--zisso-weight-semibold);
+    color: var(--zisso-color-primary-text);
+    text-decoration: none;
+  }
+
+  .zisso-meta-sidebar-link:hover {
+    text-decoration: underline;
+  }
+
+  .zisso-article__box {
+    margin-top: var(--zisso-space-8);
+    padding: var(--zisso-space-5);
+    border: 1px solid var(--zisso-color-border);
+    border-radius: var(--zisso-radius-lg);
+    background: var(--zisso-color-surface);
+  }
+
+  .zisso-article__box--warning {
+    border-left: 3px solid var(--zisso-color-warning);
+    background: var(--zisso-color-warning-subtle);
+  }
+
+  .zisso-article__box-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--zisso-space-2);
+    margin-bottom: var(--zisso-space-3);
+  }
+
+  .zisso-article__box-title {
+    margin: 0 0 var(--zisso-space-3);
+    font-size: var(--zisso-text-base);
+    font-weight: var(--zisso-weight-semibold);
+    color: var(--zisso-color-ink);
+  }
+
+  .zisso-article__box-head .zisso-article__box-title {
+    margin-bottom: 0;
+  }
+
+  .zisso-article__box-text {
+    margin: 0 0 var(--zisso-space-2);
+    font-size: var(--zisso-text-sm);
+    color: var(--zisso-color-ink-secondary);
+    line-height: var(--zisso-leading-normal);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-article__box-note {
+    margin: 0;
+    font-size: var(--zisso-text-xs);
+    color: var(--zisso-color-muted);
+  }
+
+  .zisso-article__box-note a {
+    color: var(--zisso-color-primary-text);
+    text-decoration: underline;
+  }
+
+  .zisso-article__correction-list,
+  .zisso-article__sources-list {
+    margin: 0;
+    padding-left: var(--zisso-space-5);
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-3);
+    font-size: var(--zisso-text-sm);
+    color: var(--zisso-color-ink-secondary);
+  }
+
+  .zisso-article__correction-detail {
+    margin: var(--zisso-space-1) 0 0;
+    font-size: var(--zisso-text-xs);
+    color: var(--zisso-color-muted);
+  }
+
+  .zisso-article__source-link {
+    color: var(--zisso-color-primary-text);
+    font-weight: var(--zisso-weight-medium);
+    text-decoration: underline;
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-article__source-title {
+    color: var(--zisso-color-ink);
+    font-weight: var(--zisso-weight-medium);
+  }
+
+  .zisso-article__source-meta {
+    margin-top: 0.125rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--zisso-space-3);
+    font-size: var(--zisso-text-xs);
+    color: var(--zisso-color-muted);
+  }
+
+  .zisso-article__source-notes {
+    margin: var(--zisso-space-1) 0 0;
+    font-size: var(--zisso-text-xs);
+    color: var(--zisso-color-muted);
+  }
+
+  .zisso-article__taxonomies {
+    margin-top: var(--zisso-space-8);
+    padding-top: var(--zisso-space-6);
+    border-top: 1px solid var(--zisso-color-border);
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-4);
+  }
+
+  .zisso-article__taxonomy-row {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-2);
+  }
+
+  .zisso-article__taxonomy-label {
+    font-size: var(--zisso-text-xs);
+    font-weight: var(--zisso-weight-semibold);
+    color: var(--zisso-color-muted);
+  }
+
+  .zisso-article__share {
+    margin-top: var(--zisso-space-8);
+    padding: var(--zisso-space-5);
+    border: 1px solid var(--zisso-color-border);
+    border-radius: var(--zisso-radius-lg);
+    background: var(--zisso-color-surface-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-4);
+  }
+
+  .zisso-article__share-label {
+    margin: 0;
+    font-size: var(--zisso-text-sm);
+    font-weight: var(--zisso-weight-semibold);
+    color: var(--zisso-color-ink);
+  }
+
+  .zisso-article__share-url {
+    margin: var(--zisso-space-1) 0 0;
+    font-family: var(--zisso-font-mono);
+    font-size: var(--zisso-text-xs);
+    color: var(--zisso-color-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-article__share-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--zisso-space-3);
+  }
+
+  .zisso-share-btn {
+    min-height: 2.5rem;
+    padding: var(--zisso-space-2) var(--zisso-space-4);
+    border: 1px solid var(--zisso-color-border-strong);
+    border-radius: var(--zisso-radius-md);
+    background: var(--zisso-color-surface);
+    color: var(--zisso-color-ink);
+    font-size: var(--zisso-text-xs);
+    font-weight: var(--zisso-weight-semibold);
+    cursor: pointer;
+    transition:
+      background-color var(--zisso-duration-fast) var(--zisso-ease-standard),
+      border-color var(--zisso-duration-fast) var(--zisso-ease-standard);
+  }
+
+  .zisso-share-btn:hover {
+    background: var(--zisso-color-primary-subtle);
+    border-color: var(--zisso-color-primary);
+    color: var(--zisso-color-primary-text);
+  }
+
+  .zisso-share-status {
+    font-size: var(--zisso-text-xs);
+    color: var(--zisso-color-accent-text);
+  }
+
+  .zisso-article__authors {
+    margin-top: var(--zisso-space-8);
+    padding-top: var(--zisso-space-6);
+    border-top: 1px solid var(--zisso-color-border);
+  }
+
+  .zisso-article__author-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-4);
+  }
+
+  .zisso-author-card {
+    padding: var(--zisso-space-5);
+    border: 1px solid var(--zisso-color-border);
+    border-radius: var(--zisso-radius-lg);
+    background: var(--zisso-color-surface);
+  }
+
+  .zisso-author-card__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--zisso-space-2);
+    margin-bottom: var(--zisso-space-2);
+  }
+
+  .zisso-author-card__name {
+    font-size: var(--zisso-text-base);
+    font-weight: var(--zisso-weight-semibold);
+    color: var(--zisso-color-ink);
+    text-decoration: none;
+  }
+
+  .zisso-author-card__name:hover {
+    color: var(--zisso-color-primary-text);
+    text-decoration: underline;
+  }
+
+  .zisso-author-card__bio {
+    margin: 0;
+    font-size: var(--zisso-text-sm);
+    color: var(--zisso-color-ink-secondary);
+    line-height: var(--zisso-leading-normal);
+  }
+
+  .zisso-article-related {
+    margin-top: clamp(3rem, 6vw, 4.5rem);
+    padding-top: clamp(2rem, 4vw, 3rem);
+    border-top: 1px solid var(--zisso-color-border);
+  }
+</style>

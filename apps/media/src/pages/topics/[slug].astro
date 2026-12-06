@@ -1,0 +1,74 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleCard from '@zissoai/ui/ArticleCard.astro';
+import PageHeader from '../../components/layout/PageHeader.astro';
+import type { TaxonomyItem } from '@zissoai/content-schema';
+import { SITE_CONFIG } from '@zissoai/site-config';
+import { formatJapaneseDate } from '@zissoai/shared-utils';
+import {
+  getArticlesByTopic,
+  getContentTypeLabelJa,
+  getImplementationLevelLabelJa,
+  getTopicsWithCounts,
+  type MediaArticle,
+} from '../../lib/content';
+
+interface Props {
+  readonly topic: TaxonomyItem;
+  readonly articles: readonly MediaArticle[];
+}
+
+export async function getStaticPaths() {
+  const topicsWithCounts = await getTopicsWithCounts();
+  // Empty Category Guard: strictly generate detail pages ONLY when >= 1 published article exists
+  const activeTopics = topicsWithCounts.filter((entry) => entry.count >= 1);
+
+  return Promise.all(
+    activeTopics.map(async ({ item }) => ({
+      params: { slug: item.slug },
+      props: {
+        topic: item,
+        articles: await getArticlesByTopic(item.id),
+      },
+    })),
+  );
+}
+
+const { topic, articles } = Astro.props;
+---
+
+<BaseLayout
+  title={`${topic.labelJa} の記事一覧 | ${SITE_CONFIG.brandName}`}
+  description={topic.descriptionJa}
+  canonicalPath={`/topics/${topic.slug}/`}
+>
+  <div class="zisso-container zisso-page-shell">
+    <PageHeader
+      eyebrow={`Topic · ${topic.labelEn}`}
+      title={topic.labelJa}
+      description={topic.descriptionJa}
+      breadcrumbs={[
+        { label: 'ホーム', href: '/' },
+        { label: '技術トピック', href: '/topics/' },
+        { label: topic.labelJa },
+      ]}
+      countLabel={`公開記事 ${articles.length}件`}
+    />
+
+    <div class="zisso-card-grid zisso-card-grid--3">
+      {articles.map((article) => (
+        <ArticleCard
+          title={article.data.title}
+          description={article.data.description}
+          href={article.href}
+          categoryLabel={getContentTypeLabelJa(article.data.type)}
+          publishedAtLabel={formatJapaneseDate(article.data.publishedAt)}
+          readingTimeMinutes={article.readingTimeMinutes}
+          implementationLevelLabel={getImplementationLevelLabelJa(article.data.implementationLevel)}
+          coverSrc={article.data.cover}
+          coverAlt={article.data.coverAlt}
+        />
+      ))}
+    </div>
+  </div>
+</BaseLayout>

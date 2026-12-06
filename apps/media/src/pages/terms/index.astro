@@ -1,0 +1,62 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/layout/PageHeader.astro';
+import { SITE_CONFIG } from '@zissoai/site-config';
+---
+
+<BaseLayout
+  title={`利用規約 | ${SITE_CONFIG.brandName}`}
+  description="ZissoAIオウンドメディアの閲覧・引用・著作権・免責事項に関する暫定利用規約。"
+  canonicalPath="/terms/"
+>
+  <div class="zisso-container zisso-page-shell" data-pagefind-body>
+    <PageHeader
+      eyebrow="Terms of Use"
+      badgeLabel="Provisional · 暫定方針"
+      badgeTone="warning"
+      title="利用規約"
+      description="ZissoAIオウンドメディアおよび掲載コンテンツをご利用いただく際の基本条件（暫定版）です。"
+      breadcrumbs={[{ label: 'ホーム', href: '/' }, { label: '利用規約' }]}
+    />
+
+    <div class="zisso-prose">
+      <aside class="zisso-prose-callout">
+        <strong>暫定文書に関する注記</strong>
+        <p>
+          本利用規約は正式な法務レビュー・運営承認前の暫定案です。サービス拡張や事業体制の確定に応じて改定されます。
+        </p>
+      </aside>
+
+      <h2>1. 適用範囲</h2>
+      <p>
+        本規約は、ZissoAIオウンドメディア上で公開される記事、図表、プロジェクト情報、および関連コンテンツの閲覧・利用に適用されます。
+      </p>
+
+      <h2>2. 知的財産権およびブランド・商標の分離</h2>
+      <p>
+        本サイトに掲載される文章・図解・構成要素の権利は、特段の明記がない限りZissoAIまたは正当な権利者に帰属します。
+        また、関連オープンソースプロジェクトのソースコードライセンスと、各団体・プロジェクト固有のロゴ・商標権は明確に分離して取り扱います。
+      </p>
+
+      <h2>3. 情報の正確性と免責事項</h2>
+      <p>
+        ZissoAIは一次情報の確認と事実検証を重視していますが、技術仕様・外部サービス・法令等は時間とともに変化します。
+        記事内容や実装事例を参考にされたことで生じた損害について、法令上許容される範囲において責任を負いかねます。
+        誤りを確認した場合は、<a href="/corrections/">訂正ポリシー</a>
+        に基づき速やかに履歴を残して修正します。
+      </p>
+
+      <h2>4. 禁止事項</h2>
+      <ul>
+        <li>サイトまたは配信インフラへの過度な負荷・不正アクセス行為</li>
+        <li>出典を偽装した転載、またはZissoAIによる公式承認・推奨を装う行為</li>
+        <li>法令または公序良俗に反する目的での利用</li>
+      </ul>
+
+      <h2>5. 規約の改定</h2>
+      <p>
+        本規約は必要に応じて改定されることがあります。重要な変更がある場合は本サイト上および更新履歴にて明示します。
+      </p>
+    </div>
+  </div>
+</BaseLayout>

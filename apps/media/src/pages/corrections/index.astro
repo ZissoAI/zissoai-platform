@@ -1,0 +1,54 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/layout/PageHeader.astro';
+import { SITE_CONFIG } from '@zissoai/site-config';
+---
+
+<BaseLayout
+  title={`訂正ポリシー | ${SITE_CONFIG.brandName}`}
+  description="ZissoAI公開記事に誤りが見つかった場合の訂正基準、訂正履歴の明示方法、更新日管理について定めています。"
+  canonicalPath="/corrections/"
+>
+  <div class="zisso-container zisso-page-shell" data-pagefind-body>
+    <PageHeader
+      eyebrow="Corrections Policy"
+      badgeLabel="Provisional · 承認前暫定方針"
+      badgeTone="warning"
+      title="訂正ポリシー"
+      description="ZissoAIは、事実関係の誤りや検証条件の記載ミスが判明した場合、無断で痕跡を消すサイレント修正を行わず、透明な履歴とともに訂正します。"
+      breadcrumbs={[{ label: 'ホーム', href: '/' }, { label: '訂正ポリシー' }]}
+    />
+
+    <div class="zisso-prose">
+      <h2>1. 訂正履歴を明示する対象</h2>
+      <ul>
+        <li>事実関係、数値、検証条件、引用元の誤り</li>
+        <li>技術仕様・セキュリティ前提・ライセンス表記の誤り</li>
+        <li>読者の判断や実装結果に影響する重要な補足・撤回</li>
+      </ul>
+      <p>
+        上記に該当する修正を行った場合は、記事データの <code>correctionHistory</code> に
+        訂正日・訂正概要・詳細を記録し、記事詳細ページ上に訂正履歴ボックスを表示します。
+      </p>
+
+      <h2>2. 軽微な修正の扱い</h2>
+      <p>
+        意味を変えない誤字脱字、リンク切れの正規URL修正、レイアウト調整などの軽微な修正については、
+        Gitリポジトリの変更履歴で追跡しつつ、必要に応じて <code>updatedAt</code>
+        （最終更新日）を更新します。
+      </p>
+
+      <h2>3. 公開日と更新日の分離</h2>
+      <p>
+        記事の初回公開日（<code>publishedAt</code>）は原則として維持し、
+        内容の更新を行った場合は最終更新日（<code>updatedAt</code>）を別途表示します。
+      </p>
+
+      <h2>4. 誤記のご指摘について</h2>
+      <p>
+        正式なお問い合わせ窓口の運用状況については<a href="/contact/">お問い合わせページ</a>
+        をご確認ください。
+      </p>
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,141 @@
+---
+import ArticleCard from '@zissoai/ui/ArticleCard.astro';
+import Pagination from '@zissoai/ui/Pagination.astro';
+import PageHeader from './PageHeader.astro';
+import EmptyStateNotice from './EmptyStateNotice.astro';
+import { formatJapaneseDate } from '@zissoai/shared-utils';
+import {
+  getContentTypeLabelJa,
+  getImplementationLevelLabelJa,
+  type MediaArticle,
+} from '../../lib/content';
+
+interface Props {
+  readonly articles: readonly MediaArticle[];
+  readonly currentPage: number;
+  readonly totalPages: number;
+  readonly totalCount: number;
+  readonly prevHref?: string | null;
+  readonly nextHref?: string | null;
+}
+
+const { articles, currentPage, totalPages, totalCount, prevHref, nextHref } = Astro.props;
+
+const hubLinks = [
+  { label: 'すべて', href: '/articles/', active: true },
+  { label: 'Insights', href: '/insights/', active: false },
+  { label: 'Implementation', href: '/implementation/', active: false },
+  { label: 'Research', href: '/research/', active: false },
+  { label: 'Interviews', href: '/interviews/', active: false },
+  { label: 'Tutorials', href: '/tutorials/', active: false },
+  { label: 'Experiments', href: '/experiments/', active: false },
+];
+
+const countLabel =
+  totalCount > 0
+    ? `公開済み記事 ${totalCount}件（${currentPage} / ${totalPages} ページ）`
+    : '公開済み記事 0件（現在、初期記事の検証・公開準備中です）';
+---
+
+<div class="zisso-container zisso-page-shell">
+  <PageHeader
+    eyebrow="Articles Archive"
+    title={currentPage > 1 ? `記事一覧（${currentPage}ページ目）` : '記事一覧'}
+    description="ZissoAIが公開するすべての実装事例・技術解説・研究検証・インタビュー・ニュース・論考の正規アーカイブです。"
+    breadcrumbs={
+      currentPage > 1
+        ? [
+            { label: 'ホーム', href: '/' },
+            { label: '記事一覧', href: '/articles/' },
+            { label: `${currentPage}ページ目` },
+          ]
+        : [{ label: 'ホーム', href: '/' }, { label: '記事一覧' }]
+    }
+    countLabel={countLabel}
+  >
+    <nav class="zisso-archive-nav" aria-label="カテゴリーハブ一覧">
+      <ul class="zisso-chip-list">
+        {hubLinks.map((hub) => (
+          <li>
+            <a
+              href={hub.href}
+              class:list={['zisso-chip', { 'zisso-chip--active': hub.active }]}
+              aria-current={hub.active ? 'page' : undefined}
+            >
+              {hub.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <div class="zisso-archive-sublinks">
+        <a href="/topics/" class="zisso-archive-sublink">
+          技術トピックから探す →
+        </a>
+        <a href="/fields/" class="zisso-archive-sublink">
+          実装分野から探す →
+        </a>
+        <a href="/search/" class="zisso-archive-sublink">
+          全文検索 →
+        </a>
+      </div>
+    </nav>
+  </PageHeader>
+
+  {articles.length > 0 ? (
+    <>
+      <div class="zisso-card-grid zisso-card-grid--3">
+        {articles.map((article) => (
+          <ArticleCard
+            title={article.data.title}
+            description={article.data.description}
+            href={article.href}
+            categoryLabel={getContentTypeLabelJa(article.data.type)}
+            publishedAtLabel={formatJapaneseDate(article.data.publishedAt)}
+            readingTimeMinutes={article.readingTimeMinutes}
+            implementationLevelLabel={getImplementationLevelLabelJa(
+              article.data.implementationLevel,
+            )}
+            coverSrc={article.data.cover}
+            coverAlt={article.data.coverAlt}
+          />
+        ))}
+      </div>
+
+      <Pagination
+        currentPage={currentPage}
+        totalPages={totalPages}
+        prevHref={prevHref}
+        nextHref={nextHref}
+      />
+    </>
+  ) : (
+    <EmptyStateNotice />
+  )}
+</div>
+
+<style>
+  .zisso-archive-nav {
+    margin-top: var(--zisso-space-6);
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-4);
+  }
+
+  .zisso-archive-sublinks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--zisso-space-4);
+  }
+
+  .zisso-archive-sublink {
+    font-size: var(--zisso-text-xs);
+    font-weight: var(--zisso-weight-semibold);
+    color: var(--zisso-color-primary-text);
+    text-decoration: none;
+  }
+
+  .zisso-archive-sublink:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+</style>
