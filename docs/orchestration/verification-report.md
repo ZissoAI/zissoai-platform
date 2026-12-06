@@ -42,3 +42,22 @@
 | `G2-02` | HIGH | Missing Tailwind v4 `@custom-variant dark` broke manual `ThemeToggle` on `dark:*` utilities in Media | Added `@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *, .dark, .dark *));` to `tailwind-theme.css` and froze theme persistence contract in `interface-contracts.md`. |
 | `G1-02` | MEDIUM | Missing visible proposed banner on Handbook root `index.mdx` | Added `:::caution[提案中（Proposed / Phase 1 基盤スケルトン）]` block to `apps/handbook/src/content/docs/index.mdx`. |
 | `G1-03` | LOW | Stale blocker text in `project-state.md` & Starlight `i18n` build warning | Updated `project-state.md`; added `i18nLoader()`/`i18nSchema()` + `apps/handbook/src/content/i18n/ja.json`. |
+
+---
+
+## Step 3 (Gate 3) Independent Core Applications Review (`T3-02`)
+- **Independent Verifier**: `@verifier` (`gemini-4-carbon-high` / `Gemini 4 Carbon (High)`)
+- **Board Message**: `#26` (`2026-12-07 07:30:32`, Commit `74cf4e8` / Code `1190921`) — Verdict: **`[VERIFIED]`** (0 CRITICAL, 0 HIGH, 0 MEDIUM, 3 non-blocking LOW polish notes tracked for Step 4/5)
+- **Step 4 Readiness**: **Go** (`T6-01`, `T7-01`, `T7-02` unlocked)
+
+### Verified Evidence Summary (`board #26`)
+- `pnpm check`, `pnpm lint`, `pnpm format:check`, `pnpm test` (5/5), `pnpm validate:content`: **PASS** (`@zissoai/media` 61 files & `@zissoai/handbook` 16 files: 0 errors / 0 warnings).
+- Standard `pnpm build` + `validate:links` + `validate:publication` + `audit:security`: **PASS** (Media 24p / Handbook 2p; 0 draft routes, 0 empty topic/field pages, 0 `.map` files, 0 sentinel leaks).
+- Overlay `ZISSO_TEST_OVERLAY=1 CONTENT_FIXTURE_OVERLAY_DIR=tests/fixtures/verification-seed pnpm build`: **PASS** (Media 43p / Handbook 5p; bidirectional HTML links verified; 0 occurrences of `ZISSO_DRAFT_SENTINEL`).
+- Ownership & Architecture: 0 overlapping file paths across all 5 Step 3 commits; 0 React runtime; 0 `<form` / fabricated SNS handles; `badminton-workout-timer.md` (`status: draft`) honors `workout-timer/NOTICE` (0 Shinagawa Marines logos, unmeasured metrics marked `未計測`).
+- Visual Audit: 6 browser screenshots (`1440px` Light/Dark Media, Article Detail + ToC, Handbook Landing, Handbook Doc, `390px` mobile Handbook) directly inspected — clean editorial precision, zero horizontal overflow, zero AI-slop.
+
+### Non-Blocking LOW Polish Notes for Step 4/5
+- `G3-L01`: Replace literal `> [!NOTE]` with Starlight `:::note ... :::` in `apps/handbook/src/content/docs/company/mission.md:26` and 3 overlay handbook seed files before Gate 5.
+- `G3-L02`: Clear store immediately after `baseEntries` snapshot in `apps/handbook/src/content.config.ts` to silence duplicate-slug warnings during overlay runs.
+- `G3-L03`: Cover all 5 widths (`390/768/1024/1440/1920`) + `/search/` in `T8-01` Playwright suite.

@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.1.0",
   "project": "zissoai-platform",
-  "updatedAt": "2026-12-06T22:32:00+09:00",
+  "updatedAt": "2026-12-07T07:31:30+09:00",
   "policy": {
     "allowedModelFamilies": ["gemini-4-carbon", "gemini-4-neon"],
     "maxConcurrentImplementationWorkers": 4,
@@ -317,7 +317,7 @@
       ],
       "verificationCommands": ["pnpm check", "pnpm lint"],
       "riskLevel": "MEDIUM",
-      "status": "REVIEW",
+      "status": "VERIFIED",
       "evidence": "Committed 64443c5 on feat/t2-01-design-system and merged d2ac5c5 onto main; 19 files strictly within packages/design-tokens & packages/ui; 0 React; check/lint/format/test/build passed.",
       "blockers": []
     },
@@ -368,7 +368,7 @@
       ],
       "verificationCommands": ["pnpm validate:content", "pnpm check"],
       "riskLevel": "HIGH",
-      "status": "REVIEW",
+      "status": "VERIFIED",
       "evidence": "Committed 99660dc on feat/t5-01-content-architecture and merged 50419b4 onto main; 79 files; 0 npm deps added; validate:content & overlay sentinel checks passed.",
       "blockers": []
     },
@@ -418,7 +418,7 @@
       ],
       "verificationCommands": ["pnpm check", "pnpm build:media"],
       "riskLevel": "MEDIUM",
-      "status": "REVIEW",
+      "status": "VERIFIED",
       "evidence": "Committed a72257f on feat/t3-01a-media and merged 0c108c7 onto main; 32 files; standard (24p) & overlay (43p) builds passed with 0 sentinel leaks.",
       "blockers": []
     },
@@ -452,7 +452,7 @@
       ],
       "verificationCommands": ["pnpm check", "pnpm lint"],
       "riskLevel": "MEDIUM",
-      "status": "REVIEW",
+      "status": "VERIFIED",
       "evidence": "Committed 3795ca3 on feat/t3-01b-media-mdx and merged 9913332 onto main; 27 files (all 24 components + types/utils/index); 0 React; check/lint/format/build passed.",
       "blockers": []
     },
@@ -495,7 +495,7 @@
       ],
       "verificationCommands": ["pnpm check", "pnpm build:handbook"],
       "riskLevel": "MEDIUM",
-      "status": "REVIEW",
+      "status": "VERIFIED",
       "evidence": "Committed 0436979 on feat/t4-01-handbook and merged 6224c92 + integration fixes 0c9cb99/1190921; 16 files; std (2p) & overlay (5p) builds + backlinks verified.",
       "blockers": []
     },
@@ -527,7 +527,7 @@
       ],
       "verificationCommands": ["pnpm check", "pnpm lint", "pnpm validate:content", "pnpm build"],
       "riskLevel": "HIGH",
-      "status": "DONE",
+      "status": "VERIFIED",
       "evidence": "All 5 branches merged with 0 conflicts (HEAD 1190921); full root suite, std & overlay builds, bidirectional HTML links, 0 sentinel leaks, and Browser QA (1440px/390px, light/dark, 0 console/net errors) passed.",
       "blockers": []
     },
@@ -550,11 +550,9 @@
       ],
       "verificationCommands": ["pnpm check", "pnpm lint", "pnpm validate:content", "pnpm build"],
       "riskLevel": "HIGH",
-      "status": "BLOCKED",
-      "evidence": "Dispatched on board #24; @verifier (gemini-4-carbon-high) hit 429 RESOURCE_EXHAUSTED (resets 2026-12-06T18:12:35Z). Awaiting user decision (wait for reset vs authorized model switch).",
-      "blockers": [
-        "gemini-4-carbon-high quota exhausted (429 RESOURCE_EXHAUSTED, resets 2026-12-07 03:12:35 JST)"
-      ]
+      "status": "VERIFIED",
+      "evidence": "Independently [VERIFIED] by @verifier (gemini-4-carbon-high, board #26, 2026-12-07): 0 CRITICAL/HIGH/MEDIUM, 6 screenshots audited, 3 non-blocking LOW notes tracked.",
+      "blockers": []
     },
     {
       "taskId": "T6-01",
@@ -579,9 +577,9 @@
       ],
       "verificationCommands": ["ls AGENTS.md .agents/rules/*.md .agents/skills/*/SKILL.md"],
       "riskLevel": "MEDIUM",
-      "status": "BACKLOG",
+      "status": "READY",
       "evidence": "",
-      "blockers": ["Depends on Gate 3 (T3-02)"]
+      "blockers": []
     },
     {
       "taskId": "T7-01",
@@ -632,9 +630,9 @@
       ],
       "verificationCommands": ["pnpm build", "pnpm validate:links"],
       "riskLevel": "HIGH",
-      "status": "BACKLOG",
+      "status": "READY",
       "evidence": "",
-      "blockers": ["Depends on Gate 3 (T3-02)"]
+      "blockers": []
     },
     {
       "taskId": "T7-02",
@@ -689,9 +687,9 @@
       ],
       "verificationCommands": ["pnpm validate:publication", "pnpm audit:security"],
       "riskLevel": "HIGH",
-      "status": "BACKLOG",
+      "status": "READY",
       "evidence": "",
-      "blockers": ["Depends on Gate 3 (T3-02)"]
+      "blockers": []
     },
     {
       "taskId": "T4-INT1",
