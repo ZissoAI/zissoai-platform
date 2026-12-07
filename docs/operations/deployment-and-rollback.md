@@ -82,7 +82,28 @@ pnpm build:handbook
 pnpm dlx wrangler deploy --config apps/handbook/wrangler.jsonc
 ```
 
-> Cloudflare Workers Builds（Git 連携）を利用する場合は、2 つの独立した Workers プロジェクトを作成し、上記表のビルドコマンド・出力ディレクトリ・Node.js バージョン・環境変数をそれぞれ設定してください。
+> Cloudflare Workers Builds（Git 連携）を利用する場合は、2 つの独立した Workers プロジェクトを作成し、以下 Section 2.1 の設定値をそのまま入力してください。
+
+### 2.1 Cloudflare Workers Builds（GitHub 連携・PR プレビュー）設定手順
+
+Cloudflare Dashboard の **Compute (Workers) → Workers & Pages → Create → Import a repository** から `ZissoAI/zissoai-platform` を選択し、**Media 用**と **Handbook 用**の 2 つの Worker を作成します。
+
+| 設定項目 | Owned Media (`zissoai-media`) | Open Handbook (`zissoai-handbook`) |
+| :--- | :--- | :--- |
+| **Project / Worker name** | `zissoai-media` | `zissoai-handbook` |
+| **Git repository** | `ZissoAI/zissoai-platform` (`main`) | `ZissoAI/zissoai-platform` (`main`) |
+| **Root directory** | `/`（空欄＝モノレポルート） | `/`（空欄＝モノレポルート） |
+| **Build command** | `pnpm build:media` | `pnpm build:handbook` |
+| **Deploy command（本番ブランチ）** | `npx wrangler deploy --config apps/media/wrangler.jsonc` | `npx wrangler deploy --config apps/handbook/wrangler.jsonc` |
+| **Non-production branch deploy command（PR プレビュー）** | `npx wrangler versions upload --config apps/media/wrangler.jsonc` | `npx wrangler versions upload --config apps/handbook/wrangler.jsonc` |
+| **Watch paths（任意・無駄な再ビルド削減）** | `apps/media/*`, `packages/*`, `scripts/*`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml` | `apps/handbook/*`, `packages/*`, `scripts/*`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml` |
+| **Preview URLs** | `wrangler.jsonc` で `"preview_urls": true` 有効化済み | `wrangler.jsonc` で `"preview_urls": true` 有効化済み |
+
+#### プレビュー先行公開（カスタムドメイン未接続時）の進め方
+
+1. `wrangler.jsonc` は本番の `workers_dev: false` のまま **`preview_urls: true`** を有効化してあるため、本番ドメイン（`zissoai.com`）をまだ接続していない状態でも、`env.preview`（`zissoai-media-preview` / `zissoai-handbook-preview`、`workers_dev: true`）または PR の Preview URL（`<version>-zissoai-media.<account>.workers.dev`）で安全に動作・CSP・日本語検索を確認できます。
+2. プレビュー環境で Media ↔ Handbook 間を相互遷移させたい場合は、各 Worker の **Build Variables** に発行されたプレビュー URL を `PUBLIC_MEDIA_URL` / `PUBLIC_HANDBOOK_URL` として設定してください。
+3. 本番カスタムドメイン（`zissoai.com` / `handbook.zissoai.com`）は、初期記事・ハンドブックの承認と DNS 確認が完了したタイミングで各 Worker の **Settings → Domains & Routes** から追加します。
 
 ## 3. Cloudflare Pages フォールバック（DNS が外部管理の場合）
 
