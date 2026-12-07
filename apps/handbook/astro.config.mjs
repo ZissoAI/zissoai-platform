@@ -100,6 +100,15 @@ const activeSidebar = HANDBOOK_SIDEBAR_SECTIONS.filter(
   items: [{ autogenerate: { directory: section.directory } }],
 }));
 
+const sidebarItems = [
+  {
+    label: 'ハンドブック概要',
+    translations: { en: 'Handbook Overview' },
+    link: '/',
+  },
+  ...activeSidebar,
+];
+
 const locales = {
   root: {
     label: '日本語',
@@ -148,7 +157,7 @@ export default defineConfig({
         },
       ],
       ...(editLinkBaseUrl ? { editLink: { baseUrl: editLinkBaseUrl } } : {}),
-      ...(activeSidebar.length > 0 ? { sidebar: activeSidebar } : {}),
+      sidebar: sidebarItems,
       components: {
         SiteTitle: './src/components/starlight/SiteTitle.astro',
         Header: './src/components/starlight/Header.astro',
