@@ -1,30 +1,29 @@
 ---
 title: ミッション（Mission）
-description: ZissoAIの存在意義と基本ミッションの提案案（承認前）。
+description: ZissoAIの存在意義と基本ミッション（公開承認済みの提案案）。
 docId: company/mission
-draft: true
+draft: false
 status: proposed
-publicApproved: false
+publicApproved: true
 owner: editorial
 documentType: principle
 reviewIntervalDays: 180
-reviewedAt: null
+reviewedAt: "2026-12-07"
 relatedArticles:
   - what-is-zissoai
 relatedDocuments:
   - company/vision
   - company/values
-  - ai-implementation/principles
 relatedProjects: []
 dataClassification: public
 ---
 
 ## 概要
 
-ZissoAI は、「AIを知る時代から、AIを実装する時代へ。」という暫定メッセージのもと、生活・仕事・教育・地域・社会の具体的な課題に AI を安全かつ現実的に実装し、その知識を社会へ還元することを目指します。
+ZissoAI は、「AIを知る時代から、AIを実装する時代へ。」というメッセージのもと、生活・仕事・教育・地域・社会の具体的な課題に AI を安全かつ現実的に実装し、その知識を社会へ還元することを目指します。
 
 :::note
-本ページの文言は人間オーナーによる正式承認前の提案案（`status: proposed`）です。
+本ページは人間オーナーのレビューを経て公開承認された提案案（`status: proposed` / `publicApproved: true`）です。実践とフィードバックを通じて磨き上げ、正式確定時に `active` へ移行します。
 :::
 
 ## 基本原則
@@ -35,11 +34,10 @@ ZissoAI は、「AIを知る時代から、AIを実装する時代へ。」と�
 
 ## 関連ページ
 
-- `company/vision`
-- `company/values`
-- `ai-implementation/principles`
+- [ビジョン（Vision）](/company/vision/)
+- [バリュー（Values）](/company/values/)
 
 ## 文書の状態
 
-- ステータス：`proposed`（未公開・人間オーナー承認待ち / `draft: true`）
-- レビュー情報：最終内容レビュー未実施（`reviewedAt: null`）
+- ステータス：`proposed`（公開承認済み提案案 / `publicApproved: true`）
+- 最終内容レビュー日：`2026-12-07`

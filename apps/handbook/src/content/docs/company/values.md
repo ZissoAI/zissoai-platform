@@ -1,14 +1,14 @@
 ---
 title: バリュー（Values）
-description: ZissoAIの判断と行動の軸となる10の価値観（提案案・承認前）。
+description: ZissoAIの判断と行動の軸となる10の価値観（公開承認済みの提案案）。
 docId: company/values
-draft: true
+draft: false
 status: proposed
-publicApproved: false
+publicApproved: true
 owner: editorial
 documentType: principle
 reviewIntervalDays: 180
-reviewedAt: null
+reviewedAt: "2026-12-07"
 relatedArticles:
   - what-is-zissoai
 relatedDocuments:
@@ -20,9 +20,13 @@ dataClassification: public
 
 ## 概要
 
-ZissoAI の設計・編集・開発・コミュニティ運営における判断基準として、以下の10の価値観を提案します（すべて承認前の `proposed` 状態です）。
+ZissoAI の設計・編集・開発・コミュニティ運営における判断基準として、以下の10の価値観を定めます。
 
-## 10の価値観（提案案）
+:::note
+本ページは人間オーナーのレビューを経て公開承認された提案案（`status: proposed` / `publicApproved: true`）です。現場での実践を踏まえ、正式確定時に `active` へ移行します。
+:::
+
+## 10の価値観
 
 1. **Implementation First** — 実装を重視する。
 2. **Human First** — 人間の尊厳と主体性を尊重する。
@@ -35,7 +39,12 @@ ZissoAI の設計・編集・開発・コミュニティ運営における判断
 9. **Accessibility** — 技術の恩恵を一部の人に限定しない。
 10. **Responsible AI** — AIの便益とリスクの両方を誠実に扱う。
 
+## 関連ページ
+
+- [ミッション（Mission）](/company/mission/)
+- [ビジョン（Vision）](/company/vision/)
+
 ## 文書の状態
 
-- ステータス：`proposed`（未公開・人間オーナー承認待ち / `draft: true`）
-- レビュー情報：最終内容レビュー未実施（`reviewedAt: null`）
+- ステータス：`proposed`（公開承認済み提案案 / `publicApproved: true`）
+- 最終内容レビュー日：`2026-12-07`
