@@ -6,7 +6,7 @@ ZissoAI 公開ハンドブック（`apps/handbook`、Astro Starlight 0.43）を�
 
 - **再利用可能な知識はハンドブックへ集約する**: 記事執筆、プロダクト開発、研究、業務改善、インシデント対応で得られた原則・標準・判断基準は、チャットや単発記事に留めず `apps/handbook/src/content/docs/` へ記録します。
 - **重複説明を避けリンクする**: 同じ原則を複数ページに重複記述せず、正規のハンドブック文書へリンクします。
-- **テンプレートの活用**: 新規文書は [templates/handbook-doc.md](../../templates/handbook-doc.md) から作成し、概要・目的・適用範囲・基本原則・具体的な方法・良い例／避けるべき例・例外・レビュー情報を揃えます。
+- **テンプレートの活用**: 新規文書は [templates/handbook-doc.md](../../templates/handbook-doc.md) から作成し、概要・目的・適用範囲・基本原則・具体的な方法・良い例／避けるべき例・例外・レビュー情報を揃えます。未公開文書の本番公開昇格時は [templates/publication-promotion.md](../../templates/publication-promotion.md) と [.github/PULL_REQUEST_TEMPLATE/publish-promotion.md](../../.github/PULL_REQUEST_TEMPLATE/publish-promotion.md) を使用します。
 - **12 ステップ更新ワークフロー（`MASTER_SPEC` Section 22 / `/update-handbook` スキル）**:
   1. 新しい知識または意思決定の発生
   2. 既存ハンドブックの調査

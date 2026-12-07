@@ -9,7 +9,9 @@ ZissoAI オウンドメディア（`apps/media`）における記事および AI
 | 種別 | テンプレート | 配置先 | 必須初期状態 |
 | :--- | :--- | :--- | :--- |
 | 通常記事（`insight` / `research` / `interview` / `opinion` / `tutorial`） | [templates/article.md](../../templates/article.md) | `apps/media/src/content/articles/<slug>.md` (or `.mdx`) | `status: draft`, `publishedAt: null`, `reviewStatus: unreviewed` |
+| 人起点インタビュー・ストーリー（`type: interview`） | [templates/interview-story.md](../../templates/interview-story.md) | `apps/media/src/content/articles/<slug>.md` | `status: draft`, `publishedAt: null`, `reviewStatus: unreviewed` |
 | AI 実装事例（`type: case-study`） | [templates/case-study.md](../../templates/case-study.md) | `apps/media/src/content/articles/<slug>.md` (or `.mdx`) | `status: draft`, `publishedAt: null`, `reviewStatus: unreviewed` |
+| 公開昇格チェックシート & PR テンプレート | [templates/publication-promotion.md](../../templates/publication-promotion.md) / [.github/PULL_REQUEST_TEMPLATE/publish-promotion.md](../../.github/PULL_REQUEST_TEMPLATE/publish-promotion.md) | 昇格 PR 作成時に使用 | 人間承認後に `published` / `publicApproved: true` へ昇格 |
 | プロダクトページ | [templates/project.json](../../templates/project.json) | `apps/media/src/content/projects/<id>.json` | `visibility: draft` |
 
 ### 必須 Frontmatter の確認ポイント
