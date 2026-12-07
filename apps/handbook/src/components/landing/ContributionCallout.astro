@@ -1,6 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
-import { resolveMediaUrl } from '@zissoai/site-config';
+import { SITE_CONFIG, resolveMediaUrl } from '@zissoai/site-config';
 import { isPublishableHandbookDoc } from '@zissoai/shared-utils';
 import ButtonLink from '@zissoai/ui/ButtonLink.astro';
 import CrossSiteBanner from '@zissoai/ui/CrossSiteBanner.astro';
@@ -47,14 +47,22 @@ const contributingHref = contributingDoc ? resolveDocHref(contributingDoc.id) : 
         </li>
       </ul>
     </div>
-    {contributingHref && (
-      <div class="zisso-contrib-card__action">
+    <div class="zisso-contrib-card__actions">
+      <ButtonLink href={SITE_CONFIG.repository.repoUrl} variant="primary" external={true}>
+        <span>GitHub リポジトリを見る</span>
+        <span aria-hidden="true">↗</span>
+      </ButtonLink>
+      <ButtonLink href={SITE_CONFIG.repository.issuesUrl} variant="secondary" external={true}>
+        <span>GitHub Issues で提案・質問する</span>
+        <span aria-hidden="true">↗</span>
+      </ButtonLink>
+      {contributingHref && (
         <ButtonLink href={contributingHref} variant="secondary">
           <span>貢献ガイドを読む</span>
           <span aria-hidden="true">→</span>
         </ButtonLink>
-      </div>
-    )}
+      )}
+    </div>
   </div>
 
   <CrossSiteBanner
@@ -140,7 +148,10 @@ const contributingHref = contributingDoc ? resolveDocHref(contributingDoc.id) : 
     color: var(--zisso-color-ink);
   }
 
-  .zisso-contrib-card__action {
-    align-self: flex-start;
+  .zisso-contrib-card__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--zisso-space-3);
+    align-items: center;
   }
 </style>

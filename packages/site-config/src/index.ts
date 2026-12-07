@@ -42,6 +42,12 @@ export interface SiteConfig {
   readonly values: readonly BrandValueItem[];
   readonly implementationStages: readonly ImplementationStage[];
   readonly mediaNav: readonly NavItem[];
+  readonly repository: {
+    readonly orgUrl: string;
+    readonly repoUrl: string;
+    readonly issuesUrl: string;
+    readonly handbookEditBaseUrl: string;
+  };
   readonly socialLinks: readonly {
     readonly label: string;
     readonly href: string;
@@ -255,8 +261,20 @@ export const SITE_CONFIG: SiteConfig = {
       descriptionJa: 'ZissoAIについて',
     },
   ],
-  // Unverified SNS handles and contact channels are intentionally omitted (MASTER_SPEC 4.2 Section 9)
-  socialLinks: [],
+  repository: {
+    orgUrl: 'https://github.com/zissoai',
+    repoUrl: 'https://github.com/zissoai/zissoai-platform',
+    issuesUrl: 'https://github.com/zissoai/zissoai-platform/issues',
+    handbookEditBaseUrl: 'https://github.com/zissoai/zissoai-platform/edit/main/apps/handbook/',
+  },
+  // Verified official channels only (unverified SNS handles remain omitted per MASTER_SPEC 4.2 Sec 9)
+  socialLinks: [
+    {
+      label: 'GitHub',
+      href: 'https://github.com/zissoai/zissoai-platform',
+      verified: true,
+    },
+  ],
   analytics: {
     enabled: false,
     provider: null,

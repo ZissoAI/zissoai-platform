@@ -4,7 +4,7 @@ import { env } from 'node:process';
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import tailwindcss from '@tailwindcss/vite';
-import { getHandbookOrigin } from '@zissoai/site-config';
+import { SITE_CONFIG, getHandbookOrigin } from '@zissoai/site-config';
 
 const docsRoot = resolve(import.meta.dirname, 'src/content/docs');
 const overlayDirEnv = env.CONTENT_FIXTURE_OVERLAY_DIR;
@@ -115,7 +115,8 @@ const locales = {
     : {}),
 };
 
-const editLinkBaseUrl = env.PUBLIC_HANDBOOK_EDIT_BASE_URL || undefined;
+const editLinkBaseUrl =
+  env.PUBLIC_HANDBOOK_EDIT_BASE_URL || SITE_CONFIG.repository.handbookEditBaseUrl;
 
 export default defineConfig({
   site: getHandbookOrigin(),
@@ -139,6 +140,13 @@ export default defineConfig({
         minHeadingLevel: 2,
         maxHeadingLevel: 3,
       },
+      social: [
+        {
+          icon: 'github',
+          label: 'GitHub',
+          href: SITE_CONFIG.repository.repoUrl,
+        },
+      ],
       ...(editLinkBaseUrl ? { editLink: { baseUrl: editLinkBaseUrl } } : {}),
       ...(activeSidebar.length > 0 ? { sidebar: activeSidebar } : {}),
       components: {

@@ -1,0 +1,44 @@
+# =============================================================================
+# ZissoAI Platform — GitHub CODEOWNERS (Template)
+# Repository: https://github.com/zissoai/zissoai-platform
+#
+# GitLab Handbook-First / DRI (Directly Responsible Individual) model adapted
+# for GitHub branch protection ("Require review from Code Owners").
+#
+# SETUP BEFORE ENFORCING BRANCH PROTECTION ON GITHUB:
+# 1. Create the `@zissoai/maintainers` team under https://github.com/zissoai
+#    (or replace `@zissoai/maintainers` below with your GitHub `@username`).
+# 2. Optionally split team handles (e.g., `@zissoai/security`, `@zissoai/editorial`)
+#    as your team grows.
+# =============================================================================
+
+# Default owner for the entire repository
+*                                                       @zissoai/maintainers
+
+# Security, CSP/Headers, CI/CD, and Deployment configuration
+/.github/                                               @zissoai/maintainers
+/SECURITY.md                                            @zissoai/maintainers
+/scripts/                                               @zissoai/maintainers
+/apps/media/public/_headers                             @zissoai/maintainers
+/apps/media/public/_redirects                           @zissoai/maintainers
+/apps/media/wrangler.jsonc                              @zissoai/maintainers
+/apps/handbook/public/_headers                          @zissoai/maintainers
+/apps/handbook/public/_redirects                        @zissoai/maintainers
+/apps/handbook/wrangler.jsonc                           @zissoai/maintainers
+
+# AI Agent Harness & Governance Rules
+/AGENTS.md                                              @zissoai/maintainers
+/.agents/                                               @zissoai/maintainers
+/docs/decisions/                                        @zissoai/maintainers
+
+# Controlled Handbook Sections (Security, Editorial Policy, Governance, Company)
+/apps/handbook/src/content/docs/security-privacy/       @zissoai/maintainers
+/apps/handbook/src/content/docs/editorial/              @zissoai/maintainers
+/apps/handbook/src/content/docs/governance/             @zissoai/maintainers
+/apps/handbook/src/content/docs/company/                @zissoai/maintainers
+
+# Owned Media Editorial Content & Publication Boundary
+/apps/media/src/content/articles/                       @zissoai/maintainers
+/apps/media/src/content/projects/                       @zissoai/maintainers
+/packages/site-config/                                  @zissoai/maintainers
+/packages/content-schema/                               @zissoai/maintainers

@@ -71,8 +71,19 @@ describe('@zissoai/site-config contracts', () => {
     expect(SITE_CONFIG.domains.ownershipVerified).toBe(false);
     expect(SITE_CONFIG.brandMessages.status).toBe('provisional');
 
-    // Zero unverified social links
-    expect(SITE_CONFIG.socialLinks).toEqual([]);
+    // Verified official GitHub repository & social links only (zero unverified SNS links)
+    expect(SITE_CONFIG.repository.orgUrl).toBe('https://github.com/zissoai');
+    expect(SITE_CONFIG.repository.repoUrl).toBe('https://github.com/zissoai/zissoai-platform');
+    expect(SITE_CONFIG.repository.handbookEditBaseUrl).toBe(
+      'https://github.com/zissoai/zissoai-platform/edit/main/apps/handbook/',
+    );
+    expect(SITE_CONFIG.socialLinks).toEqual([
+      {
+        label: 'GitHub',
+        href: 'https://github.com/zissoai/zissoai-platform',
+        verified: true,
+      },
+    ]);
     for (const link of SITE_CONFIG.socialLinks) {
       expect(link.verified).toBe(true);
     }

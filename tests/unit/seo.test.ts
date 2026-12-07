@@ -25,15 +25,14 @@ describe('apps/media SEO & JSON-LD builders', () => {
     expect(toOgLocale('en')).toBe('en_US');
   });
 
-  it('builds Organization JSON-LD without fabricated social links', () => {
+  it('builds Organization JSON-LD with verified GitHub sameAs only', () => {
     const org = buildOrganizationJsonLd();
 
     expect(org['@context']).toBe('https://schema.org');
     expect(org['@type']).toBe('Organization');
     expect(org.name).toBe('ZissoAI');
     expect(org.url).toBe('https://zissoai.com/');
-    // No unverified social links configured -> sameAs must be omitted
-    expect('sameAs' in org).toBe(false);
+    expect(org.sameAs).toEqual(['https://github.com/zissoai/zissoai-platform']);
   });
 
   it('builds WebSite JSON-LD with optional SearchAction', () => {
