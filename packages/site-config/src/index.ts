@@ -262,16 +262,16 @@ export const SITE_CONFIG: SiteConfig = {
     },
   ],
   repository: {
-    orgUrl: 'https://github.com/zissoai',
-    repoUrl: 'https://github.com/zissoai/zissoai-platform',
-    issuesUrl: 'https://github.com/zissoai/zissoai-platform/issues',
-    handbookEditBaseUrl: 'https://github.com/zissoai/zissoai-platform/edit/main/apps/handbook/',
+    orgUrl: 'https://github.com/ZissoAI',
+    repoUrl: 'https://github.com/ZissoAI/zissoai-platform',
+    issuesUrl: 'https://github.com/ZissoAI/zissoai-platform/issues',
+    handbookEditBaseUrl: 'https://github.com/ZissoAI/zissoai-platform/edit/main/apps/handbook/',
   },
   // Verified official channels only (unverified SNS handles remain omitted per MASTER_SPEC 4.2 Sec 9)
   socialLinks: [
     {
       label: 'GitHub',
-      href: 'https://github.com/zissoai/zissoai-platform',
+      href: 'https://github.com/ZissoAI/zissoai-platform',
       verified: true,
     },
   ],

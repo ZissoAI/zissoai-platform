@@ -1,44 +1,41 @@
 # =============================================================================
-# ZissoAI Platform — GitHub CODEOWNERS (Template)
-# Repository: https://github.com/zissoai/zissoai-platform
+# ZissoAI Platform — GitHub CODEOWNERS
+# Repository: https://github.com/ZissoAI/zissoai-platform
 #
 # GitLab Handbook-First / DRI (Directly Responsible Individual) model adapted
 # for GitHub branch protection ("Require review from Code Owners").
 #
-# SETUP BEFORE ENFORCING BRANCH PROTECTION ON GITHUB:
-# 1. Create the `@zissoai/maintainers` team under https://github.com/zissoai
-#    (or replace `@zissoai/maintainers` below with your GitHub `@username`).
-# 2. Optionally split team handles (e.g., `@zissoai/security`, `@zissoai/editorial`)
-#    as your team grows.
+# As the team grows, section owners can be delegated to dedicated handles or
+# teams (e.g., `@ZissoAI/security`, `@ZissoAI/editorial`).
 # =============================================================================
 
 # Default owner for the entire repository
-*                                                       @zissoai/maintainers
+*                                                       @ZissoAI
 
 # Security, CSP/Headers, CI/CD, and Deployment configuration
-/.github/                                               @zissoai/maintainers
-/SECURITY.md                                            @zissoai/maintainers
-/scripts/                                               @zissoai/maintainers
-/apps/media/public/_headers                             @zissoai/maintainers
-/apps/media/public/_redirects                           @zissoai/maintainers
-/apps/media/wrangler.jsonc                              @zissoai/maintainers
-/apps/handbook/public/_headers                          @zissoai/maintainers
-/apps/handbook/public/_redirects                        @zissoai/maintainers
-/apps/handbook/wrangler.jsonc                           @zissoai/maintainers
+/.github/                                               @ZissoAI
+/SECURITY.md                                            @ZissoAI
+/scripts/                                               @ZissoAI
+/apps/media/public/_headers                             @ZissoAI
+/apps/media/public/_redirects                           @ZissoAI
+/apps/media/wrangler.jsonc                              @ZissoAI
+/apps/handbook/public/_headers                          @ZissoAI
+/apps/handbook/public/_redirects                        @ZissoAI
+/apps/handbook/wrangler.jsonc                           @ZissoAI
 
 # AI Agent Harness & Governance Rules
-/AGENTS.md                                              @zissoai/maintainers
-/.agents/                                               @zissoai/maintainers
-/docs/decisions/                                        @zissoai/maintainers
+/AGENTS.md                                              @ZissoAI
+/.agents/                                               @ZissoAI
+/docs/decisions/                                        @ZissoAI
 
 # Controlled Handbook Sections (Security, Editorial Policy, Governance, Company)
-/apps/handbook/src/content/docs/security-privacy/       @zissoai/maintainers
-/apps/handbook/src/content/docs/editorial/              @zissoai/maintainers
-/apps/handbook/src/content/docs/governance/             @zissoai/maintainers
-/apps/handbook/src/content/docs/company/                @zissoai/maintainers
+/apps/handbook/src/content/docs/security-privacy/       @ZissoAI
+/apps/handbook/src/content/docs/editorial/              @ZissoAI
+/apps/handbook/src/content/docs/governance/             @ZissoAI
+/apps/handbook/src/content/docs/company/                @ZissoAI
 
 # Owned Media Editorial Content & Publication Boundary
-/apps/media/src/content/articles/                       @zissoai/maintainers
-/apps/media/src/content/projects/                       @zissoai/maintainers
-/packages/site-config/                                  @zissoai/maintainers
-/packages/content-schema/                               @zissoai/maintainers
+/apps/media/src/content/articles/                       @ZissoAI
+/apps/media/src/content/projects/                       @ZissoAI
+/packages/site-config/                                  @ZissoAI
+/packages/content-schema/                               @ZissoAI

@@ -31,7 +31,7 @@ handbookRefs:
   - agentic-engineering/principles
 sources:
   - title: "ZissoAI Official GitHub Repository"
-    url: "https://github.com/zissoai/zissoai-platform"
+    url: "https://github.com/ZissoAI/zissoai-platform"
     verifiedAt: "2026-12-07"
 aiAssistance:
   used: true
@@ -52,7 +52,7 @@ ZissoAIは、完成されたAIニュースを並べるだけの場所ではあ�
 
 - **現場の困りごとを教えてくれる方**: 技術の知識は一切不要です。「毎回ここで時間がかかる」「こんな安心がほしい」という声が最大の出発点です。
 - **一緒に手を動かして試してくれる方**: エンジニア、デザイナー、編集者、学生など、専門を問わず小さな実験やハンドブック改善へ参加できます。
-- **率直なフィードバックをくれる読者の方**: 記事やハンドブックの違和感・改善提案は [GitHub Issues](https://github.com/zissoai/zissoai-platform/issues) や Pull Request から誰でも提案できます。
+- **率直なフィードバックをくれる読者の方**: 記事やハンドブックの違和感・改善提案は [GitHub Issues](https://github.com/ZissoAI/zissoai-platform/issues) や Pull Request から誰でも提案できます。
 
 ## 最初の一歩を、ここから
 

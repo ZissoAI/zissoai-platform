@@ -32,7 +32,7 @@ describe('apps/media SEO & JSON-LD builders', () => {
     expect(org['@type']).toBe('Organization');
     expect(org.name).toBe('ZissoAI');
     expect(org.url).toBe('https://zissoai.com/');
-    expect(org.sameAs).toEqual(['https://github.com/zissoai/zissoai-platform']);
+    expect(org.sameAs).toEqual(['https://github.com/ZissoAI/zissoai-platform']);
   });
 
   it('builds WebSite JSON-LD with optional SearchAction', () => {
