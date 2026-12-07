@@ -20,6 +20,10 @@ publishedAt: "2026-12-01T00:00:00.000Z"
 updatedAt: "2026-12-05T00:00:00.000Z"
 reviewedAt: "2026-12-05T00:00:00.000Z"
 featured: true
+cover: "/seed-media/story-94-sports-coach.jpg"
+coverAlt: "体育館の練習現場でコーチと選手がコミュニケーションを取る様子（検証用シードプレースホルダー写真）"
+imageCredit: "ZissoAI Verification Seed Placeholder (Synthetic)"
+imageLicense: "Internal Verification Fixture Only"
 language: ja
 translationKey: seed-case-workout-pwa
 projectIds:

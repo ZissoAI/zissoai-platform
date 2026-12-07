@@ -75,6 +75,8 @@ export interface ArticleCardProps {
   readonly implementationLevelLabel?: string;
   readonly coverSrc?: string;
   readonly coverAlt?: string;
+  readonly variant?: 'default' | 'featured' | 'immersive';
+  readonly eager?: boolean;
 }
 
 export interface ProjectCardProps {

@@ -7,6 +7,7 @@ import ProjectCard from '@zissoai/ui/ProjectCard.astro';
 import RelatedContentCard from '@zissoai/ui/RelatedContentCard.astro';
 import StatusBadge from '@zissoai/ui/StatusBadge.astro';
 import EmptyStateNotice from '../components/layout/EmptyStateNotice.astro';
+import StoryCarousel from '../components/layout/StoryCarousel.astro';
 import { SITE_CONFIG, resolveHandbookUrl } from '@zissoai/site-config';
 import { formatJapaneseDate, readContentManifest } from '@zissoai/shared-utils';
 import {
@@ -20,19 +21,34 @@ import {
   getTopicMap,
 } from '../lib/content';
 
-const [allArticles, featuredRaw, implementationArticles, projects, topicMap] = await Promise.all([
-  getPublishableArticles({ language: 'ja' }),
-  getFeaturedArticles(5),
-  getArticlesByTypes(['case-study', 'tutorial']),
-  getPublishableProjects({ language: 'ja' }),
-  getTopicMap(),
-]);
+const [allArticles, featuredRaw, implementationArticles, humanStoryArticles, projects, topicMap] =
+  await Promise.all([
+    getPublishableArticles({ language: 'ja' }),
+    getFeaturedArticles(10),
+    getArticlesByTypes(['case-study', 'tutorial']),
+    getArticlesByTypes(['interview', 'experiment', 'opinion', 'announcement']),
+    getPublishableProjects({ language: 'ja' }),
+    getTopicMap(),
+  ]);
 
 const manifest = readContentManifest();
 
-const featuredArticles = featuredRaw.length > 0 ? featuredRaw : allArticles.slice(0, 3);
-const latestArticles = allArticles.slice(0, 6);
+const featuredArticles = featuredRaw.length > 0 ? featuredRaw : allArticles.slice(0, 8);
+const heroLeadStory = featuredArticles.find((a) => Boolean(a.data.cover)) ?? null;
+const heroSideStories = heroLeadStory
+  ? featuredArticles.filter((a) => a.id !== heroLeadStory.id && Boolean(a.data.cover)).slice(0, 2)
+  : [];
+
+const carouselStories =
+  humanStoryArticles.length > 0 ? humanStoryArticles.slice(0, 10) : featuredArticles.slice(0, 8);
+
+const latestArticles = allArticles.slice(0, 10);
+const latestLeadArticle = latestArticles.length >= 2 ? latestArticles[0] : null;
+const latestGridArticles = latestLeadArticle ? latestArticles.slice(1, 10) : latestArticles;
+
 const spotlightImplementations = implementationArticles.slice(0, 3);
+const communityCallStory =
+  allArticles.find((a) => a.data.slug === 'seed-announcement-find-next-challenge') ?? null;
 
 const topicLabelMap = new Map<string, string>();
 for (const [id, item] of topicMap.entries()) {
@@ -49,12 +65,12 @@ for (const article of allArticles) {
 
 const categoryFilterLinks = [
   { label: 'すべての記事', href: '/articles/' },
-  { label: 'Insights', href: '/insights/' },
-  { label: 'Implementation', href: '/implementation/' },
-  { label: 'Research', href: '/research/' },
   { label: 'Interviews', href: '/interviews/' },
-  { label: 'Tutorials', href: '/tutorials/' },
   { label: 'Experiments', href: '/experiments/' },
+  { label: 'Implementation', href: '/implementation/' },
+  { label: 'Insights', href: '/insights/' },
+  { label: 'Research', href: '/research/' },
+  { label: 'Tutorials', href: '/tutorials/' },
 ];
 
 const handbookHighlights = [
@@ -83,107 +99,221 @@ const handbookHighlights = [
 
 <BaseLayout
   title={`${SITE_CONFIG.brandName} — ${SITE_CONFIG.brandMessages.mainJa}`}
-  description="AIを生活・社会・人類の課題へ実装するための事例、技術検証、プロジェクト、そしてオープンなハンドブックを公開するプラットフォーム。"
+  description="AIを生活・社会・人類の課題へ実装するための人起点のストーリー、インタビュー、実験記録、そしてオープンなハンドブックを公開するプラットフォーム。"
   canonicalPath="/"
 >
-  <!-- Section 1: Hero -->
-  <section class="zisso-hero" aria-labelledby="hero-heading">
-    <div class="zisso-container zisso-hero__inner">
-      <div class="zisso-hero__copy">
-        <div class="zisso-hero__eyebrow-row">
-          <StatusBadge label="AI Implementation Platform" tone="accent" />
-          <span class="zisso-hero__sub-note">Owned Media &amp; Open Handbook</span>
+  <!-- Section 1: Hero (Cinematic People-First Editorial Stage when stories exist) -->
+  {heroLeadStory ? (
+    <section class="zisso-editorial-hero" aria-labelledby="hero-heading">
+      <div class="zisso-container">
+        <div class="zisso-editorial-hero__top">
+          <div class="zisso-editorial-hero__mission">
+            <div class="zisso-hero__eyebrow-row">
+              <StatusBadge label="Human-First AI Implementation Media" tone="accent" />
+              <span class="zisso-hero__sub-note">人の物語から、次の実装へ。</span>
+            </div>
+            <h1 id="hero-heading" class="zisso-editorial-hero__title">
+              {SITE_CONFIG.brandMessages.mainJa}
+            </h1>
+            <p class="zisso-editorial-hero__lead">
+              AIの話題を追うだけでなく、現場の人・開発者・教育者・指導者とともに問いを立て、試作し、うまくいかなかった記録まで誠実に届けるメディアです。
+            </p>
+          </div>
+          <div class="zisso-hero__actions">
+            <ButtonLink href="/interviews/" variant="primary">
+              <span>人の声・インタビュー</span>
+              <span aria-hidden="true">→</span>
+            </ButtonLink>
+            <ButtonLink href={resolveHandbookUrl('/')} variant="secondary" external>
+              <span>Open Handbook</span>
+              <span aria-hidden="true">↗</span>
+            </ButtonLink>
+          </div>
         </div>
 
-        <h1 id="hero-heading" class="zisso-hero__title">
-          {SITE_CONFIG.brandMessages.mainJa}
-        </h1>
-        <p class="zisso-hero__en" lang="en">
-          {SITE_CONFIG.brandMessages.mainEn}
-        </p>
-        <p class="zisso-hero__lead">
-          ZissoAIは、AIの性能や話題を追うだけでなく、実際の生活・仕事・教育・スポーツ・地域社会へ
-          「何を作り、どの課題を解決し、どんな限界を確認したか」を根拠とともに記録・公開するメディアおよび事業体です。
-        </p>
+        <div class="zisso-editorial-hero__grid">
+          <article class="zisso-hero-feature">
+            <img
+              src={heroLeadStory.data.cover}
+              alt={heroLeadStory.data.coverAlt ?? ''}
+              width="1200"
+              height="675"
+              loading="eager"
+              decoding="async"
+              class="zisso-hero-feature__img"
+            />
+            <div class="zisso-hero-feature__scrim" aria-hidden="true" />
+            <div class="zisso-hero-feature__body">
+              <div class="zisso-hero-feature__badges" aria-hidden="true">
+                <span class="zisso-hero-pill">
+                  FEATURED · {getContentTypeLabelJa(heroLeadStory.data.type)}
+                </span>
+                <span class="zisso-hero-pill zisso-hero-pill--muted">
+                  {getImplementationLevelLabelJa(heroLeadStory.data.implementationLevel)}
+                </span>
+              </div>
+              <h2 class="zisso-hero-feature__title">
+                <a href={heroLeadStory.href} class="zisso-hero-feature__link">
+                  {heroLeadStory.data.title}
+                </a>
+              </h2>
+              <p class="zisso-hero-feature__desc">{heroLeadStory.data.description}</p>
+              <div class="zisso-hero-feature__meta">
+                <span>{formatJapaneseDate(heroLeadStory.data.publishedAt)}</span>
+                <span aria-hidden="true">·</span>
+                <span>約{heroLeadStory.readingTimeMinutes}分</span>
+                <span class="zisso-hero-feature__cta" aria-hidden="true">
+                  ストーリーを読む →
+                </span>
+              </div>
+            </div>
+          </article>
 
-        <div class="zisso-hero__actions">
-          <ButtonLink href="/implementation/" variant="primary">
-            <span>AI実装事例を読む</span>
-            <span aria-hidden="true">→</span>
-          </ButtonLink>
-          <ButtonLink href={resolveHandbookUrl('/')} variant="secondary" external>
-            <span>Open Handbook を見る</span>
-            <span aria-hidden="true">↗</span>
-          </ButtonLink>
-          <ButtonLink href="/projects/" variant="ghost">
-            <span>Projects 一覧 →</span>
-          </ButtonLink>
+          <div class="zisso-hero-side">
+            {heroSideStories.map((story) => (
+              <article class="zisso-hero-side-card">
+                {story.data.cover && (
+                  <div class="zisso-hero-side-card__thumb">
+                    <img
+                      src={story.data.cover}
+                      alt={story.data.coverAlt ?? ''}
+                      width="480"
+                      height="320"
+                      loading="eager"
+                      decoding="async"
+                      class="zisso-hero-side-card__img"
+                    />
+                  </div>
+                )}
+                <div class="zisso-hero-side-card__body">
+                  <span class="zisso-hero-side-card__eyebrow">
+                    {getContentTypeLabelJa(story.data.type)}
+                  </span>
+                  <h2 class="zisso-hero-side-card__title">
+                    <a href={story.href} class="zisso-hero-side-card__link">
+                      {story.data.title}
+                    </a>
+                  </h2>
+                  <p class="zisso-hero-side-card__meta">
+                    {formatJapaneseDate(story.data.publishedAt)} · 約{story.readingTimeMinutes}分
+                  </p>
+                </div>
+              </article>
+            ))}
+
+            <aside class="zisso-hero-side-note" aria-label="公開プラットフォーム概要">
+              <p class="zisso-hero__summary-title">Editorial &amp; Open Standards</p>
+              <dl class="zisso-hero__facts">
+                <div class="zisso-hero__fact">
+                  <dt>公開記事</dt>
+                  <dd>{allArticles.length}件</dd>
+                </div>
+                <div class="zisso-hero__fact">
+                  <dt>プロジェクト</dt>
+                  <dd>{projects.length}件</dd>
+                </div>
+                <div class="zisso-hero__fact">
+                  <dt>Handbook</dt>
+                  <dd>{manifest.handbookDocs.length}件</dd>
+                </div>
+              </dl>
+            </aside>
+          </div>
         </div>
       </div>
+    </section>
+  ) : (
+    <section class="zisso-hero" aria-labelledby="hero-heading">
+      <div class="zisso-container zisso-hero__inner">
+        <div class="zisso-hero__copy">
+          <div class="zisso-hero__eyebrow-row">
+            <StatusBadge label="AI Implementation Platform" tone="accent" />
+            <span class="zisso-hero__sub-note">Owned Media &amp; Open Handbook</span>
+          </div>
 
-      <aside class="zisso-hero__summary" aria-label="公開プラットフォーム概要">
-        <p class="zisso-hero__summary-title">Editorial &amp; Engineering Standards</p>
-        <dl class="zisso-hero__facts">
-          <div class="zisso-hero__fact">
-            <dt>公開済み記事</dt>
-            <dd>{allArticles.length}件</dd>
-          </div>
-          <div class="zisso-hero__fact">
-            <dt>掲載プロジェクト</dt>
-            <dd>{projects.length}件</dd>
-          </div>
-          <div class="zisso-hero__fact">
-            <dt>公開ハンドブック文書</dt>
-            <dd>{manifest.handbookDocs.length}件</dd>
-          </div>
-        </dl>
-        <p class="zisso-hero__summary-note">
-          一次情報・実測値と未計測の区別・AI利用の開示を徹底し、承認済みの公開コンテンツのみを配信します。
-        </p>
-      </aside>
-    </div>
-  </section>
+          <h1 id="hero-heading" class="zisso-hero__title">
+            {SITE_CONFIG.brandMessages.mainJa}
+          </h1>
+          <p class="zisso-hero__en" lang="en">
+            {SITE_CONFIG.brandMessages.mainEn}
+          </p>
+          <p class="zisso-hero__lead">
+            ZissoAIは、AIの性能や話題を追うだけでなく、実際の生活・仕事・教育・スポーツ・地域社会へ
+            「何を作り、どの課題を解決し、どんな限界を確認したか」を人の物語と根拠とともに記録・公開するメディアおよび事業体です。
+          </p>
 
-  <!-- Section 2: Featured Stories -->
+          <div class="zisso-hero__actions">
+            <ButtonLink href="/implementation/" variant="primary">
+              <span>AI実装事例を読む</span>
+              <span aria-hidden="true">→</span>
+            </ButtonLink>
+            <ButtonLink href={resolveHandbookUrl('/')} variant="secondary" external>
+              <span>Open Handbook を見る</span>
+              <span aria-hidden="true">↗</span>
+            </ButtonLink>
+            <ButtonLink href="/projects/" variant="ghost">
+              <span>Projects 一覧 →</span>
+            </ButtonLink>
+          </div>
+        </div>
+
+        <aside class="zisso-hero__summary" aria-label="公開プラットフォーム概要">
+          <p class="zisso-hero__summary-title">Editorial &amp; Engineering Standards</p>
+          <dl class="zisso-hero__facts">
+            <div class="zisso-hero__fact">
+              <dt>公開済み記事</dt>
+              <dd>{allArticles.length}件</dd>
+            </div>
+            <div class="zisso-hero__fact">
+              <dt>掲載プロジェクト</dt>
+              <dd>{projects.length}件</dd>
+            </div>
+            <div class="zisso-hero__fact">
+              <dt>公開ハンドブック文書</dt>
+              <dd>{manifest.handbookDocs.length}件</dd>
+            </div>
+          </dl>
+          <p class="zisso-hero__summary-note">
+            一次情報・実測値と未計測の区別・AI利用の開示を徹底し、承認済みの公開コンテンツのみを配信します。
+          </p>
+        </aside>
+      </div>
+    </section>
+  )}
+
+  <!-- Section 2: Pure CSS Story Carousel (Interviews, Experiments & Future) -->
   <section class="zisso-section" aria-labelledby="featured-heading">
     <div class="zisso-container">
       <div class="zisso-section-header">
         <div>
-          <p class="zisso-section-eyebrow">Featured Stories</p>
+          <p class="zisso-section-eyebrow">People · Interviews · Experiments · Future</p>
           <h2 id="featured-heading" class="zisso-section-title">
-            注目の記事
+            人から始まるストーリー：インタビュー・実験・未来
           </h2>
           <p class="zisso-section-lead">
-            ZissoAIの思想と実装アプローチを代表する記事をピックアップして掲載します。
+            技術の機能比較ではなく、現場の小さな困りごと・作り手の試行錯誤・うまくいかなかった学びまで、人の声と実験の軌跡を届けます。
           </p>
         </div>
-        <ButtonLink href="/articles/" variant="ghost">
-          すべての記事を見る →
-        </ButtonLink>
+        <div class="zisso-section-actions">
+          <ButtonLink href="/interviews/" variant="secondary">
+            インタビュー →
+          </ButtonLink>
+          <ButtonLink href="/experiments/" variant="ghost">
+            実験・検証 →
+          </ButtonLink>
+        </div>
       </div>
 
-      {featuredArticles.length > 0 ? (
-        <div class="zisso-card-grid zisso-card-grid--3">
-          {featuredArticles.map((article) => (
-            <ArticleCard
-              title={article.data.title}
-              description={article.data.description}
-              href={article.href}
-              categoryLabel={getContentTypeLabelJa(article.data.type)}
-              publishedAtLabel={formatJapaneseDate(article.data.publishedAt)}
-              readingTimeMinutes={article.readingTimeMinutes}
-              implementationLevelLabel={getImplementationLevelLabelJa(
-                article.data.implementationLevel,
-              )}
-              coverSrc={article.data.cover}
-              coverAlt={article.data.coverAlt}
-            />
-          ))}
-        </div>
+      {carouselStories.length > 0 ? (
+        <StoryCarousel
+          articles={carouselStories}
+          ariaLabel="インタビュー・実験・未来の注目ストーリーカルーセル"
+          cardVariant="immersive"
+        />
       ) : (
         <EmptyStateNotice
-          title="初期注目記事を公開準備中です"
-          description="品川マリンズ向けワークアウトタイマーPWAの実装事例や、ZissoAIのアーキテクチャ設計記事を現在レビュー中です。一次情報の確認と人間による最終承認が完了次第、ここに掲載します。"
+          title="初期ストーリーを公開準備中です"
+          description="現場インタビュー・開発実体験・AI実装事例の初期原稿を現在レビュー中です。一次情報の確認と人間による最終承認が完了次第、ここに掲載します。"
         />
       )}
     </div>
@@ -215,31 +345,46 @@ const handbookHighlights = [
               .find((p) => Boolean(p));
             return (
               <article class="zisso-impl-card">
-                <div class="zisso-impl-card__badges">
-                  <StatusBadge label={getContentTypeLabelJa(article.data.type)} tone="primary" />
-                  <StatusBadge
-                    label={getImplementationLevelLabelJa(article.data.implementationLevel)}
-                    tone="accent"
-                  />
-                </div>
-                <h3 class="zisso-impl-card__title">
-                  <a href={article.href} class="zisso-impl-card__link">
-                    {article.data.title}
-                  </a>
-                </h3>
-                <p class="zisso-impl-card__desc">{article.data.description}</p>
-                {linkedProject && (
-                  <div class="zisso-impl-card__problem">
-                    <span class="zisso-impl-card__problem-label">
-                      対象プロジェクトの解決課題（{linkedProject.data.name}）
-                    </span>
-                    <p class="zisso-impl-card__problem-text">{linkedProject.data.problem}</p>
+                {article.data.cover && (
+                  <div class="zisso-impl-card__media">
+                    <img
+                      src={article.data.cover}
+                      alt={article.data.coverAlt ?? ''}
+                      width="1200"
+                      height="675"
+                      loading="lazy"
+                      decoding="async"
+                      class="zisso-impl-card__img"
+                    />
                   </div>
                 )}
-                <div class="zisso-impl-card__footer">
-                  <span>{formatJapaneseDate(article.data.publishedAt)}</span>
-                  <span aria-hidden="true">·</span>
-                  <span>約{article.readingTimeMinutes}分</span>
+                <div class="zisso-impl-card__content">
+                  <div class="zisso-impl-card__badges">
+                    <StatusBadge label={getContentTypeLabelJa(article.data.type)} tone="primary" />
+                    <StatusBadge
+                      label={getImplementationLevelLabelJa(article.data.implementationLevel)}
+                      tone="accent"
+                    />
+                  </div>
+                  <h3 class="zisso-impl-card__title">
+                    <a href={article.href} class="zisso-impl-card__link">
+                      {article.data.title}
+                    </a>
+                  </h3>
+                  <p class="zisso-impl-card__desc">{article.data.description}</p>
+                  {linkedProject && (
+                    <div class="zisso-impl-card__problem">
+                      <span class="zisso-impl-card__problem-label">
+                        対象プロジェクトの解決課題（{linkedProject.data.name}）
+                      </span>
+                      <p class="zisso-impl-card__problem-text">{linkedProject.data.problem}</p>
+                    </div>
+                  )}
+                  <div class="zisso-impl-card__footer">
+                    <span>{formatJapaneseDate(article.data.publishedAt)}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>約{article.readingTimeMinutes}分</span>
+                  </div>
                 </div>
               </article>
             );
@@ -273,21 +418,21 @@ const handbookHighlights = [
     </div>
   </section>
 
-  <!-- Section 4: Latest Articles -->
+  <!-- Section 4: Latest Stories Magazine Grid -->
   <section class="zisso-section" aria-labelledby="latest-heading">
     <div class="zisso-container">
       <div class="zisso-section-header">
         <div>
-          <p class="zisso-section-eyebrow">Latest Articles</p>
+          <p class="zisso-section-eyebrow">Latest Stories</p>
           <h2 id="latest-heading" class="zisso-section-title">
-            最新記事・カテゴリー別導線
+            最新のストーリー・カテゴリー別導線
           </h2>
           <p class="zisso-section-lead">
-            記事タイプ別のハブおよびページネーション対応の正規アーカイブからすべての公開記事を閲覧できます。
+            インタビュー、実験、実装事例、技術考察まで、すべての公開ストーリーをテーマ別に探索できます。
           </p>
         </div>
         <ButtonLink href="/articles/" variant="secondary">
-          記事アーカイブへ →
+          すべての記事を見る →
         </ButtonLink>
       </div>
 
@@ -304,22 +449,41 @@ const handbookHighlights = [
       </nav>
 
       {latestArticles.length > 0 ? (
-        <div class="zisso-card-grid zisso-card-grid--3">
-          {latestArticles.map((article) => (
+        <div class="zisso-latest-stack">
+          {latestLeadArticle && (
             <ArticleCard
-              title={article.data.title}
-              description={article.data.description}
-              href={article.href}
-              categoryLabel={getContentTypeLabelJa(article.data.type)}
-              publishedAtLabel={formatJapaneseDate(article.data.publishedAt)}
-              readingTimeMinutes={article.readingTimeMinutes}
+              title={latestLeadArticle.data.title}
+              description={latestLeadArticle.data.description}
+              href={latestLeadArticle.href}
+              categoryLabel={getContentTypeLabelJa(latestLeadArticle.data.type)}
+              publishedAtLabel={formatJapaneseDate(latestLeadArticle.data.publishedAt)}
+              readingTimeMinutes={latestLeadArticle.readingTimeMinutes}
               implementationLevelLabel={getImplementationLevelLabelJa(
-                article.data.implementationLevel,
+                latestLeadArticle.data.implementationLevel,
               )}
-              coverSrc={article.data.cover}
-              coverAlt={article.data.coverAlt}
+              coverSrc={latestLeadArticle.data.cover}
+              coverAlt={latestLeadArticle.data.coverAlt}
+              variant="featured"
             />
-          ))}
+          )}
+
+          <div class="zisso-card-grid zisso-card-grid--3">
+            {latestGridArticles.map((article) => (
+              <ArticleCard
+                title={article.data.title}
+                description={article.data.description}
+                href={article.href}
+                categoryLabel={getContentTypeLabelJa(article.data.type)}
+                publishedAtLabel={formatJapaneseDate(article.data.publishedAt)}
+                readingTimeMinutes={article.readingTimeMinutes}
+                implementationLevelLabel={getImplementationLevelLabelJa(
+                  article.data.implementationLevel,
+                )}
+                coverSrc={article.data.cover}
+                coverAlt={article.data.coverAlt}
+              />
+            ))}
+          </div>
         </div>
       ) : (
         <EmptyStateNotice
@@ -438,28 +602,34 @@ const handbookHighlights = [
     </div>
   </section>
 
-  <!-- Section 8: Newsletter / Community Roadmap (Honest status notice — NO fake form) -->
+  <!-- Section 8: Community & Next Challenge Callout -->
   <section class="zisso-section" aria-labelledby="community-heading">
     <div class="zisso-container">
       <div class="zisso-community-card">
         <div class="zisso-community-card__body">
           <div class="zisso-community-card__top">
-            <StatusBadge label="Roadmap · 準備中" tone="neutral" />
-            <span class="zisso-community-card__eyebrow">Newsletter &amp; Community</span>
+            <StatusBadge label="Open Collaboration" tone="accent" />
+            <span class="zisso-community-card__eyebrow">Community &amp; Next Challenge</span>
           </div>
           <h2 id="community-heading" class="zisso-community-card__title">
-            ニュースレター・コミュニティ・教育プログラムについて
+            ZissoAIと一緒に、次に解くべき課題を探しませんか
           </h2>
           <p class="zisso-community-card__desc">
-            ZissoAIでは、AI実装者の交流・学習・事例共有の場（ZissoAI Community /
-            Academy）およびニュースレター配信を計画しています。
-            配信基盤および個人情報の安全な管理体制が正式に整うまでは、仮の登録フォームや擬似的な申込受付は設置していません。
+            現場の小さな困りごと、検証してみたい仮説、ハンドブックへの改善提案は GitHub Issues
+            および Pull Request で開いています。メール配信や非公開フォーム基盤は整備中のため、
+            架空フォームは置かず実在する公開窓口から対話を始めています。
           </p>
         </div>
         <div class="zisso-community-card__actions">
-          <ButtonLink href="/projects/" variant="secondary">
-            <span>構想プロジェクトを見る</span>
-            <span aria-hidden="true">→</span>
+          {communityCallStory && (
+            <ButtonLink href={communityCallStory.href} variant="primary">
+              <span>呼びかけを読む</span>
+              <span aria-hidden="true">→</span>
+            </ButtonLink>
+          )}
+          <ButtonLink href={SITE_CONFIG.repository.issuesUrl} variant="secondary" external>
+            <span>GitHub で課題を共有する</span>
+            <span aria-hidden="true">↗</span>
           </ButtonLink>
           <ButtonLink href="/contact/" variant="ghost">
             お問い合わせ方針 →
@@ -472,6 +642,306 @@ const handbookHighlights = [
 </BaseLayout>
 
 <style>
+  /* Editorial People-First Hero (Red Bull × Cybozu Shiki × Mercan) */
+  .zisso-editorial-hero {
+    padding-block: clamp(1.75rem, 4vw, 3rem) clamp(2.5rem, 5vw, 3.75rem);
+    border-bottom: 1px solid var(--zisso-color-border);
+    background: var(--zisso-color-surface);
+  }
+
+  .zisso-editorial-hero__top {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-5);
+    margin-bottom: var(--zisso-space-6);
+  }
+
+  @media (min-width: 1024px) {
+    .zisso-editorial-hero__top {
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--zisso-space-8);
+    }
+  }
+
+  .zisso-editorial-hero__mission {
+    max-width: 44rem;
+  }
+
+  .zisso-editorial-hero__title {
+    margin: 0 0 var(--zisso-space-2);
+    font-size: clamp(1.65rem, 3.4vw, 2.5rem);
+    font-weight: var(--zisso-weight-bold);
+    line-height: 1.2;
+    letter-spacing: var(--zisso-tracking-tight);
+    color: var(--zisso-color-ink);
+  }
+
+  .zisso-editorial-hero__lead {
+    margin: 0;
+    font-size: var(--zisso-text-sm);
+    line-height: var(--zisso-leading-relaxed);
+    color: var(--zisso-color-ink-secondary);
+  }
+
+  .zisso-editorial-hero__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--zisso-space-5);
+    align-items: stretch;
+  }
+
+  @media (min-width: 1024px) {
+    .zisso-editorial-hero__grid {
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+      gap: var(--zisso-space-6);
+    }
+  }
+
+  .zisso-hero-feature {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: clamp(22rem, 46vw, 31rem);
+    border-radius: var(--zisso-radius-xl, 1rem);
+    overflow: hidden;
+    background: #0f172a;
+    border: 1px solid rgba(15, 23, 42, 0.14);
+    box-shadow: var(--zisso-shadow-md);
+  }
+
+  .zisso-hero-feature__img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 22%;
+    transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .zisso-hero-feature:hover .zisso-hero-feature__img,
+    .zisso-hero-feature:focus-within .zisso-hero-feature__img {
+      transform: scale(1.035);
+    }
+  }
+
+  .zisso-hero-feature__scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(
+      180deg,
+      rgba(15, 23, 42, 0.12) 0%,
+      rgba(15, 23, 42, 0.28) 38%,
+      rgba(15, 23, 42, 0.88) 76%,
+      rgba(15, 23, 42, 0.96) 100%
+    );
+  }
+
+  .zisso-hero-feature__body {
+    position: relative;
+    z-index: 2;
+    padding: clamp(1.25rem, 3vw, 2.25rem);
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-3);
+  }
+
+  .zisso-hero-feature__badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--zisso-space-2);
+  }
+
+  .zisso-hero-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.7rem;
+    border-radius: var(--zisso-radius-pill);
+    background: rgba(15, 23, 42, 0.88);
+    color: #ffffff;
+    font-size: 0.72rem;
+    font-weight: var(--zisso-weight-semibold);
+    letter-spacing: 0.04em;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+  }
+
+  .zisso-hero-pill--muted {
+    background: rgba(15, 23, 42, 0.72);
+    color: #e2e8f0;
+  }
+
+  .zisso-hero-feature__title {
+    margin: 0;
+    font-size: clamp(1.25rem, 2.5vw, 1.85rem);
+    font-weight: var(--zisso-weight-bold);
+    line-height: 1.32;
+    letter-spacing: -0.015em;
+    overflow-wrap: anywhere;
+  }
+
+  .zisso-hero-feature__link {
+    color: #ffffff;
+    text-decoration: none;
+  }
+
+  .zisso-hero-feature__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+  }
+
+  .zisso-hero-feature:hover .zisso-hero-feature__link {
+    color: #93c5fd;
+  }
+
+  .zisso-hero-feature__link:focus-visible {
+    outline: var(--zisso-focus-ring-width) solid #ffffff;
+    outline-offset: 4px;
+    border-radius: var(--zisso-radius-sm);
+  }
+
+  .zisso-hero-feature__desc {
+    margin: 0;
+    font-size: var(--zisso-text-sm);
+    color: #e2e8f0;
+    line-height: var(--zisso-leading-normal);
+    max-width: 44rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .zisso-hero-feature__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--zisso-space-2);
+    padding-top: var(--zisso-space-3);
+    border-top: 1px solid rgba(255, 255, 255, 0.22);
+    font-size: var(--zisso-text-xs);
+    color: #cbd5e1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .zisso-hero-feature__cta {
+    margin-left: auto;
+    font-weight: var(--zisso-weight-semibold);
+    color: #ffffff;
+  }
+
+  .zisso-hero-side {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-4);
+    min-width: 0;
+  }
+
+  .zisso-hero-side-card {
+    position: relative;
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    gap: var(--zisso-space-4);
+    padding: var(--zisso-space-3);
+    border: 1px solid var(--zisso-color-border);
+    border-radius: var(--zisso-radius-lg);
+    background: var(--zisso-color-canvas);
+    align-items: center;
+    transition:
+      border-color var(--zisso-duration-fast) var(--zisso-ease-standard),
+      box-shadow var(--zisso-duration-fast) var(--zisso-ease-standard);
+  }
+
+  .zisso-hero-side-card:hover {
+    border-color: var(--zisso-color-border-strong);
+    box-shadow: var(--zisso-shadow-sm);
+  }
+
+  .zisso-hero-side-card__thumb {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: var(--zisso-radius-md);
+    overflow: hidden;
+    background: var(--zisso-color-surface-subtle);
+  }
+
+  .zisso-hero-side-card__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 22%;
+  }
+
+  .zisso-hero-side-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    min-width: 0;
+  }
+
+  .zisso-hero-side-card__eyebrow {
+    font-size: 0.72rem;
+    font-weight: var(--zisso-weight-semibold);
+    color: var(--zisso-color-primary-text);
+    letter-spacing: 0.02em;
+  }
+
+  .zisso-hero-side-card__title {
+    margin: 0;
+    font-size: var(--zisso-text-sm);
+    font-weight: var(--zisso-weight-bold);
+    line-height: 1.42;
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .zisso-hero-side-card__link {
+    color: var(--zisso-color-ink);
+    text-decoration: none;
+  }
+
+  .zisso-hero-side-card__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .zisso-hero-side-card:hover .zisso-hero-side-card__link {
+    color: var(--zisso-color-primary-text);
+  }
+
+  .zisso-hero-side-card__meta {
+    margin: 0;
+    font-size: 0.72rem;
+    color: var(--zisso-color-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .zisso-hero-side-note {
+    margin-top: auto;
+    padding: var(--zisso-space-4) var(--zisso-space-5);
+    border: 1px solid var(--zisso-color-border);
+    border-radius: var(--zisso-radius-lg);
+    background: var(--zisso-color-canvas);
+  }
+
+  .zisso-hero-side-note .zisso-hero__facts {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  /* Standard Typographic Hero (when 0 published articles exist) */
   .zisso-hero {
     padding-block: clamp(3rem, 7vw, 5.5rem);
     border-bottom: 1px solid var(--zisso-color-border);
@@ -498,7 +968,7 @@ const handbookHighlights = [
     flex-wrap: wrap;
     align-items: center;
     gap: var(--zisso-space-3);
-    margin-bottom: var(--zisso-space-5);
+    margin-bottom: var(--zisso-space-3);
   }
 
   .zisso-hero__sub-note {
@@ -534,7 +1004,8 @@ const handbookHighlights = [
     color: var(--zisso-color-ink-secondary);
   }
 
-  .zisso-hero__actions {
+  .zisso-hero__actions,
+  .zisso-section-actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -549,7 +1020,7 @@ const handbookHighlights = [
   }
 
   .zisso-hero__summary-title {
-    margin: 0 0 var(--zisso-space-4);
+    margin: 0 0 var(--zisso-space-3);
     font-size: var(--zisso-text-xs);
     font-weight: var(--zisso-weight-semibold);
     letter-spacing: var(--zisso-tracking-wide);
@@ -595,6 +1066,12 @@ const handbookHighlights = [
     margin-bottom: var(--zisso-space-6);
   }
 
+  .zisso-latest-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-6);
+  }
+
   .zisso-impl-grid,
   .zisso-impl-pillars {
     display: grid;
@@ -613,11 +1090,42 @@ const handbookHighlights = [
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: var(--zisso-space-4);
-    padding: var(--zisso-space-6);
     border: 1px solid var(--zisso-color-border);
     border-radius: var(--zisso-radius-lg);
     background: var(--zisso-color-canvas);
+    overflow: hidden;
+    transition:
+      border-color var(--zisso-duration-fast) var(--zisso-ease-standard),
+      box-shadow var(--zisso-duration-base) var(--zisso-ease-standard);
+  }
+
+  .zisso-impl-card:hover {
+    border-color: var(--zisso-color-border-strong);
+    box-shadow: var(--zisso-shadow-md);
+  }
+
+  .zisso-impl-card__media {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: var(--zisso-color-surface-subtle);
+    border-bottom: 1px solid var(--zisso-color-border);
+  }
+
+  .zisso-impl-card__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 22%;
+  }
+
+  .zisso-impl-card__content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--zisso-space-4);
+    padding: var(--zisso-space-6);
   }
 
   .zisso-impl-card__badges {

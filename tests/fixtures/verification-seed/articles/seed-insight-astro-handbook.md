@@ -19,6 +19,10 @@ publishedAt: "2026-12-02T00:00:00.000Z"
 updatedAt: "2026-12-05T00:00:00.000Z"
 reviewedAt: "2026-12-05T00:00:00.000Z"
 featured: true
+cover: "/seed-media/story-92-developer.jpg"
+coverAlt: "明るいオフィスで開発者が公開ハンドブックとWeb構成を議論する様子（検証用シードプレースホルダー写真）"
+imageCredit: "ZissoAI Verification Seed Placeholder (Synthetic)"
+imageLicense: "Internal Verification Fixture Only"
 language: ja
 translationKey: seed-insight-astro-handbook
 projectIds: []

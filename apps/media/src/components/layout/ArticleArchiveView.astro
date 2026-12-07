@@ -83,22 +83,44 @@ const countLabel =
 
   {articles.length > 0 ? (
     <>
-      <div class="zisso-card-grid zisso-card-grid--3">
-        {articles.map((article) => (
+      <div class="zisso-archive-stack">
+        {currentPage === 1 && articles.length >= 2 && articles[0] && (
           <ArticleCard
-            title={article.data.title}
-            description={article.data.description}
-            href={article.href}
-            categoryLabel={getContentTypeLabelJa(article.data.type)}
-            publishedAtLabel={formatJapaneseDate(article.data.publishedAt)}
-            readingTimeMinutes={article.readingTimeMinutes}
+            title={articles[0].data.title}
+            description={articles[0].data.description}
+            href={articles[0].href}
+            categoryLabel={getContentTypeLabelJa(articles[0].data.type)}
+            publishedAtLabel={formatJapaneseDate(articles[0].data.publishedAt)}
+            readingTimeMinutes={articles[0].readingTimeMinutes}
             implementationLevelLabel={getImplementationLevelLabelJa(
-              article.data.implementationLevel,
+              articles[0].data.implementationLevel,
             )}
-            coverSrc={article.data.cover}
-            coverAlt={article.data.coverAlt}
+            coverSrc={articles[0].data.cover}
+            coverAlt={articles[0].data.coverAlt}
+            variant="featured"
+            eager={true}
           />
-        ))}
+        )}
+
+        <div class="zisso-card-grid zisso-card-grid--3">
+          {(currentPage === 1 && articles.length >= 2 ? articles.slice(1) : articles).map(
+            (article) => (
+              <ArticleCard
+                title={article.data.title}
+                description={article.data.description}
+                href={article.href}
+                categoryLabel={getContentTypeLabelJa(article.data.type)}
+                publishedAtLabel={formatJapaneseDate(article.data.publishedAt)}
+                readingTimeMinutes={article.readingTimeMinutes}
+                implementationLevelLabel={getImplementationLevelLabelJa(
+                  article.data.implementationLevel,
+                )}
+                coverSrc={article.data.cover}
+                coverAlt={article.data.coverAlt}
+              />
+            ),
+          )}
+        </div>
       </div>
 
       <Pagination
@@ -114,6 +136,12 @@ const countLabel =
 </div>
 
 <style>
+  .zisso-archive-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-6);
+  }
+
   .zisso-archive-nav {
     margin-top: var(--zisso-space-6);
     display: flex;

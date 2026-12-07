@@ -20,6 +20,10 @@ publishedAt: "2026-12-03T00:00:00.000Z"
 updatedAt: "2026-12-05T00:00:00.000Z"
 reviewedAt: "2026-12-05T00:00:00.000Z"
 featured: true
+cover: "/seed-media/story-95-dev-comparison.jpg"
+coverAlt: "スタジオテーブルでエンジニアがセキュリティ境界とローカルAI構成を検証する様子（検証用シードプレースホルダー写真）"
+imageCredit: "ZissoAI Verification Seed Placeholder (Synthetic)"
+imageLicense: "Internal Verification Fixture Only"
 language: ja
 translationKey: seed-research-local-ai-security
 projectIds:

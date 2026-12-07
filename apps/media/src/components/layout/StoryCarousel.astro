@@ -1,0 +1,146 @@
+---
+import ArticleCard from '@zissoai/ui/ArticleCard.astro';
+import { formatJapaneseDate } from '@zissoai/shared-utils';
+import {
+  getContentTypeLabelJa,
+  getImplementationLevelLabelJa,
+  type MediaArticle,
+} from '../../lib/content';
+
+interface Props {
+  readonly articles: readonly MediaArticle[];
+  readonly ariaLabel: string;
+  readonly cardVariant?: 'immersive' | 'default';
+}
+
+const { articles, ariaLabel, cardVariant = 'immersive' } = Astro.props;
+---
+
+<div class="zisso-carousel">
+  <div class="zisso-carousel__hint-row">
+    <span class="zisso-carousel__count">{articles.length}本のストーリー</span>
+    <span class="zisso-carousel__hint" aria-hidden="true">
+      横にスクロール / スワイプして閲覧 →
+    </span>
+  </div>
+
+  <div class="zisso-carousel__viewport">
+    <div class="zisso-carousel__track" role="region" aria-label={ariaLabel} tabindex="0">
+      {articles.map((article, idx) => (
+        <div class="zisso-carousel__slide">
+          <ArticleCard
+            title={article.data.title}
+            description={article.data.description}
+            href={article.href}
+            categoryLabel={getContentTypeLabelJa(article.data.type)}
+            publishedAtLabel={formatJapaneseDate(article.data.publishedAt)}
+            readingTimeMinutes={article.readingTimeMinutes}
+            implementationLevelLabel={getImplementationLevelLabelJa(
+              article.data.implementationLevel,
+            )}
+            coverSrc={article.data.cover}
+            coverAlt={article.data.coverAlt}
+            variant={cardVariant}
+            eager={idx < 2}
+          />
+        </div>
+      ))}
+    </div>
+  </div>
+</div>
+
+<style>
+  .zisso-carousel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zisso-space-3);
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .zisso-carousel__hint-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--zisso-space-2);
+    font-size: var(--zisso-text-xs);
+    color: var(--zisso-color-muted);
+  }
+
+  .zisso-carousel__count {
+    font-weight: var(--zisso-weight-semibold);
+    color: var(--zisso-color-ink-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .zisso-carousel__hint {
+    letter-spacing: 0.02em;
+  }
+
+  .zisso-carousel__viewport {
+    position: relative;
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  .zisso-carousel__track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: clamp(276px, 80vw, 356px);
+    gap: var(--zisso-space-5);
+    overflow-x: auto;
+    overflow-y: visible;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 2px;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    padding-block: 4px var(--zisso-space-4);
+    padding-inline: 2px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--zisso-color-border-strong) transparent;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .zisso-carousel__track {
+      scroll-behavior: smooth;
+    }
+  }
+
+  .zisso-carousel__track:focus-visible {
+    outline: var(--zisso-focus-ring-width) solid var(--zisso-color-focus);
+    outline-offset: 2px;
+    border-radius: var(--zisso-radius-lg);
+  }
+
+  .zisso-carousel__track::-webkit-scrollbar {
+    height: 8px;
+  }
+
+  .zisso-carousel__track::-webkit-scrollbar-track {
+    background: var(--zisso-color-surface-subtle);
+    border-radius: var(--zisso-radius-pill);
+  }
+
+  .zisso-carousel__track::-webkit-scrollbar-thumb {
+    background: var(--zisso-color-border-strong);
+    border-radius: var(--zisso-radius-pill);
+  }
+
+  .zisso-carousel__track::-webkit-scrollbar-thumb:hover {
+    background: var(--zisso-color-muted);
+  }
+
+  .zisso-carousel__slide {
+    scroll-snap-align: start;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  @media (min-width: 1024px) {
+    .zisso-carousel__track {
+      grid-auto-columns: clamp(320px, 28vw, 372px);
+    }
+  }
+</style>

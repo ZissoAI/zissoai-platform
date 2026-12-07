@@ -14,29 +14,59 @@ const {
   implementationLevelLabel,
   coverSrc,
   coverAlt,
+  variant = 'default',
+  eager = false,
 } = Astro.props;
+
+const isImmersive = variant === 'immersive' && Boolean(coverSrc);
+const isFeatured = variant === 'featured';
 ---
 
-<article class="zisso-article-card">
+<article
+  class:list={[
+    'zisso-article-card',
+    {
+      'zisso-article-card--featured': isFeatured,
+      'zisso-article-card--immersive': isImmersive,
+      'zisso-article-card--has-cover': Boolean(coverSrc),
+    },
+  ]}
+>
   {coverSrc && (
     <div class="zisso-article-card__media">
       <img
         src={coverSrc}
         alt={coverAlt ?? ''}
         width="1200"
-        height="675"
-        loading="lazy"
+        height="750"
+        loading={eager ? 'eager' : 'lazy'}
         decoding="async"
         class="zisso-article-card__img"
       />
+      {isImmersive && <div class="zisso-article-card__scrim" aria-hidden="true" />}
+      <div class="zisso-article-card__media-badges" aria-hidden="true">
+        <span class="zisso-article-card__photo-pill">{categoryLabel}</span>
+        {implementationLevelLabel && (
+          <span class="zisso-article-card__photo-pill zisso-article-card__photo-pill--subtle">
+            {implementationLevelLabel}
+          </span>
+        )}
+      </div>
     </div>
   )}
 
   <div class="zisso-article-card__body">
-    <div class="zisso-article-card__badges">
-      <StatusBadge label={categoryLabel} tone="primary" />
-      {implementationLevelLabel && <StatusBadge label={implementationLevelLabel} tone="accent" />}
-    </div>
+    {!coverSrc && (
+      <div class="zisso-article-card__badges">
+        <StatusBadge label={categoryLabel} tone="primary" />
+        {implementationLevelLabel && <StatusBadge label={implementationLevelLabel} tone="accent" />}
+      </div>
+    )}
+
+    <span class="sr-only">
+      {categoryLabel}
+      {implementationLevelLabel ? ` / ${implementationLevelLabel}` : ''}
+    </span>
 
     <h3 class="zisso-article-card__title">
       <a href={href} class="zisso-article-card__link">
@@ -52,6 +82,9 @@ const {
         ·
       </span>
       <span class="zisso-article-card__reading-time">約{readingTimeMinutes}分</span>
+      <span class="zisso-article-card__cta" aria-hidden="true">
+        読む →
+      </span>
     </div>
   </div>
 </article>
@@ -69,17 +102,19 @@ const {
     overflow: hidden;
     transition:
       border-color var(--zisso-duration-fast) var(--zisso-ease-standard),
-      box-shadow var(--zisso-duration-fast) var(--zisso-ease-standard);
+      box-shadow var(--zisso-duration-base) var(--zisso-ease-standard),
+      transform var(--zisso-duration-base) var(--zisso-ease-standard);
   }
 
   .zisso-article-card:hover {
     border-color: var(--zisso-color-border-strong);
-    box-shadow: var(--zisso-shadow-sm);
+    box-shadow: var(--zisso-shadow-md);
   }
 
   .zisso-article-card__media {
+    position: relative;
     width: 100%;
-    aspect-ratio: 16 / 9;
+    aspect-ratio: 16 / 10;
     background: var(--zisso-color-surface-subtle);
     border-bottom: 1px solid var(--zisso-color-border);
     overflow: hidden;
@@ -90,6 +125,51 @@ const {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: center 22%;
+    transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .zisso-article-card:hover,
+    .zisso-article-card:focus-within {
+      transform: translateY(-3px);
+    }
+
+    .zisso-article-card:hover .zisso-article-card__img,
+    .zisso-article-card:focus-within .zisso-article-card__img {
+      transform: scale(1.045);
+    }
+  }
+
+  .zisso-article-card__media-badges {
+    position: absolute;
+    top: var(--zisso-space-3);
+    left: var(--zisso-space-3);
+    right: var(--zisso-space-3);
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--zisso-space-2);
+    pointer-events: none;
+  }
+
+  .zisso-article-card__photo-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.625rem;
+    border-radius: var(--zisso-radius-pill);
+    background: rgba(15, 23, 42, 0.88);
+    color: #ffffff;
+    font-size: 0.72rem;
+    font-weight: var(--zisso-weight-semibold);
+    letter-spacing: 0.02em;
+    line-height: 1.25;
+    backdrop-filter: blur(8px);
+  }
+
+  .zisso-article-card__photo-pill--subtle {
+    background: rgba(15, 23, 42, 0.76);
+    color: #e2e8f0;
   }
 
   .zisso-article-card__body {
@@ -111,9 +191,9 @@ const {
   .zisso-article-card__title {
     margin: 0;
     font-size: var(--zisso-text-lg);
-    font-weight: var(--zisso-weight-semibold);
-    line-height: var(--zisso-leading-snug);
-    letter-spacing: -0.01em;
+    font-weight: var(--zisso-weight-bold);
+    line-height: 1.42;
+    letter-spacing: -0.015em;
     overflow-wrap: anywhere;
     line-break: strict;
   }
@@ -128,6 +208,7 @@ const {
     content: '';
     position: absolute;
     inset: 0;
+    z-index: 3;
   }
 
   .zisso-article-card:hover .zisso-article-card__link,
@@ -144,7 +225,7 @@ const {
   .zisso-article-card__desc {
     margin: 0;
     font-size: var(--zisso-text-sm);
-    color: var(--zisso-color-muted);
+    color: var(--zisso-color-ink-secondary);
     line-height: var(--zisso-leading-normal);
     overflow-wrap: anywhere;
     display: -webkit-box;
@@ -168,5 +249,121 @@ const {
 
   .zisso-article-card__sep {
     color: var(--zisso-color-border-strong);
+  }
+
+  .zisso-article-card__cta {
+    margin-left: auto;
+    font-weight: var(--zisso-weight-semibold);
+    color: var(--zisso-color-primary-text);
+    transition: transform var(--zisso-duration-fast) var(--zisso-ease-standard);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .zisso-article-card:hover .zisso-article-card__cta {
+      transform: translateX(3px);
+    }
+  }
+
+  /* Featured magazine split card (Cybozu Shiki / Mercan lead rhythm) */
+  @media (min-width: 768px) {
+    .zisso-article-card--featured {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      align-items: stretch;
+    }
+
+    .zisso-article-card--featured .zisso-article-card__media {
+      height: 100%;
+      aspect-ratio: auto;
+      min-height: 21rem;
+      border-bottom: 0;
+      border-right: 1px solid var(--zisso-color-border);
+    }
+
+    .zisso-article-card--featured .zisso-article-card__body {
+      padding: clamp(1.5rem, 3vw, 2.25rem);
+      gap: var(--zisso-space-4);
+    }
+
+    .zisso-article-card--featured .zisso-article-card__title {
+      font-size: clamp(1.3rem, 2.2vw, 1.65rem);
+      line-height: 1.38;
+    }
+
+    .zisso-article-card--featured .zisso-article-card__desc {
+      font-size: var(--zisso-text-base);
+      -webkit-line-clamp: 4;
+    }
+  }
+
+  /* Immersive full-bleed photo card (Red Bull × Mercan story rail) */
+  .zisso-article-card--immersive {
+    min-height: 24.5rem;
+    border-color: rgba(15, 23, 42, 0.16);
+    background: #0f172a;
+    justify-content: flex-end;
+  }
+
+  .zisso-article-card--immersive .zisso-article-card__media {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    aspect-ratio: auto;
+    border-bottom: 0;
+  }
+
+  .zisso-article-card__scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(
+      180deg,
+      rgba(15, 23, 42, 0.18) 0%,
+      rgba(15, 23, 42, 0.28) 38%,
+      rgba(15, 23, 42, 0.88) 74%,
+      rgba(15, 23, 42, 0.96) 100%
+    );
+  }
+
+  .zisso-article-card--immersive .zisso-article-card__body {
+    position: relative;
+    z-index: 2;
+    flex: 0 0 auto;
+    padding: var(--zisso-space-5);
+    gap: var(--zisso-space-2);
+  }
+
+  .zisso-article-card--immersive .zisso-article-card__title {
+    font-size: clamp(1.05rem, 1.8vw, 1.2rem);
+    line-height: 1.42;
+  }
+
+  .zisso-article-card--immersive .zisso-article-card__link {
+    color: #ffffff;
+  }
+
+  .zisso-article-card--immersive:hover .zisso-article-card__link,
+  .zisso-article-card--immersive .zisso-article-card__link:hover {
+    color: #93c5fd;
+  }
+
+  .zisso-article-card--immersive .zisso-article-card__desc {
+    color: #e2e8f0;
+    -webkit-line-clamp: 2;
+  }
+
+  .zisso-article-card--immersive .zisso-article-card__meta {
+    margin-top: var(--zisso-space-2);
+    padding-top: var(--zisso-space-3);
+    border-top-color: rgba(255, 255, 255, 0.2);
+    color: #cbd5e1;
+  }
+
+  .zisso-article-card--immersive .zisso-article-card__sep {
+    color: rgba(255, 255, 255, 0.4);
+  }
+
+  .zisso-article-card--immersive .zisso-article-card__cta {
+    color: #ffffff;
   }
 </style>
