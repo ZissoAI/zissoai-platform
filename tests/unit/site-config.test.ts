@@ -68,7 +68,7 @@ describe('@zissoai/site-config contracts', () => {
   it('enforces honest governance defaults: zero unverified social links and analytics disabled', () => {
     expect(SITE_CONFIG.brandName).toBe('ZissoAI');
     expect(SITE_CONFIG.defaultLocale).toBe('ja');
-    expect(SITE_CONFIG.domains.ownershipVerified).toBe(false);
+    expect(SITE_CONFIG.domains.ownershipVerified).toBe(true);
     expect(SITE_CONFIG.brandMessages.status).toBe('provisional');
 
     // Verified official GitHub repository & social links only (zero unverified SNS links)

@@ -101,11 +101,11 @@ export function resolveHandbookUrl(path = '/'): string {
 
 export const SITE_CONFIG: SiteConfig = {
   brandName: 'ZissoAI',
-  provisionalNoticeJa: 'ブランドコピー・ドメイン・各種方針は承認前の暫定設定を含みます。',
+  provisionalNoticeJa: 'ブランドコピーおよび各種方針の一部は承認前の暫定設定を含みます。',
   domains: {
     media: DEFAULT_MEDIA_ORIGIN,
     handbook: DEFAULT_HANDBOOK_ORIGIN,
-    ownershipVerified: false,
+    ownershipVerified: true,
   },
   defaultLocale: 'ja',
   supportedLocales: ['ja', 'en'],
