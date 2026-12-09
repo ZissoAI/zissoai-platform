@@ -94,10 +94,15 @@ Cloudflare Dashboard の **Compute (Workers) → Workers & Pages → Create → 
 | **Git repository** | `ZissoAI/zissoai-platform` (`main`) | `ZissoAI/zissoai-platform` (`main`) |
 | **Root directory** | `/`（空欄＝モノレポルート） | `/`（空欄＝モノレポルート） |
 | **Build command** | `pnpm build:media` | `pnpm build:handbook` |
-| **Deploy command（本番ブランチ）** | `npx wrangler deploy --config apps/media/wrangler.jsonc` | `npx wrangler deploy --config apps/handbook/wrangler.jsonc` |
-| **Non-production branch deploy command（PR プレビュー）** | `npx wrangler versions upload --config apps/media/wrangler.jsonc` | `npx wrangler versions upload --config apps/handbook/wrangler.jsonc` |
+| **Deploy command（`Production` タブ）** | `npx wrangler deploy --config apps/media/wrangler.jsonc` | `npx wrangler deploy --config apps/handbook/wrangler.jsonc` |
+| **Preview command（`Previews Base` タブ）** | `npx wrangler preview --config apps/media/wrangler.jsonc` | `npx wrangler preview --config apps/handbook/wrangler.jsonc` |
 | **Watch paths（任意・無駄な再ビルド削減）** | `apps/media/*`, `packages/*`, `scripts/*`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml` | `apps/handbook/*`, `packages/*`, `scripts/*`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml` |
-| **Preview URLs** | `wrangler.jsonc` で `"preview_urls": true` 有効化済み | `wrangler.jsonc` で `"preview_urls": true` 有効化済み |
+| **Preview URLs / Previews ブロック** | `wrangler.jsonc` で `"preview_urls": true` と `"previews": {}` を有効化済み | `wrangler.jsonc` で `"preview_urls": true` と `"previews": {}` を有効化済み |
+
+> **Cloudflare Workers Previews 運用の注意点（実運用検証済み）**:
+> - `npx wrangler preview`（Wrangler 4.x）は `wrangler.jsonc` 内の `"previews": {}` ブロック（空オブジェクト可）を必須とします。
+> - `Settings → Builds → Previews Base` の変更は **変更後に新しく作成されたブランチの Preview にのみ継承** され、既存ブランチの Preview には自動反映されません。既存ブランチのコマンドを更新したい場合は、該当 Preview を一度削除するか個別設定を変更してください。
+> - **トラッカーゼロ・CSP 違反ゼロ維持のための RUM 停止**: Cloudflare ゾーン側で `static.cloudflareinsights.com/beacon.min.js`（Real User Monitoring）が自動注入される場合は、対象ドメインの **Rules → Configuration Rules**（`All incoming requests`）で **Disable Real User Monitoring (RUM)** を有効化してデプロイします。
 
 #### プレビュー先行公開（カスタムドメイン未接続時）の進め方
 
