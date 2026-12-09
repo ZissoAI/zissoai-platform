@@ -2,13 +2,13 @@
 title: Handbook-firstとは
 description: 知識を文書化し、Git差分で追跡し、人間とAIエージェントが共通の正本を参照するHandbook-firstの運用原則。
 docId: getting-started/handbook-first
-draft: true
+draft: false
 status: proposed
-publicApproved: false
+publicApproved: true
 owner: editorial
 documentType: principle
 reviewIntervalDays: 180
-reviewedAt: null
+reviewedAt: "2026-12-09"
 relatedArticles:
   - handbook-first-ai-era
 relatedDocuments:
@@ -42,5 +42,5 @@ ZissoAI の公開可能な方針、技術標準、編集基準、AIエージェ�
 
 ## 文書の状態
 
-- ステータス：`proposed`（未公開・人間オーナー承認待ち / `draft: true`）
-- レビュー情報：最終内容レビュー未実施（`reviewedAt: null`）
+- ステータス：`proposed`（公開承認済み提案案 / `publicApproved: true`）
+- 最終内容レビュー日：`2026-12-09`

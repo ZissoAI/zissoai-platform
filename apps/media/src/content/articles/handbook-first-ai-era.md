@@ -1,7 +1,7 @@
 ---
 id: handbook-first-ai-era
 title: "Handbook-firstとAI時代の組織運営：人間とAIが同じ知識基盤を参照する設計"
-description: "暗黙知をチャットや口頭に閉じ込めず、Git管理されたLiving Documentationとして整備するHandbook-firstの思想とAIエージェント時代の意義を整理した下書き。"
+description: "暗黙知をチャットや口頭に閉じ込めず、Git管理されたLiving Documentationとして整備するHandbook-firstの思想とAIエージェント時代の意義を解説。"
 slug: handbook-first-ai-era
 type: insight
 topics:
@@ -15,28 +15,30 @@ fields:
 implementationLevel: society
 authors:
   - zissoai-editorial
-status: draft
-publishedAt: null
-updatedAt: null
-reviewedAt: null
+status: published
+publishedAt: "2026-12-09T00:00:00.000Z"
+updatedAt: "2026-12-09T00:00:00.000Z"
+reviewedAt: "2026-12-09T00:00:00.000Z"
 featured: false
+cover: "/images/articles/handbook-first-ai-era/cover.jpg"
+coverAlt: "柔らかな窓光の差し込む部屋で、付箋が整理されたボードを見ながら2人のメンバーが丁寧に振り返りと文書整理を行う様子"
+imageCredit: "ZissoAI Editorial（AI生成イメージ）"
+imageLicense: "CC BY 4.0"
 language: ja
 translationKey: handbook-first-ai-era
 projectIds: []
 handbookRefs:
   - getting-started/handbook-first
+  - getting-started/contributing
 sources: []
 aiAssistance:
   used: true
-  description: "Handbook-firstの運用設計に基づきAIが初稿を作成。公開前に編集者レビューおよび実運用知見の追記を行う。"
-reviewStatus: unreviewed
+  description: "Handbook-firstの運用設計に基づきAIが初稿を作成し、人間オーナーが内容・表現を確認して公開承認しました。"
+reviewStatus: approved
 evidenceLevel: opinion
 correctionHistory: []
 dataClassification: public
 ---
-
-> [!NOTE]
-> **下書き（Draft）**: 本記事は運用思想の初稿です。実運用で得られた改善点を確認したうえで公開判断を行います。
 
 ## なぜAI時代ほど「文書化」が重要になるのか
 

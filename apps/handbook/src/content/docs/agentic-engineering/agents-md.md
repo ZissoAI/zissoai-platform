@@ -2,13 +2,13 @@
 title: AGENTS.md 運用ガイドライン
 description: リポジトリ内のAIエージェント向け共通指示書（AGENTS.md）の設計原則と保守ルール。
 docId: agentic-engineering/agents-md
-draft: true
+draft: false
 status: proposed
-publicApproved: false
+publicApproved: true
 owner: engineering
 documentType: guideline
 reviewIntervalDays: 90
-reviewedAt: null
+reviewedAt: "2026-12-09"
 relatedArticles:
   - harness-engineering
 relatedDocuments:
@@ -35,5 +35,5 @@ dataClassification: public
 
 ## 文書の状態
 
-- ステータス：`proposed`（未公開・人間オーナー承認待ち / `draft: true`）
-- レビュー情報：推奨周期90日 / 最終内容レビュー未実施（`reviewedAt: null`）
+- ステータス：`proposed`（公開承認済み提案案 / `publicApproved: true`）
+- 最終内容レビュー日：`2026-12-09`

@@ -2,13 +2,13 @@
 title: AI実装の原則（AI Implementation Principles）
 description: ZissoAI独自のAI実装方法論における基本原則、適性判断、人間とAIの役割分担、検証基準。
 docId: ai-implementation/principles
-draft: true
+draft: false
 status: proposed
-publicApproved: false
+publicApproved: true
 owner: engineering
 documentType: principle
 reviewIntervalDays: 180
-reviewedAt: null
+reviewedAt: "2026-12-09"
 relatedArticles:
   - ai-implementation-overview
 relatedDocuments:
@@ -41,5 +41,5 @@ dataClassification: public
 
 ## 文書の状態
 
-- ステータス：`proposed`（未公開・人間オーナー承認待ち / `draft: true`）
-- レビュー情報：最終内容レビュー未実施（`reviewedAt: null`）
+- ステータス：`proposed`（公開承認済み提案案 / `publicApproved: true`）
+- 最終内容レビュー日：`2026-12-09`

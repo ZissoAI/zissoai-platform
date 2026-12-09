@@ -1,7 +1,7 @@
 ---
 id: ai-implementation-overview
 title: "AI実装とは何か：モデル選定から現場運用・検証までの全体像"
-description: "単発のプロンプト試行にとどまらず、課題発見・人間とAIの役割分担・セキュリティ・品質検証までを含めたAI実装の考え方を整理した下書き。"
+description: "単発のプロンプト試行にとどまらず、課題発見・人間とAIの役割分担・セキュリティ・品質検証までを含めたAI実装の考え方を整理した解説記事。"
 slug: ai-implementation-overview
 type: insight
 topics:
@@ -15,11 +15,15 @@ fields:
 implementationLevel: society
 authors:
   - zissoai-editorial
-status: draft
-publishedAt: null
-updatedAt: null
-reviewedAt: null
+status: published
+publishedAt: "2026-12-09T00:00:00.000Z"
+updatedAt: "2026-12-09T00:00:00.000Z"
+reviewedAt: "2026-12-09T00:00:00.000Z"
 featured: false
+cover: "/images/articles/ai-implementation-overview/cover.jpg"
+coverAlt: "木製テーブルにワイヤーフレームと付箋、スマートフォンを広げ、3人のメンバーが現場課題の解決策を笑いながらプロトタイピングする様子"
+imageCredit: "ZissoAI Editorial（AI生成イメージ）"
+imageLicense: "CC BY 4.0"
 language: ja
 translationKey: ai-implementation-overview
 projectIds: []
@@ -28,15 +32,15 @@ handbookRefs:
 sources: []
 aiAssistance:
   used: true
-  description: "ZissoAI独自のAI実装原則の整理案をもとにAIが初稿を作成。公開前に人間による精査・実事例との照合が必要。"
-reviewStatus: unreviewed
+  description: "ZissoAI独自のAI実装原則をもとにAIが初稿を作成し、人間オーナーが内容・表現を確認して公開承認しました。"
+reviewStatus: approved
 evidenceLevel: opinion
 correctionHistory: []
 dataClassification: public
 ---
 
 > [!NOTE]
-> **下書き（Draft）**: 本文で示すAI実装フレームワークは外部の公的標準ではなく、ZissoAIの独自提案（暫定案）です。
+> 本文で示すAI実装フレームワークは外部の公的標準ではなく、ZissoAIの実践に基づく独自提案（継続改訂中）です。
 
 ## 「AIを使う」と「AIを実装する」の違い
 

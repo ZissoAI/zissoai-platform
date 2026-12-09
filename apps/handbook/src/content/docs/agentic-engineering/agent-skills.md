@@ -2,13 +2,13 @@
 title: Agent Skills 設計ガイドライン
 description: 反復的な編集・検証・運用手順を再利用可能なAgent Skills（SKILL.md）として構造化するための設計基準。
 docId: agentic-engineering/agent-skills
-draft: true
+draft: false
 status: proposed
-publicApproved: false
+publicApproved: true
 owner: engineering
 documentType: guideline
 reviewIntervalDays: 90
-reviewedAt: null
+reviewedAt: "2026-12-09"
 relatedArticles:
   - harness-engineering
 relatedDocuments:
@@ -35,5 +35,5 @@ Agent Skills は、記事作成、実装事例（Case Study）作成、ハンド
 
 ## 文書の状態
 
-- ステータス：`proposed`（未公開・人間オーナー承認待ち / `draft: true`）
-- レビュー情報：推奨周期90日 / 最終内容レビュー未実施（`reviewedAt: null`）
+- ステータス：`proposed`（公開承認済み提案案 / `publicApproved: true`）
+- 最終内容レビュー日：`2026-12-09`

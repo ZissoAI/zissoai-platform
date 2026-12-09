@@ -1,7 +1,7 @@
 ---
 id: case-workout-timer
 title: "地域スポーツへのAI実装：オフライン対応ワークアウトタイマー（PWA）開発事例"
-description: "品川マリンズのトレーニング現場から生まれた課題を、依存ゼロのHTML/CSS/JSとPWA、Cloudflare Pages、AIコーディング支援によって実装・検証した事例記録（下書き・承認前）。"
+description: "品川マリンズのトレーニング現場から生まれた課題を、依存ゼロのHTML/CSS/JSとPWA、Cloudflare Pages、AIコーディング支援によって実装・検証した一次事例記録。"
 slug: badminton-workout-timer
 type: case-study
 topics:
@@ -15,11 +15,15 @@ fields:
 implementationLevel: society
 authors:
   - zissoai-editorial
-status: draft
-publishedAt: null
-updatedAt: null
-reviewedAt: null
-featured: false
+status: published
+publishedAt: "2026-12-09T00:00:00.000Z"
+updatedAt: "2026-12-09T00:00:00.000Z"
+reviewedAt: "2026-12-09T00:00:00.000Z"
+featured: true
+cover: "/images/articles/badminton-workout-timer/cover.jpg"
+coverAlt: "自然光が差し込む体育館のバドミントンコートで、ベンチに置いたタブレットを囲みながら指導者と選手たちが笑顔で練習メニューを確認する様子"
+imageCredit: "ZissoAI Editorial（AI生成イメージ・品川マリンズ公式ロゴ不使用）"
+imageLicense: "CC BY 4.0"
 language: ja
 translationKey: case-workout-timer
 projectIds:
@@ -39,8 +43,8 @@ sources:
     notes: "README記載の公開URL（本番トラフィックや利用継続率は未計測）"
 aiAssistance:
   used: true
-  description: "本下書きの構成および初稿整理にAIを使用。リポジトリのREADMEで確認できた事実のみを記載し、未確認・未計測項目は明示している。公開前に人間オーナーによる事実・権利確認が必須。"
-reviewStatus: unreviewed
+  description: "本記事の構成整理および初稿作成にAIを補助利用しました。リポジトリの一次資料で確認できた事実のみを記載し、未確認・未計測項目を明示したうえで人間オーナーが最終確認・公開承認しています。"
+reviewStatus: approved
 evidenceLevel: primary-implementation
 methodology: "実リポジトリ（shinagawa-marines-workout）のREADME・モジュール構成・テスト定義に基づく一次実装記録"
 correctionHistory: []
@@ -48,7 +52,7 @@ dataClassification: public
 ---
 
 > [!NOTE]
-> **公開前の編集メモ（Draft）**: 本記事は人間オーナーによる内容・権利確認前の下書き（`status: draft`）です。品川マリンズ公式ロゴやブランド素材（`icons/marines-logo.png` 等）は `NOTICE` によりソースコードの MIT License と権利が分離されているため、本記事にはロゴ画像を一切同梱・掲載していません。また、開発所要時間・AIトークン消費量・現場での定量効果は現時点で **未計測／未確認** として明記しています。
+> **権利・計測方針についての注記**: 品川マリンズ公式ロゴやブランド素材（`icons/marines-logo.png` 等）は `NOTICE` によりソースコードの MIT License と権利が分離されているため、本記事にはロゴ画像を一切同梱・掲載していません（カバー画像は体育館での練習風景をイメージした AI 生成ビジュアルです）。また、開発所要時間・AIトークン消費量・現場での定量効果は現時点で **未計測／未確認** として明記しています。
 
 ## 1. Executive Summary：概要
 

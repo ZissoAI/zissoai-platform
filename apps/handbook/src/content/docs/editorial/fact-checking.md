@@ -2,13 +2,13 @@
 title: ファクトチェック手順（Fact Checking）
 description: 記事およびハンドブック文書の公開前に実施する一次情報照合、数値検証、権利・公開境界チェックの標準手順。
 docId: editorial/fact-checking
-draft: true
+draft: false
 status: proposed
-publicApproved: false
+publicApproved: true
 owner: editorial
 documentType: process
 reviewIntervalDays: 180
-reviewedAt: null
+reviewedAt: "2026-12-09"
 relatedArticles: []
 relatedDocuments:
   - editorial/editorial-policy
@@ -32,5 +32,5 @@ dataClassification: public
 
 ## 文書の状態
 
-- ステータス：`proposed`（未公開・人間オーナー承認待ち / `draft: true`）
-- レビュー情報：最終内容レビュー未実施（`reviewedAt: null`）
+- ステータス：`proposed`（公開承認済み提案案 / `publicApproved: true`）
+- 最終内容レビュー日：`2026-12-09`

@@ -2,13 +2,13 @@
 title: Privacy by Design（プライバシー設計原則）
 description: データ最小化、端末内完結処理（ローカルAI・localStorage）、不要なトラッキング排除に関するプライバシー設計基準。
 docId: security-privacy/privacy-by-design
-draft: true
+draft: false
 status: proposed
-publicApproved: false
+publicApproved: true
 owner: security
 documentType: principle
 reviewIntervalDays: 90
-reviewedAt: null
+reviewedAt: "2026-12-09"
 relatedArticles: []
 relatedDocuments:
   - security-privacy/security-principles
@@ -33,5 +33,5 @@ Privacy by Design とは、製品やサービスの企画・設計段階から�
 
 ## 文書の状態
 
-- ステータス：`proposed`（未公開・人間オーナー承認待ち / `draft: true`）
-- レビュー情報：推奨周期90日 / 最終内容レビュー未実施（`reviewedAt: null`）
+- ステータス：`proposed`（公開承認済み提案案 / `publicApproved: true`）
+- 最終内容レビュー日：`2026-12-09`

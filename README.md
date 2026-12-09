@@ -1,8 +1,8 @@
 # ZissoAI Platform
 
-**ZissoAI** の公式オウンドメディア（`apps/media`）と公開ハンドブック（`apps/handbook`）を一体運用するための pnpm Workspaces Monorepo です。
+**ZissoAI** の公式オウンドメディア（`apps/media` · https://zissoai.com）と公開ハンドブック（`apps/handbook` · https://handbook.zissoai.com）を一体運用するための pnpm Workspaces Monorepo です。
 
-> **暫定設定について**: ドメイン（`zissoai.com` / `handbook.zissoai.com`）、ブランドコピー、各種方針、初期下書きコンテンツは人間オーナーの最終承認前の暫定状態を含みます。本番公開前に [deployment-and-rollback.md](docs/operations/deployment-and-rollback.md) の人間オペレーター向けチェックリストを確認してください。
+> **公開運用と承認境界**: 本番サイト（`zissoai.com` / `handbook.zissoai.com`）は Cloudflare Workers with Static Assets 上で稼働しています。未承認の下書きコンテンツ（`status: draft` / `publicApproved: false`）はビルド時に物理的に除外され、人間オーナーのレビュー・承認を経て公開昇格されます（[deployment-and-rollback.md](docs/operations/deployment-and-rollback.md) / [publication-promotion.md](templates/publication-promotion.md)）。
 
 ## プロジェクト概要
 
@@ -107,3 +107,11 @@ ZISSO_TEST_OVERLAY=1 CONTENT_FIXTURE_OVERLAY_DIR=tests/fixtures/verification-see
 - [architecture.md](docs/architecture/architecture.md) / [implementation-plan.md](docs/architecture/implementation-plan.md) / [information-architecture.md](docs/architecture/information-architecture.md)
 - [design-system.md](docs/architecture/design-system.md) / [security-model.md](docs/architecture/security-model.md) / [acceptance-criteria.md](docs/architecture/acceptance-criteria.md)
 - ADRs: [ADR-0001](docs/decisions/ADR-0001-monorepo-and-independent-builds.md) · [ADR-0002](docs/decisions/ADR-0002-astro-starlight-and-tailwind-v4.md) · [ADR-0003](docs/decisions/ADR-0003-cloudflare-workers-static-assets.md) · [ADR-0004](docs/decisions/ADR-0004-content-manifest-cross-site-linking.md) · [ADR-0005](docs/decisions/ADR-0005-antigravity-skills-over-legacy-workflows.md) · [ADR-0006](docs/decisions/ADR-0006-draft-exclusion-and-publication-boundary.md)
+
+## ライセンス（License）
+
+本リポジトリは、ソースコードと記事・ハンドブック本文で権利区分を明示しています。
+
+- **プラットフォーム・ソースコード**（`apps/*/src/`, `packages/`, `scripts/`, 設定ファイル等）: [MIT License](LICENSE)
+- **公開記事・ハンドブック本文・エディトリアル資料**（`apps/media/src/content/`, `apps/handbook/src/content/docs/`, `docs/`, `templates/`）: **Creative Commons Attribution 4.0 International（CC BY 4.0）** — 出典として `ZissoAI` および該当ページ URL を明記していただければ、引用・共有・翻案が可能です。
+- **除外対象（商標・ロゴ・第三者素材）**: `ZissoAI` の名称・ブランドロゴ、および外部プロジェクトに由来する第三者の商標・ロゴ素材は上記ライセンスの対象外です。

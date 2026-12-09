@@ -1,7 +1,7 @@
 ---
 id: why-astro-and-starlight
 title: "なぜZissoAIはAstroとStarlightを採用するのか"
-description: "Owned MediaにAstro、Open HandbookにAstro Starlightを採用した技術選定の背景、パフォーマンス、公開境界の安全設計、トレードオフを整理した下書き。"
+description: "Owned MediaにAstro、Open HandbookにAstro Starlightを採用した技術選定の背景、静的ファーストのパフォーマンス、公開境界の安全設計、トレードオフを整理した設計記録。"
 slug: why-astro-and-starlight
 type: insight
 topics:
@@ -14,29 +14,34 @@ fields:
 implementationLevel: society
 authors:
   - zissoai-editorial
-status: draft
-publishedAt: null
-updatedAt: null
-reviewedAt: null
-featured: false
+status: published
+publishedAt: "2026-12-09T00:00:00.000Z"
+updatedAt: "2026-12-09T00:00:00.000Z"
+reviewedAt: "2026-12-09T00:00:00.000Z"
+featured: true
+cover: "/images/articles/why-astro-and-starlight/cover.jpg"
+coverAlt: "明るいワークスペースのデスクでノートPCを開き、Webアーキテクチャと設計方針を笑顔で議論する2人のエンジニア"
+imageCredit: "ZissoAI Editorial（AI生成イメージ）"
+imageLicense: "CC BY 4.0"
 language: ja
 translationKey: why-astro-and-starlight
 projectIds: []
 handbookRefs:
   - engineering/technology-selection
   - decisions
-sources: []
+sources:
+  - title: "ZissoAI Platform Public Repository（ADR-0001〜ADR-0006）"
+    url: "https://github.com/ZissoAI/zissoai-platform"
+    verifiedAt: "2026-12-09"
+    notes: "Astro 7 / Starlight 0.43 / Cloudflare Workers Static Assets 構成と自動検証ゲートを確認"
 aiAssistance:
   used: true
-  description: "本プラットフォームのアーキテクチャ設計（ADR-0001〜ADR-0006）に基づきAIが初稿を作成。公開前に実ビルド計測値を追記・確認予定。"
-reviewStatus: unreviewed
+  description: "本プラットフォームのアーキテクチャ設計（ADR-0001〜ADR-0006）とビルド確認結果をもとにAIが初稿を作成し、人間オーナーが最終確認・公開承認しました。"
+reviewStatus: approved
 evidenceLevel: primary-implementation
 correctionHistory: []
 dataClassification: public
 ---
-
-> [!NOTE]
-> **下書き（Draft）**: 本記事は技術選定の設計意図をまとめた下書きです。Core Web Vitals やバンドルサイズなどの実測値は、本番稼働後に確認できた数値のみ追記します。
 
 ## コンテンツ中心のプラットフォームに求められる条件
 
@@ -44,10 +49,14 @@ ZissoAIは、長文の実装事例や技術考察を届ける **Owned Media** �
 
 ## Astro と Starlight を採用した理由
 
-1. **静的生成（Static-First）と最小 JavaScript**: 記事や文書ページに不要なクライアントランタイムを送らず、検索やテーマ切替など必要な箇所にのみ最小限のスクリプトを配置できます。
+1. **静的生成（Static-First）と最小 JavaScript**: React などの重い SPA ランタイムを送らず、HTML と CSS を主役に設計できます。Owned Media では外部トラッカーを一切読み込まず、ホバー時の先読み（Astro prefetch・約 2.4 KB）やテーマ切替など最小限のスクリプトのみを自前オリジンから配信しています。
 2. **型安全な Content Collections**: Zod スキーマによって、記事のカテゴリー・トピック・出典・公開ステータスをビルド前に機械検証できます。
 3. **Starlight の標準ドキュメント機能**: サイドバー、目次、Pagefind による静的全文検索、ダークモード、多言語拡張の基盤を独自実装なしで維持できます。
 4. **Monorepo による独立ビルドと共通パッケージ共有**: デザイントークン、UI コンポーネント、コンテンツスキーマを共有しつつ、Media と Handbook を独立した静的サイトとして安全にビルド・配信できます。
+
+## 計測方針と透明性
+
+ローカル本番ビルドのラボ環境（Lighthouse モバイルシミュレーション）では高いパフォーマンスとアクセシビリティを確認していますが、ZissoAI ではプライバシー優先のトラッカーゼロ方針を採用しているため、実ユーザー端末からの継続的なフィールド計測（RUM）はあえて収集していません。
 
 ## トレードオフと見直し条件
 

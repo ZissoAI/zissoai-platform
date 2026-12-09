@@ -16,9 +16,13 @@ authors:
   - zissoai-editorial
 status: published
 publishedAt: "2026-12-07T00:00:00.000Z"
-updatedAt: "2026-12-07T00:00:00.000Z"
-reviewedAt: "2026-12-07T00:00:00.000Z"
+updatedAt: "2026-12-09T00:00:00.000Z"
+reviewedAt: "2026-12-09T00:00:00.000Z"
 featured: true
+cover: "/images/articles/what-is-zissoai/cover.jpg"
+coverAlt: "柔らかな陽光が差し込むスタジオで、世代や立場を超えたメンバーたちが木製テーブルを囲み、笑顔で現場の課題とAI実装のアイデアを語り合う様子"
+imageCredit: "ZissoAI Editorial（AI生成イメージ）"
+imageLicense: "CC BY 4.0"
 language: ja
 translationKey: what-is-zissoai
 projectIds: []

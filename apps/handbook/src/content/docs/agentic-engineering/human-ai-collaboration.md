@@ -2,13 +2,13 @@
 title: Human-AI Collaboration（人間とAIの協働）
 description: 設計・実装・編集・公開判断における人間とAIエージェントの責任分担とHuman-in-the-loopの運用基準。
 docId: agentic-engineering/human-ai-collaboration
-draft: true
+draft: false
 status: proposed
-publicApproved: false
+publicApproved: true
 owner: engineering
 documentType: guideline
 reviewIntervalDays: 90
-reviewedAt: null
+reviewedAt: "2026-12-09"
 relatedArticles:
   - harness-engineering
 relatedDocuments:
@@ -38,5 +38,5 @@ ZissoAI では、AIエージェントを自律的な意思決定者ではなく�
 
 ## 文書の状態
 
-- ステータス：`proposed`（未公開・人間オーナー承認待ち / `draft: true`）
-- レビュー情報：推奨周期90日 / 最終内容レビュー未実施（`reviewedAt: null`）
+- ステータス：`proposed`（公開承認済み提案案 / `publicApproved: true`）
+- 最終内容レビュー日：`2026-12-09`

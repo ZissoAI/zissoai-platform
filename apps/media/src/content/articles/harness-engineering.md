@@ -1,7 +1,7 @@
 ---
 id: harness-engineering
 title: "Harness Engineeringとは何か：AIエージェントを安全かつ再現可能に動かす仕組みづくり"
-description: "プロンプトの工夫だけに頼らず、AGENTS.md、Skills、型検証、公開境界チェック、自動テストによってAIエージェントの品質と安全性を担保する考え方を解説する下書き。"
+description: "プロンプトの工夫だけに頼らず、AGENTS.md、Skills、型検証、公開境界チェック、自動テストによってAIエージェントの品質と安全性を担保する考え方を解説。"
 slug: harness-engineering
 type: insight
 topics:
@@ -15,11 +15,15 @@ fields:
 implementationLevel: society
 authors:
   - zissoai-editorial
-status: draft
-publishedAt: null
-updatedAt: null
-reviewedAt: null
+status: published
+publishedAt: "2026-12-09T00:00:00.000Z"
+updatedAt: "2026-12-09T00:00:00.000Z"
+reviewedAt: "2026-12-09T00:00:00.000Z"
 featured: false
+cover: "/images/articles/harness-engineering/cover.jpg"
+coverAlt: "木製テーブルでノートとノートPCを広げ、チェックリストと検証フローを笑顔で突き合わせる2人のエンジニア"
+imageCredit: "ZissoAI Editorial（AI生成イメージ）"
+imageLicense: "CC BY 4.0"
 language: ja
 translationKey: harness-engineering
 projectIds: []
@@ -30,15 +34,12 @@ handbookRefs:
 sources: []
 aiAssistance:
   used: true
-  description: "本リポジトリのAgentic Engineering設計方針をもとにAIが初稿を作成。公開前に人間エンジニアによる検証と改訂を実施する。"
-reviewStatus: unreviewed
+  description: "本リポジトリのAgentic Engineering設計方針をもとにAIが初稿を作成し、人間オーナーが内容・表現を確認して公開承認しました。"
+reviewStatus: approved
 evidenceLevel: opinion
 correctionHistory: []
 dataClassification: public
 ---
-
-> [!NOTE]
-> **下書き（Draft）**: 本記事は Harness Engineering の概念整理ドラフトです。実開発での検証結果を確認したうえで改訂・公開します。
 
 ## プロンプトだけでは再現性は保てない
 
