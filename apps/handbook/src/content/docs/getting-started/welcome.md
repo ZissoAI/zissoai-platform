@@ -2,13 +2,13 @@
 title: Welcome to ZissoAI Handbook
 description: ZissoAI Handbookの目的、役割、およびオウンドメディアとの使い分けを案内する入門ガイド。
 docId: getting-started/welcome
-draft: true
+draft: false
 status: proposed
-publicApproved: false
+publicApproved: true
 owner: editorial
 documentType: overview
 reviewIntervalDays: 180
-reviewedAt: null
+reviewedAt: "2026-12-09"
 relatedArticles:
   - what-is-zissoai
 relatedDocuments:
@@ -38,5 +38,5 @@ ZissoAI Handbook は、「私たちが何を作るかだけでなく、なぜ、
 
 ## 文書の状態
 
-- ステータス：`proposed`（未公開・人間オーナー承認待ち / `draft: true`）
-- レビュー情報：最終内容レビュー未実施（`reviewedAt: null`）
+- ステータス：`proposed`（公開承認済み提案案 / `publicApproved: true`）
+- 最終内容レビュー日：`2026-12-09`

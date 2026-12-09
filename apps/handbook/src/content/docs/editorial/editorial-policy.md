@@ -2,13 +2,13 @@
 title: 編集方針（Editorial Policy）
 description: ZissoAI Owned Mediaにおける正確性、一次情報重視、AI利用開示、訂正ポリシーの基本原則。
 docId: editorial/editorial-policy
-draft: true
+draft: false
 status: proposed
-publicApproved: false
+publicApproved: true
 owner: editorial
 documentType: principle
 reviewIntervalDays: 180
-reviewedAt: null
+reviewedAt: "2026-12-09"
 relatedArticles: []
 relatedDocuments:
   - editorial/case-study-guidelines
@@ -32,5 +32,5 @@ ZissoAI Owned Media は、誇張や扇動を避け、一次情報・実実装・
 
 ## 文書の状態
 
-- ステータス：`proposed`（未公開・人間オーナー承認待ち / `draft: true`）
-- レビュー情報：最終内容レビュー未実施（`reviewedAt: null`）
+- ステータス：`proposed`（公開承認済み提案案 / `publicApproved: true`）
+- 最終内容レビュー日：`2026-12-09`

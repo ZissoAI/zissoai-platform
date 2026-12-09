@@ -14,6 +14,7 @@ relatedArticles:
 relatedDocuments:
   - company/vision
   - company/values
+  - ai-implementation/principles
 relatedProjects: []
 dataClassification: public
 ---

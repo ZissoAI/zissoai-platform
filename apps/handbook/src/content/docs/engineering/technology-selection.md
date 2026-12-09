@@ -2,13 +2,13 @@
 title: 技術選定基準（Technology Selection）
 description: フレームワーク・ライブラリ・ホスティング基盤を選定する際の評価軸とADR記録ルール。
 docId: engineering/technology-selection
-draft: true
+draft: false
 status: proposed
-publicApproved: false
+publicApproved: true
 owner: engineering
 documentType: guideline
 reviewIntervalDays: 180
-reviewedAt: null
+reviewedAt: "2026-12-09"
 relatedArticles:
   - why-astro-and-starlight
 relatedDocuments:
@@ -35,5 +35,5 @@ dataClassification: public
 
 ## 文書の状態
 
-- ステータス：`proposed`（未公開・人間オーナー承認待ち / `draft: true`）
-- レビュー情報：最終内容レビュー未実施（`reviewedAt: null`）
+- ステータス：`proposed`（公開承認済み提案案 / `publicApproved: true`）
+- 最終内容レビュー日：`2026-12-09`

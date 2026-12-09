@@ -2,13 +2,13 @@
 title: PWA 設計・実装ガイドライン
 description: アプリストアを介さず現場へ届けられるProgressive Web Apps（PWA）の採用基準、オフライン設計、OS制約の整理。
 docId: engineering/web-development/pwa
-draft: true
+draft: false
 status: proposed
-publicApproved: false
+publicApproved: true
 owner: engineering
 documentType: guideline
 reviewIntervalDays: 180
-reviewedAt: null
+reviewedAt: "2026-12-09"
 relatedArticles:
   - case-workout-timer
 relatedDocuments:
@@ -38,5 +38,5 @@ Progressive Web Apps（PWA）は、URL や QR コードから即座に起動で�
 
 ## 文書の状態
 
-- ステータス：`proposed`（未公開・人間オーナー承認待ち / `draft: true`）
-- レビュー情報：最終内容レビュー未実施（`reviewedAt: null`）
+- ステータス：`proposed`（公開承認済み提案案 / `publicApproved: true`）
+- 最終内容レビュー日：`2026-12-09`

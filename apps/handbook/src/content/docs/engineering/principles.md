@@ -2,13 +2,13 @@
 title: Engineering Principles（エンジニアリング原則）
 description: ZissoAIのソフトウェア設計・実装・保守・検証における中核的なエンジニアリング原則。
 docId: engineering/principles
-draft: true
+draft: false
 status: proposed
-publicApproved: false
+publicApproved: true
 owner: engineering
 documentType: principle
 reviewIntervalDays: 180
-reviewedAt: null
+reviewedAt: "2026-12-09"
 relatedArticles:
   - why-astro-and-starlight
 relatedDocuments:
@@ -33,5 +33,5 @@ ZissoAI のソフトウェア開発は、「シンプルさ」「Web標準の尊
 
 ## 文書の状態
 
-- ステータス：`proposed`（未公開・人間オーナー承認待ち / `draft: true`）
-- レビュー情報：最終内容レビュー未実施（`reviewedAt: null`）
+- ステータス：`proposed`（公開承認済み提案案 / `publicApproved: true`）
+- 最終内容レビュー日：`2026-12-09`
