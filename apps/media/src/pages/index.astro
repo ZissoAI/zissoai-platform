@@ -95,6 +95,20 @@ const handbookHighlights = [
     href: resolveHandbookUrl('/agentic-engineering/principles/'),
   },
 ];
+
+// Guarantee unique view-transition-name per slug across multiple home sections
+const claimedTransitionSlugs = new Set<string>();
+function claimTransitionKey(slug: string): string | undefined {
+  if (claimedTransitionSlugs.has(slug)) return undefined;
+  claimedTransitionSlugs.add(slug);
+  return slug;
+}
+function claimCoverTransitionStyle(slug: string): string | undefined {
+  const key = claimTransitionKey(slug);
+  return key
+    ? `view-transition-name: article-cover-${key.replace(/[^a-z0-9-]/gi, '-')};`
+    : undefined;
+}
 ---
 
 <BaseLayout
@@ -142,6 +156,7 @@ const handbookHighlights = [
               fetchpriority="high"
               decoding="async"
               class="zisso-hero-feature__img"
+              style={claimCoverTransitionStyle(heroLeadStory.data.slug)}
             />
             <div class="zisso-hero-feature__scrim" aria-hidden="true" />
             <div class="zisso-hero-feature__body">
@@ -183,6 +198,7 @@ const handbookHighlights = [
                       loading="eager"
                       decoding="async"
                       class="zisso-hero-side-card__img"
+                      style={claimCoverTransitionStyle(story.data.slug)}
                     />
                   </div>
                 )}
@@ -465,6 +481,7 @@ const handbookHighlights = [
               coverSrc={latestLeadArticle.data.cover}
               coverAlt={latestLeadArticle.data.coverAlt}
               variant="featured"
+              transitionKey={claimTransitionKey(latestLeadArticle.data.slug)}
             />
           )}
 
@@ -482,6 +499,7 @@ const handbookHighlights = [
                 )}
                 coverSrc={article.data.cover}
                 coverAlt={article.data.coverAlt}
+                transitionKey={claimTransitionKey(article.data.slug)}
               />
             ))}
           </div>

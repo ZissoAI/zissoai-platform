@@ -77,6 +77,8 @@ export interface ArticleCardProps {
   readonly coverAlt?: string;
   readonly variant?: 'default' | 'featured' | 'immersive';
   readonly eager?: boolean;
+  /** Unique slug on the current page to enable CSS Cross-Document View Transitions */
+  readonly transitionKey?: string;
 }
 
 export interface ProjectCardProps {

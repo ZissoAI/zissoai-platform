@@ -78,6 +78,7 @@ const typeLabels = types.map((t) => getContentTypeLabelJa(t));
             coverAlt={articles[0].data.coverAlt}
             variant="featured"
             eager={true}
+            transitionKey={articles[0].data.slug}
           />
         )}
 
@@ -95,6 +96,7 @@ const typeLabels = types.map((t) => getContentTypeLabelJa(t));
               )}
               coverSrc={article.data.cover}
               coverAlt={article.data.coverAlt}
+              transitionKey={article.data.slug}
             />
           ))}
         </div>
