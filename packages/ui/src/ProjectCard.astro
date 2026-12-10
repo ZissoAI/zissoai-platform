@@ -65,6 +65,7 @@ const statusTone = resolveStatusTone(lifecycleStatusLabel);
 <style>
   .zisso-project-card {
     position: relative;
+    container: project-card / inline-size;
     display: flex;
     flex-direction: column;
     gap: var(--zisso-space-4);
@@ -76,12 +77,21 @@ const statusTone = resolveStatusTone(lifecycleStatusLabel);
     background: var(--zisso-color-surface);
     transition:
       border-color var(--zisso-duration-fast) var(--zisso-ease-standard),
-      box-shadow var(--zisso-duration-fast) var(--zisso-ease-standard);
+      box-shadow var(--zisso-duration-base) var(--zisso-ease-standard),
+      transform var(--zisso-duration-base) var(--zisso-ease-standard),
+      opacity var(--zisso-duration-base) var(--zisso-ease-standard);
   }
 
   .zisso-project-card:hover {
     border-color: var(--zisso-color-border-strong);
-    box-shadow: var(--zisso-shadow-sm);
+    box-shadow: var(--zisso-shadow-md);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .zisso-project-card:hover,
+    .zisso-project-card:focus-within {
+      transform: translateY(-2px);
+    }
   }
 
   .zisso-project-card__header {
@@ -199,5 +209,31 @@ const statusTone = resolveStatusTone(lifecycleStatusLabel);
   .zisso-project-card__cta {
     font-weight: var(--zisso-weight-semibold);
     color: var(--zisso-color-primary-text);
+    transition: transform var(--zisso-duration-fast) var(--zisso-ease-standard);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .zisso-project-card:hover .zisso-project-card__cta {
+      transform: translateX(3px);
+    }
+  }
+
+  /* Container Query: adapt card typography and problem callout to the card's own inline width */
+  @container project-card (min-width: 30rem) {
+    .zisso-project-card__name {
+      font-size: clamp(1.25rem, 3.2cqi, 1.5rem);
+    }
+
+    .zisso-project-card__problem {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: baseline;
+      gap: var(--zisso-space-4);
+      padding: var(--zisso-space-4) var(--zisso-space-5);
+    }
+
+    .zisso-project-card__problem-label {
+      white-space: nowrap;
+    }
   }
 </style>
