@@ -2,13 +2,13 @@
 title: モダン CSS 設計・運用ガイドライン
 description: Sass/SCSS や余分な JavaScript に頼らず、素のモダン CSS と自動検証ハーネスで高品質な UI・日本語組版・アクセシビリティを維持するための標準ガイド。
 docId: engineering/web-development/modern-css
-draft: true
+draft: false
 status: proposed
-publicApproved: false
+publicApproved: true
 owner: engineering
 documentType: guideline
 reviewIntervalDays: 180
-reviewedAt: null
+reviewedAt: "2026-12-10"
 relatedArticles:
   - learning-modern-css-with-ai
   - why-astro-and-starlight
@@ -98,5 +98,5 @@ ZissoAI プラットフォームでは、Sass/SCSS などのプリプロセッ�
 
 ## 文書の状態
 
-- ステータス：`proposed`（未公開・人間オーナー承認待ち / `draft: true`）
-- レビュー情報：最終内容レビュー未実施（`reviewedAt: null`）
+- ステータス：`proposed`（公開承認済み提案案 / `publicApproved: true`）
+- 最終内容レビュー日：`2026-12-10`

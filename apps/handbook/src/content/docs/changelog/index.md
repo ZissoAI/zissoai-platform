@@ -21,6 +21,11 @@ dataClassification: public
 
 このページは ZissoAI Handbook および関連ポリシー・プラットフォーム基盤の主要な変更履歴を記録します。詳細な差分はすべて Git コミット履歴で確認できます。
 
+## 2026-12-10（モダン CSS 刷新・実践記事＆ガイドライン公開）
+
+- 追加 JavaScript 0 バイト・Sass 不使用で 4 ステップのモダン CSS 刷新を実施（日本語組版・2 段階 `subgrid`・Scroll-Driven 読了バー・Cross-Document View Transitions・OKLCH/`color-mix()`・Container Queries・`:has()`）。
+- Owned Media 記事「AIに丸投げせず、モダンCSSを一緒に学ぶ」（`learning-modern-css-with-ai`）および Open Handbook ガイドライン `engineering/web-development/modern-css` を公開昇格。
+
 ## 2026-12-09（Wave 2 公開・全初期ハンドブック公開・ライセンス整備）
 
 - Owned Media の初期記事全 6 本（創刊マニフェスト、バドミントン・ワークアウトタイマー PWA 実装事例、Astro & Starlight 技術選定、AI 実装全体像、Handbook-first、Harness Engineering）を人物・現場エディトリアル画像（AI 生成イメージ・クレジット明記）付きで公開昇格。

@@ -16,11 +16,15 @@ fields:
 implementationLevel: life
 authors:
   - zissoai-editorial
-status: draft
-publishedAt: null
-updatedAt: null
-reviewedAt: null
-featured: false
+status: published
+publishedAt: "2026-12-10T00:00:00.000Z"
+updatedAt: "2026-12-10T00:00:00.000Z"
+reviewedAt: "2026-12-10T00:00:00.000Z"
+featured: true
+cover: "/images/articles/learning-modern-css-with-ai/cover.jpg"
+coverAlt: "自然光の差し込むワークスペースの木製テーブルで、ノートにレイアウト図を描きながら開発者同士が対話して設計を詰める様子"
+imageCredit: "ZissoAI Editorial（AI生成イメージ）"
+imageLicense: "CC BY 4.0"
 language: ja
 translationKey: learning-modern-css-with-ai
 projectIds: []
@@ -35,16 +39,13 @@ sources:
     notes: "Lesson 1 (1be80ec) / Lesson 2 (f3b409b) / Lesson 3 (da0f4d3) / Lesson 4 (89730d9) の実コード差分および Playwright 30件・axe-core WCAG 2.2 AA 通過を確認"
 aiAssistance:
   used: true
-  description: "ハンズオン4ステップの実装・検証ログと実コミット履歴をもとにAIが初稿を執筆しました。公開前に人間オーナーが体験実感・表現・事実関係を確認・承認する予定です。"
-reviewStatus: unreviewed
+  description: "ハンズオン4ステップの実装・検証ログと実コミット履歴をもとにAIが初稿を作成し、体験実感・事実関係・表現を人間オーナーが確認・公開承認しました。"
+reviewStatus: approved
 evidenceLevel: primary-implementation
 methodology: "実稼働中の ZissoAI Owned Media / Open Handbook リポジトリ上で、AIとのペアプログラミング形式で1レッスンずつモダンCSSを実装し、DevTools目視確認と自動テストハーネス（型検査・リンク検証・Playwright 30件・axe-core WCAG 2.2 AA）を通過させた一次実践記録"
 correctionHistory: []
 dataClassification: public
 ---
-
-> [!NOTE]
-> **公開前の編集メモ（Draft）**: 本記事は人間オーナーによる最終確認・承認前の下書き（`status: draft`）です。確認済みのコミット差分・テスト通過結果・追加 JS 0 バイト構成のみを事実として記載し、開発短縮時間や読者行動の変化などの定量効果は **未計測** として明記しています。
 
 ## 「AIに一括で書かせる」と、人間が判断できなくなる
 
