@@ -160,6 +160,14 @@
   }
 }
 
+/* Editorial focus spotlight via :has() (0 bytes JS, hover-capable & reduced-motion safe) */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .zisso-card-grid:has(> .zisso-article-card:hover) > .zisso-article-card:not(:hover),
+  .zisso-card-grid:has(> .zisso-project-card:hover) > .zisso-project-card:not(:hover) {
+    opacity: 0.88;
+  }
+}
+
 /* Editorial chips & filter pills */
 .zisso-chip-list {
   list-style: none;

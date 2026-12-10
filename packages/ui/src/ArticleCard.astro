@@ -108,7 +108,8 @@ const coverTransitionStyle = transitionKey
     transition:
       border-color var(--zisso-duration-fast) var(--zisso-ease-standard),
       box-shadow var(--zisso-duration-base) var(--zisso-ease-standard),
-      transform var(--zisso-duration-base) var(--zisso-ease-standard);
+      transform var(--zisso-duration-base) var(--zisso-ease-standard),
+      opacity var(--zisso-duration-base) var(--zisso-ease-standard);
   }
 
   .zisso-article-card:hover {
@@ -269,7 +270,7 @@ const coverTransitionStyle = transitionKey
     }
   }
 
-  /* CSS Grid Level 2 subgrid + Native CSS Nesting: align photo, title, description, and meta across sibling cards */
+  /* CSS Grid Level 2 subgrid + Native CSS Nesting + :has(): align photo, title, description, and meta across sibling cards */
   @supports (grid-template-rows: subgrid) {
     @media (min-width: 768px) {
       :global(.zisso-card-grid)
@@ -281,7 +282,7 @@ const coverTransitionStyle = transitionKey
         grid-template-rows: subgrid;
         row-gap: 0;
 
-        &.zisso-article-card--has-cover {
+        &:has(> .zisso-article-card__media) {
           & > .zisso-article-card__media {
             grid-row: 1;
           }
@@ -310,7 +311,7 @@ const coverTransitionStyle = transitionKey
           }
         }
 
-        &:not(.zisso-article-card--has-cover) > .zisso-article-card__body {
+        &:not(:has(> .zisso-article-card__media)) > .zisso-article-card__body {
           grid-row: 1 / span 4;
           display: grid;
           grid-template-rows: subgrid;
