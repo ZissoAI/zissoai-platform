@@ -264,6 +264,78 @@ const isFeatured = variant === 'featured';
     }
   }
 
+  /* CSS Grid Level 2 subgrid + Native CSS Nesting: align photo, title, description, and meta across sibling cards */
+  @supports (grid-template-rows: subgrid) {
+    @media (min-width: 768px) {
+      :global(.zisso-card-grid)
+        > .zisso-article-card:not(.zisso-article-card--featured):not(
+          .zisso-article-card--immersive
+        ) {
+        display: grid;
+        grid-row: span 4;
+        grid-template-rows: subgrid;
+        row-gap: 0;
+
+        &.zisso-article-card--has-cover {
+          & > .zisso-article-card__media {
+            grid-row: 1;
+          }
+
+          & > .zisso-article-card__body {
+            grid-row: 2 / span 3;
+            display: grid;
+            grid-template-rows: subgrid;
+            row-gap: var(--zisso-space-3);
+
+            & > .zisso-article-card__title {
+              grid-row: 1;
+              align-self: start;
+            }
+
+            & > .zisso-article-card__desc {
+              grid-row: 2;
+              align-self: start;
+            }
+
+            & > .zisso-article-card__meta {
+              grid-row: 3;
+              align-self: end;
+              margin-top: 0;
+            }
+          }
+        }
+
+        &:not(.zisso-article-card--has-cover) > .zisso-article-card__body {
+          grid-row: 1 / span 4;
+          display: grid;
+          grid-template-rows: subgrid;
+          row-gap: var(--zisso-space-3);
+
+          & > .zisso-article-card__badges {
+            grid-row: 1;
+            align-self: start;
+          }
+
+          & > .zisso-article-card__title {
+            grid-row: 2;
+            align-self: start;
+          }
+
+          & > .zisso-article-card__desc {
+            grid-row: 3;
+            align-self: start;
+          }
+
+          & > .zisso-article-card__meta {
+            grid-row: 4;
+            align-self: end;
+            margin-top: 0;
+          }
+        }
+      }
+    }
+  }
+
   /* Featured magazine split card (Cybozu Shiki / Mercan lead rhythm) */
   @media (min-width: 768px) {
     .zisso-article-card--featured {
