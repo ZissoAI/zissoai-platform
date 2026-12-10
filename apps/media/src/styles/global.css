@@ -35,6 +35,23 @@
     max-width: 100%;
     height: auto;
   }
+
+  /* Modern Japanese editorial typography defaults (low-specificity @layer base) */
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+    word-break: auto-phrase;
+    line-break: strict;
+    font-feature-settings: 'palt' 1;
+    hanging-punctuation: first allow-end;
+  }
+
+  p {
+    text-wrap: pretty;
+    line-break: strict;
+  }
 }
 
 /* Shared page container & layout primitives */
@@ -284,6 +301,7 @@ button.zisso-chip:hover {
   border-radius: 0 var(--zisso-radius-md) var(--zisso-radius-md) 0;
   background: var(--zisso-color-surface-subtle);
   color: var(--zisso-color-ink-secondary);
+  hanging-punctuation: first allow-end;
 }
 
 .zisso-prose blockquote > :last-child {
