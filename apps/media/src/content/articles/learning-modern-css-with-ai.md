@@ -101,7 +101,10 @@ DevTools で `.zisso-card-grid` の `grid` バッジを ON にすると、3 枚�
   - **Scroll-Driven Animations**: `@supports (animation-timeline: scroll())` と `@media (prefers-reduced-motion: no-preference)` の内側で `animation-timeline: scroll(root block)` を使い、`width` ではなく GPU 合成の `transform: scaleX(0 → 1)` で記事の読了プログレスバーを描画
   - **Cross-Document View Transitions**: `@view-transition { navigation: auto; }` を宣言し、一覧カードのカバー画像と記事詳細 Hero 画像に同一の `view-transition-name: article-cover-<slug>` を付与
 
-ここで得た重要な実務知見が **「重複 `view-transition-name` による遷移キャンセル」** です。トップページ（`/`）のように同じ記事が Hero と最新記事一覧の両方に登場するページで、うっかり同じ名前を 2 箇所へ出力すると、ブラウザは View Transition 全体を静かに中止してしまいます。初回出現の 1 枚だけに名前を割り当てる `Set` ガードを設け、ビルド済み全 HTML で重複 0 件を検証しました。
+ここで得た重要な実務知見が 2 つあります。
+
+1. **ビルド最適化（LightningCSS）による `animation-timeline` 結合トラップ**: `animation` ショートハンドと `animation-timeline: scroll(root block)` を同じルールに並べたところ、Tailwind v4 / LightningCSS が `animation: linear both ... scroll(root)` というブラウザ非対応のショートハンドへ結合してしまい、プログレスバーが動かない現象に遭遇しました。`animation-*` をロングハンドに分け、`animation-timeline` を別ルールへ分離することで解決しました。
+2. **重複 `view-transition-name` による遷移キャンセル**: トップページ（`/`）のように同じ記事が Hero と最新記事一覧の両方に登場するページで、うっかり同じ名前を 2 箇所へ出力すると、ブラウザは View Transition 全体を静かに中止してしまいます。初回出現の 1 枚だけに名前を割り当てる `Set` ガードを設け、ビルド済み全 HTML で重複 0 件を検証しました。
 
 ---
 
