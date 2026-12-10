@@ -83,6 +83,7 @@ ZissoAI プラットフォームでは、Sass/SCSS などのプリプロセッ�
 - **`container-type: inline-size` と `grid-template-rows: subgrid` を同一要素へ同時指定すること**: 隔離（size/layout containment）と親グリッド同期が仕様上衝突し、`subgrid` が無効化される。併用する場合は外側ラッパーと内側サブグリッドで DOM を分離する。
 - **同一ページ内で同じ `view-transition-name` を複数要素に出力すること**: ブラウザが View Transition 全体をキャンセルするため、一覧ページやトップページでは一意性を担保する。
 - **本文段落（`p`）へ `font-feature-settings: 'palt' 1` を一括適用すること**: 長文で文字幅が不均一になり、可読性が低下する。
+- **`animation` ショートハンドと `animation-timeline: scroll()` を同一ルール内に並べること**: Tailwind v4 / LightningCSS 等の CSS 最適化ツールが `animation: ... scroll(root)` へ結合してしまい、Chrome 等のブラウザで無効なプロパティ値として破棄される場合がある。`animation-*` はロングハンドで記述し、`animation-timeline` は別セレクタのルールへ分離する。
 - **`!important` や過剰な詳細度でベーススタイルを上書きし合うこと**: `@layer` の階層設計で解決する。
 
 ## 例外

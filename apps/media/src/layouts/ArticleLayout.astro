@@ -630,7 +630,14 @@ const coverTransitionStyle = `view-transition-name: article-cover-${data.slug.re
           var(--zisso-color-primary) 0%,
           var(--zisso-color-accent) 100%
         );
-        animation: zisso-reading-progress linear both;
+        animation-name: zisso-reading-progress;
+        animation-duration: auto;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+      }
+
+      /* Keep animation-timeline in a separate rule so LightningCSS cannot merge it into invalid `animation` shorthand */
+      .zisso-reading-progress > .zisso-reading-progress__bar {
         animation-timeline: scroll(root block);
       }
     }
