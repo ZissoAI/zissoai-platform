@@ -16,10 +16,14 @@ const {
   coverAlt,
   variant = 'default',
   eager = false,
+  transitionKey,
 } = Astro.props;
 
 const isImmersive = variant === 'immersive' && Boolean(coverSrc);
 const isFeatured = variant === 'featured';
+const coverTransitionStyle = transitionKey
+  ? `view-transition-name: article-cover-${transitionKey.replace(/[^a-z0-9-]/gi, '-')};`
+  : undefined;
 ---
 
 <article
@@ -42,6 +46,7 @@ const isFeatured = variant === 'featured';
         loading={eager ? 'eager' : 'lazy'}
         decoding="async"
         class="zisso-article-card__img"
+        style={coverTransitionStyle}
       />
       {isImmersive && <div class="zisso-article-card__scrim" aria-hidden="true" />}
       <div class="zisso-article-card__media-badges" aria-hidden="true">

@@ -85,6 +85,7 @@ const breadcrumbItems: BreadcrumbItem[] = [
 ];
 
 const showUpdated = Boolean(updatedLabel && updatedLabel !== publishedLabel);
+const coverTransitionStyle = `view-transition-name: article-cover-${data.slug.replace(/[^a-z0-9-]/gi, '-')};`;
 ---
 
 <BaseLayout
@@ -94,6 +95,10 @@ const showUpdated = Boolean(updatedLabel && updatedLabel !== publishedLabel);
   ogType="article"
   lang={data.language}
 >
+  <div class="zisso-reading-progress" aria-hidden="true" data-pagefind-ignore>
+    <div class="zisso-reading-progress__bar"></div>
+  </div>
+
   <div class="zisso-container zisso-page-shell">
     <div data-pagefind-ignore>
       <Breadcrumbs items={breadcrumbItems} />
@@ -185,6 +190,7 @@ const showUpdated = Boolean(updatedLabel && updatedLabel !== publishedLabel);
               fetchpriority="high"
               decoding="async"
               class="zisso-article__cover-img"
+              style={coverTransitionStyle}
             />
             {(data.imageCredit || data.imageLicense) && (
               <figcaption class="zisso-article__cover-caption">
@@ -597,6 +603,48 @@ const showUpdated = Boolean(updatedLabel && updatedLabel !== publishedLabel);
 </BaseLayout>
 
 <style>
+  /* Pure-CSS Scroll-Driven reading progress bar (0 bytes JS, GPU-composited scaleX) */
+  .zisso-reading-progress {
+    display: none;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .zisso-reading-progress {
+        display: block;
+        position: fixed;
+        top: var(--zisso-header-height);
+        inset-inline: 0;
+        height: 3px;
+        z-index: calc(var(--zisso-z-header) - 1);
+        background: transparent;
+        pointer-events: none;
+      }
+
+      .zisso-reading-progress__bar {
+        width: 100%;
+        height: 100%;
+        transform-origin: 0 50%;
+        background: linear-gradient(
+          90deg,
+          var(--zisso-color-primary) 0%,
+          var(--zisso-color-accent) 100%
+        );
+        animation: zisso-reading-progress linear both;
+        animation-timeline: scroll(root block);
+      }
+    }
+  }
+
+  @keyframes zisso-reading-progress {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
   .zisso-article__header {
     max-width: var(--zisso-prose-measure);
     margin-bottom: var(--zisso-space-10);
